@@ -264,11 +264,12 @@ h1,h2,h3{margin:0;}
 
 .tarif-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
 .tarif-toolbar-right{display:flex;gap:8px;flex-wrap:wrap;}
-.tarif-table-head{display:grid;grid-template-columns:150px 1fr 90px 110px 70px 90px;gap:10px;padding:0 14px 8px;font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.03em;}
-.tarif-table-row{display:grid;grid-template-columns:150px 1fr 90px 110px 70px 90px;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid #EEEFF4;}
+.tarif-table-head{display:grid;grid-template-columns:150px 1fr 90px 110px 80px 70px 90px;gap:10px;padding:0 14px 8px;font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.03em;}
+.tarif-table-row{display:grid;grid-template-columns:150px 1fr 90px 110px 80px 70px 90px;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid #EEEFF4;}
 .tarif-table-row:last-child{border-bottom:none;}
 .tarif-rubrique-badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap;}
 .tarif-prix-col{text-align:right;font-size:13px;font-weight:500;color:var(--text);}
+.tarif-delai-col{text-align:right;font-size:12.5px;color:var(--text-muted);}
 .tarif-actions-col{display:flex;gap:6px;justify-content:flex-end;}
 @media (max-width:900px){
   .param-columns{grid-template-columns:1fr;}
@@ -276,7 +277,8 @@ h1,h2,h3{margin:0;}
 @media (max-width:700px){
   .param-grid-2{grid-template-columns:1fr;}
   .tarif-table-head,.tarif-table-row{grid-template-columns:120px 1fr 90px 70px 90px;}
-  .tarif-table-head > :nth-child(3),.tarif-table-row > :nth-child(3){display:none;}
+  .tarif-table-head > :nth-child(3),.tarif-table-row > :nth-child(3),
+  .tarif-table-head > :nth-child(5),.tarif-table-row > :nth-child(5){display:none;}
 }
 
 .quick-actions{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
@@ -371,6 +373,55 @@ h1,h2,h3{margin:0;}
   .taches-grid{grid-template-columns:1fr;}
 }
 
+.tache-card-services{font-size:11.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tache-livraison-prevue{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px;}
+.tache-livraison-prevue i{flex-shrink:0;}
+.tache-livraison-prevue.alerte{color:var(--orange);font-weight:600;}
+
+/* ---- Modale Nouvelle tâche : recherche de service dans la grille ---- */
+.tache-suggestion-item{padding:9px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border);}
+.tache-suggestion-item:last-child{border-bottom:none;}
+.tache-suggestion-item:hover,.tache-suggestion-item.active{background:var(--bg-page);}
+.tache-suggestion-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.tache-suggestion-nom{font-weight:700;color:var(--text);}
+.tache-suggestion-prix{color:var(--orange);font-weight:600;font-size:12.5px;white-space:nowrap;flex-shrink:0;}
+.tache-suggestion-meta{font-size:11px;color:var(--text-muted);margin-top:1px;}
+
+/* ---- Modale Nouvelle tâche : tableau des services ajoutés ---- */
+.tache-lignes-head{display:grid;grid-template-columns:minmax(160px,1fr) 60px 110px 90px 28px;gap:8px;padding:10px 4px 6px;font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.03em;}
+.tache-ligne-row{display:grid;grid-template-columns:minmax(160px,1fr) 60px 110px 90px 28px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border);}
+.tache-ligne-row > *{min-width:0;}
+.tache-ligne-row:last-child{border-bottom:none;}
+.tache-ligne-nom{font-size:13px;font-weight:500;color:var(--text);}
+.tache-ligne-meta{font-size:11px;color:var(--text-muted);}
+.tache-ligne-row input{width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;text-align:right;}
+.tache-ligne-prix-wrap{min-width:0;}
+.tache-ligne-grille-badge{font-size:10.5px;color:var(--text-light);text-align:right;text-decoration:line-through;margin-top:2px;}
+.tache-ligne-total{font-size:13px;font-weight:500;text-align:right;}
+.tache-ligne-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;padding:4px;}
+
+/* ---- Modale Nouvelle tâche : récapitulatif (Total / Acompte / Livraison estimée) ---- */
+.tache-recap-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;}
+.tache-recap-card{background:var(--bg-page);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;min-width:0;}
+.tache-recap-label{font-size:10.5px;color:var(--text-light);text-transform:uppercase;letter-spacing:.03em;}
+.tache-recap-valeur{font-size:15px;font-weight:700;color:var(--text);margin-top:4px;}
+.tache-recap-input-wrap{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;}
+.tache-recap-input-wrap input{width:100%;min-width:0;box-sizing:border-box;padding:6px 6px;border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;text-align:center;}
+.tache-recap-input-wrap small{color:var(--text-light);font-size:10.5px;flex-shrink:0;}
+.tache-recap-reset{display:block;margin:4px auto 0;background:none;border:none;color:var(--orange);font-size:11px;font-weight:600;cursor:pointer;padding:0;}
+.tache-recap-date{width:100%;box-sizing:border-box;padding:6px 6px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;text-align:center;margin-top:4px;}
+.tache-recap-sub{font-size:10.5px;color:var(--text-muted);margin-top:3px;}
+@media (max-width:480px){
+  .tache-lignes-head{display:none;}
+  .tache-ligne-row{grid-template-columns:1fr auto;grid-template-areas:"nom del" "qte qte" "prix prix" "total total";row-gap:4px;}
+  .tache-ligne-row > :nth-child(1){grid-area:nom;}
+  .tache-ligne-row > :nth-child(2){grid-area:qte;}
+  .tache-ligne-row > :nth-child(3){grid-area:prix;}
+  .tache-ligne-row > :nth-child(4){grid-area:total;}
+  .tache-ligne-row > :nth-child(5){grid-area:del;}
+  .tache-recap-row{grid-template-columns:1fr;}
+}
+
 .caisse-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F3F4F6;}
 .caisse-row:last-child{border-bottom:none;}
 .caisse-libelle{font-weight:700;font-size:13.5px;color:#1A1A4E;}
@@ -439,6 +490,11 @@ h1,h2,h3{margin:0;}
 #modalFormation .modal-header .modal-close,#modalInscrire .modal-header .modal-close,#modalPaiement .modal-header .modal-close{color:#fff;}
 #modalFormation .form-row label,#modalInscrire .form-row label,#modalPaiement .form-row label{font-size:12px;color:var(--text-muted);font-weight:600;}
 #modalFormation .form-row input,#modalInscrire .form-row input,#modalPaiement .form-row input{border:1.5px solid var(--border);border-radius:8px;}
+#modalTache .modal-header{background:var(--indigo-dark);border-bottom:3px solid var(--orange);}
+#modalTache .modal-header h3{color:#fff;}
+#modalTache .modal-header .modal-close{color:#fff;}
+#modalTache .form-row label{font-size:12px;color:var(--text-muted);font-weight:600;}
+#modalTache .form-row input,#modalTache .form-row select,#modalTache .form-row textarea{border:1.5px solid var(--border);border-radius:8px;}
 @media (max-width:600px){
   .om-ouverture-card .form-row-2{grid-template-columns:1fr;}
 }
@@ -1173,7 +1229,7 @@ button.suivi-pastille{cursor:pointer;}
             </div>
           </div>
           <div class="priority-card">
-            <div class="tarif-table-head"><div>Rubrique</div><div>Prestation</div><div>Unité</div><div style="text-align:right;">Prix</div><div>Actif</div><div></div></div>
+            <div class="tarif-table-head"><div>Rubrique</div><div>Prestation</div><div>Unité</div><div style="text-align:right;">Prix</div><div style="text-align:right;">Délai</div><div>Actif</div><div></div></div>
             <div id="tarifsListe"></div>
           </div>
         </div>
@@ -1195,7 +1251,7 @@ button.suivi-pastille{cursor:pointer;}
 <!-- ═══ MODALS ═══ -->
 
 <div id="modalTache" class="modal-overlay">
-  <div class="modal-card">
+  <div class="modal-card modal-card-lg">
     <div class="modal-header"><h3 id="tTitre">Nouvelle tâche</h3><button class="modal-close" onclick="closeModal('modalTache')">×</button></div>
     <div class="modal-body">
       <div class="form-row"><label>Client — nom *</label><input type="text" id="tNomClient"></div>
@@ -1208,7 +1264,36 @@ button.suivi-pastille{cursor:pointer;}
           <option>Formation</option><option>Informatique</option><option>Événementiel</option><option>Autre</option>
         </select>
       </div>
-      <div class="form-row"><label>Description *</label><textarea id="tDescription" rows="3"></textarea></div>
+
+      <div class="form-row" style="margin-bottom:6px;"><label>Rechercher un service</label>
+        <div class="doc-search-wrap" style="margin-top:0;">
+          <i class="ti ti-search"></i>
+          <input type="text" id="tRechercheService" placeholder="flyer, carte de visite, t-shirt…" autocomplete="off"
+            oninput="rechercherServiceTache()" onfocus="rechercherServiceTache()" onkeydown="gererClavierRechercheService(event)">
+          <div class="doc-search-results" id="tSearchResults"></div>
+        </div>
+      </div>
+      <div class="tache-lignes-head hidden" id="tLignesHead"><div>Service</div><div style="text-align:right;">Qté</div><div style="text-align:right;">Prix unit.</div><div style="text-align:right;">Total</div><div></div></div>
+      <div id="tLignesListe"></div>
+
+      <div class="tache-recap-row">
+        <div class="tache-recap-card">
+          <div class="tache-recap-label">Total</div>
+          <div class="tache-recap-valeur" id="tRecapTotal">0 GNF</div>
+        </div>
+        <div class="tache-recap-card">
+          <div class="tache-recap-label">Acompte</div>
+          <div class="tache-recap-input-wrap"><input type="number" id="tAcompte" min="0" value="0" oninput="onAcompteTacheModifie()"><small>GNF</small></div>
+          <button type="button" class="tache-recap-reset hidden" id="tAcompteResetLien" onclick="reinitialiserAcompteTache()">Revenir à 50 %</button>
+        </div>
+        <div class="tache-recap-card">
+          <div class="tache-recap-label">Livraison estimée</div>
+          <input type="date" id="tLivraisonPrevue" class="tache-recap-date" oninput="onLivraisonPrevueModifiee()">
+          <div class="tache-recap-sub" id="tLivraisonPrevueLabel">Immédiat</div>
+        </div>
+      </div>
+
+      <div class="form-row"><label>Description <small style="color:var(--text-light);font-weight:400;">(générée automatiquement si laissée vide)</small></label><textarea id="tDescription" rows="3"></textarea></div>
       <div class="form-row"><label>Priorité</label>
         <select id="tPriorite">
           <option value="urgente">Urgente</option>
@@ -1216,10 +1301,6 @@ button.suivi-pastille{cursor:pointer;}
           <option value="normale" selected>Normale</option>
           <option value="basse">Basse</option>
         </select>
-      </div>
-      <div class="form-row-2">
-        <div class="form-row"><label>Montant total (GNF) *</label><input type="number" id="tMontant" min="0"></div>
-        <div class="form-row"><label>Acompte reçu (GNF)</label><input type="number" id="tAcompte" min="0" value="0"></div>
       </div>
       <div class="form-row"><label>Date de livraison *</label><input type="datetime-local" id="tDateLivraison"></div>
       <div class="form-row"><label>Notes</label><textarea id="tNotes" rows="2"></textarea></div>
@@ -1526,6 +1607,7 @@ button.suivi-pastille{cursor:pointer;}
         </select></div>
         <div class="form-row"><label>Prix (GNF) *</label><input type="number" id="tarifPrix" min="0"></div>
       </div>
+      <div class="form-row"><label>Délai (jours)</label><input type="number" id="tarifDelai" min="0" step="1" value="0"></div>
       <div class="param-option-row"><span>Actif</span><label class="toggle-switch"><input type="checkbox" id="tarifActif" checked><span class="track"></span></label></div>
       <div id="tarifErreur" class="form-error hidden"></div>
     </div>
@@ -1537,7 +1619,7 @@ button.suivi-pastille{cursor:pointer;}
   <div class="modal-card modal-card-lg">
     <div class="modal-header"><h3>Importer des articles (CSV)</h3><button class="modal-close" onclick="closeModal('modalImportCSV')">×</button></div>
     <div class="modal-body">
-      <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">Format attendu : <code>rubrique;prestation;prix[;unite]</code>, avec en-tête, séparateur <code>;</code> ou <code>,</code>.</p>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">Format attendu : <code>rubrique;prestation;prix[;unite][;delai_jours]</code>, avec en-tête, séparateur <code>;</code> ou <code>,</code>. <code>delai_jours</code> est optionnel (0 par défaut).</p>
       <button class="param-apercu-link" onclick="telechargerModeleCSV()"><i class="ti ti-download"></i> Télécharger le modèle CSV</button>
       <div id="csvApercu" style="margin-top:14px;"></div>
       <div id="csvErreur" class="form-error hidden" style="margin-top:10px;"></div>
@@ -1565,6 +1647,12 @@ let omTransType = null;
 let caisseEntreesJour = 0;
 let caisseSortiesJour = 0;
 let tacheEnEdition = null;
+let tLignes = [];
+let tTarifsCache = null;
+let tAcompteModifieManuel = false;
+let tLivraisonPrevueModifieManuel = false;
+let _tRechercheResultats = [];
+let _tRechercheIndex = -1;
 let agentsCache = [];
 let agentEnEdition = null;
 let agentPourResetPin = null;
@@ -2042,6 +2130,14 @@ function renderTacheCard(t) {
   const badgeFacturee = finaleEmise ? '<span class="tache-badge-facturee"><i class="ti ti-file-check"></i> Facturée</span>' : '';
   const histoTexte = construireHistoriqueTache(t);
   const histoHtml = histoTexte ? '<div class="tache-historique" title="' + esc(histoTexte) + '"><i class="ti ti-history"></i><span>' + esc(histoTexte) + '</span></div>' : '';
+  const resumeServices = (t.lignes && t.lignes.length) ? t.lignes.map(function(l) { return Number(l.quantite || 0) + ' × ' + l.designation; }).join(', ') : '';
+  const resumeServicesHtml = resumeServices ? '<div class="tache-card-services" title="' + esc(resumeServices) + '">' + esc(resumeServices) + '</div>' : '';
+  let livraisonPrevueHtml = '';
+  if (t.date_livraison_prevue) {
+    const dp = formatDelai(t.date_livraison_prevue);
+    const prevueEnRetard = dp.retard && t.statut !== 'valide';
+    livraisonPrevueHtml = '<div class="tache-livraison-prevue' + (prevueEnRetard ? ' alerte' : '') + '"><i class="ti ti-calendar-event"></i> Livraison prévue : ' + dp.texte + '</div>';
+  }
 
   return '<div class="tache-card" style="border-left-color:' + borderColor + ';" data-tache-id="' + t.id + '">'
     + '<div class="tache-card-top">'
@@ -2053,6 +2149,8 @@ function renderTacheCard(t) {
     + '</div>'
     + '<div class="tache-card-meta"><span class="priority-badge" style="background:' + prio.bg + ';color:' + prio.color + ';">' + prio.label + '</span><span class="tache-card-type">' + esc(t.type_service) + '</span>' + badgeFacturee + '</div>'
     + '<div class="tache-card-desc">' + esc(t.description || '') + '</div>'
+    + resumeServicesHtml
+    + livraisonPrevueHtml
     + '<div class="tache-chiffres">'
     + '<div class="tache-chiffre"><div class="tache-chiffre-label">Total</div><div class="tache-chiffre-valeur">' + fmtMontant(t.montant) + '</div></div>'
     + '<div class="tache-chiffre"><div class="tache-chiffre-label">Acompte</div><div class="tache-chiffre-valeur" style="color:var(--green);">' + fmtMontant(t.acompte) + '</div></div>'
@@ -2126,8 +2224,14 @@ async function ouvrirFactureDepuisTache(tacheId, nature) {
   document.getElementById('docClientAdresse').value = t.client_adresse || '';
   document.getElementById('docObjet').value = t.type_service || '';
   document.getElementById('docObjetDetail').value = t.description || '';
-  const prestationLigne = t.description ? (t.type_service + ' — ' + t.description) : (t.type_service || '');
-  docLignes = [{ prestation: prestationLigne, rubrique: '', unite: '', qte: 1, prix: Number(t.montant || 0) }];
+  if (t.lignes && t.lignes.length) {
+    docLignes = t.lignes.map(function(l) {
+      return { prestation: l.designation, rubrique: l.categorie || '', unite: l.unite || '', qte: Number(l.quantite || 1), prix: Number(l.prix_unitaire || 0) };
+    });
+  } else {
+    const prestationLigne = t.description ? (t.type_service + ' — ' + t.description) : (t.type_service || '');
+    docLignes = [{ prestation: prestationLigne, rubrique: '', unite: '', qte: 1, prix: Number(t.montant || 0) }];
+  }
   if (t.date_livraison) document.getElementById('docDateLivraison').value = new Date(t.date_livraison).toISOString().slice(0, 10);
   document.getElementById('docAcompte').value = nature === 'finale' ? Number(t.montant || 0) : Number(t.acompte || 0);
   docAcompteModifieManuel = true;
@@ -2142,7 +2246,15 @@ async function ouvrirFactureDepuisTache(tacheId, nature) {
 function factureAcompteTache(tacheId) { ouvrirFactureDepuisTache(tacheId, 'acompte'); }
 function factureFinaleTache(tacheId) { ouvrirFactureDepuisTache(tacheId, 'finale'); }
 
-function openModalTache(tacheId) {
+function normaliserRecherche(s) {
+  return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+async function openModalTache(tacheId) {
+  if (tTarifsCache === null) {
+    const { data } = await sb.from('yc_tarifs').select('*').eq('actif', true);
+    tTarifsCache = data || [];
+  }
   tacheEnEdition = tacheId ? (tachesCache.find(function(t) { return t.id === tacheId; }) || null) : null;
   document.getElementById('tTitre').textContent = tacheEnEdition ? 'Modifier la tâche' : 'Nouvelle tâche';
   document.getElementById('tBtnSubmit').textContent = tacheEnEdition ? 'Enregistrer' : 'Créer la tâche';
@@ -2150,34 +2262,262 @@ function openModalTache(tacheId) {
   document.getElementById('tTelClient').value = tacheEnEdition ? (tacheEnEdition.client_telephone || '') : '';
   document.getElementById('tAdresseClient').value = tacheEnEdition ? (tacheEnEdition.client_adresse || '') : '';
   document.getElementById('tType').value = tacheEnEdition ? tacheEnEdition.type_service : '';
-  document.getElementById('tDescription').value = tacheEnEdition ? tacheEnEdition.description : '';
+  document.getElementById('tDescription').value = tacheEnEdition ? (tacheEnEdition.description || '') : '';
   document.getElementById('tPriorite').value = tacheEnEdition ? (tacheEnEdition.priorite || 'normale') : 'normale';
-  document.getElementById('tMontant').value = tacheEnEdition ? tacheEnEdition.montant : '';
-  document.getElementById('tAcompte').value = tacheEnEdition ? tacheEnEdition.acompte : 0;
   document.getElementById('tDateLivraison').value = tacheEnEdition && tacheEnEdition.date_livraison ? new Date(tacheEnEdition.date_livraison).toISOString().slice(0, 16) : '';
   document.getElementById('tNotes').value = tacheEnEdition ? (tacheEnEdition.notes || '') : '';
+  document.getElementById('tRechercheService').value = '';
+  document.getElementById('tSearchResults').classList.remove('open');
+  _tRechercheResultats = [];
+  _tRechercheIndex = -1;
+
+  tLignes = (tacheEnEdition && tacheEnEdition.lignes && tacheEnEdition.lignes.length) ? JSON.parse(JSON.stringify(tacheEnEdition.lignes)) : [];
+  // En édition, une tâche existante a déjà un acompte/une livraison prévue choisis par un agent —
+  // on les préserve tels quels (mode "manuel") plutôt que de les recalculer silencieusement à l'ouverture.
+  tAcompteModifieManuel = !!tacheEnEdition;
+  tLivraisonPrevueModifieManuel = !!tacheEnEdition;
+  document.getElementById('tAcompte').value = tacheEnEdition ? Number(tacheEnEdition.acompte || 0) : 0;
+  document.getElementById('tLivraisonPrevue').value = tacheEnEdition && tacheEnEdition.date_livraison_prevue ? tacheEnEdition.date_livraison_prevue : '';
+
+  renderLignesTache();
+  recalculerRecapTache();
   document.getElementById('tErreur').classList.add('hidden');
   openModal('modalTache');
+}
+
+function rechercherServiceTache() {
+  const q = document.getElementById('tRechercheService').value.trim();
+  const resultsEl = document.getElementById('tSearchResults');
+  _tRechercheIndex = -1;
+  if (!q) { resultsEl.classList.remove('open'); resultsEl.innerHTML = ''; _tRechercheResultats = []; return; }
+  const qNorm = normaliserRecherche(q);
+  const matches = (tTarifsCache || []).filter(function(t) {
+    return normaliserRecherche(t.prestation).indexOf(qNorm) !== -1 || normaliserRecherche(t.rubrique || '').indexOf(qNorm) !== -1;
+  }).slice(0, 6);
+  if (!matches.length) {
+    _tRechercheResultats = [{ _horsGrille: true, prestation: q }];
+    resultsEl.innerHTML = '<div class="tache-suggestion-item" onclick="choisirServiceTache(0)"><span class="tache-suggestion-nom">« ' + esc(q) + ' »</span> — Service hors grille, prix à saisir</div>';
+    resultsEl.classList.add('open');
+    return;
+  }
+  _tRechercheResultats = matches;
+  resultsEl.innerHTML = matches.map(function(t, i) {
+    const meta = [t.rubrique || '', Number(t.delai_jours) > 0 ? 'délai ' + Number(t.delai_jours) + ' j' : ''].filter(Boolean).join(' · ');
+    return '<div class="tache-suggestion-item" onclick="choisirServiceTache(' + i + ')">'
+      + '<div class="tache-suggestion-top"><span class="tache-suggestion-nom">' + esc(t.prestation) + '</span><span class="tache-suggestion-prix">' + fmtMontant(t.prix) + ' GNF / ' + esc(t.unite || 'unité') + '</span></div>'
+      + (meta ? '<div class="tache-suggestion-meta">' + esc(meta) + '</div>' : '')
+      + '</div>';
+  }).join('');
+  resultsEl.classList.add('open');
+}
+
+function surlignerSuggestionTache() {
+  const resultsEl = document.getElementById('tSearchResults');
+  Array.from(resultsEl.children).forEach(function(el, i) { el.classList.toggle('active', i === _tRechercheIndex); });
+  const actif = resultsEl.children[_tRechercheIndex];
+  if (actif) actif.scrollIntoView({ block: 'nearest' });
+}
+
+function gererClavierRechercheService(e) {
+  const resultsEl = document.getElementById('tSearchResults');
+  if (!resultsEl.classList.contains('open') || !_tRechercheResultats.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    _tRechercheIndex = Math.min(_tRechercheIndex + 1, _tRechercheResultats.length - 1);
+    surlignerSuggestionTache();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    _tRechercheIndex = Math.max(_tRechercheIndex - 1, 0);
+    surlignerSuggestionTache();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    choisirServiceTache(_tRechercheIndex >= 0 ? _tRechercheIndex : 0);
+  } else if (e.key === 'Escape') {
+    e.stopPropagation();
+    resultsEl.classList.remove('open');
+  }
+}
+
+function choisirServiceTache(i) {
+  const t = _tRechercheResultats[i];
+  if (!t) return;
+  let ligne;
+  if (t._horsGrille) {
+    ligne = { tarif_id: null, designation: t.prestation, categorie: '', unite: '', quantite: 1, prix_grille: 0, prix_unitaire: 0, delai_jours: 0, total: 0 };
+  } else {
+    const prix = Number(t.prix || 0);
+    ligne = { tarif_id: t.id, designation: t.prestation, categorie: t.rubrique || '', unite: t.unite || '', quantite: 1, prix_grille: prix, prix_unitaire: prix, delai_jours: Math.max(0, Number(t.delai_jours || 0)), total: prix };
+  }
+  tLignes.push(ligne);
+  document.getElementById('tRechercheService').value = '';
+  document.getElementById('tSearchResults').classList.remove('open');
+  _tRechercheResultats = [];
+  _tRechercheIndex = -1;
+  renderLignesTache();
+  recalculerRecapTache();
+  document.getElementById('tRechercheService').focus();
+}
+
+function renderLignesTache() {
+  const cont = document.getElementById('tLignesListe');
+  const head = document.getElementById('tLignesHead');
+  if (!tLignes.length) {
+    head.classList.add('hidden');
+    cont.innerHTML = '<div class="empty" style="padding:10px 0;">Ajoutez un service avec la recherche ci-dessus.</div>';
+    return;
+  }
+  head.classList.remove('hidden');
+  cont.innerHTML = tLignes.map(function(l, i) {
+    const total = Number(l.quantite || 0) * Number(l.prix_unitaire || 0);
+    l.total = total;
+    const meta = [l.categorie, l.unite].filter(Boolean).join(' · ');
+    const badgeGrille = (l.tarif_id != null && Number(l.prix_unitaire) !== Number(l.prix_grille))
+      ? '<div class="tache-ligne-grille-badge">Grille : ' + fmtMontant(l.prix_grille) + '</div>' : '';
+    return '<div class="tache-ligne-row">'
+      + '<div><div class="tache-ligne-nom">' + esc(l.designation) + '</div>' + (meta ? '<div class="tache-ligne-meta">' + esc(meta) + '</div>' : '') + '</div>'
+      + '<input type="number" min="1" step="1" value="' + (l.quantite != null ? l.quantite : 1) + '" oninput="modifierQteLigneTache(' + i + ',this.value)">'
+      + '<div class="tache-ligne-prix-wrap"><input type="number" min="0" value="' + (l.prix_unitaire != null ? l.prix_unitaire : 0) + '" oninput="modifierPrixLigneTache(' + i + ',this.value)">' + badgeGrille + '</div>'
+      + '<div class="tache-ligne-total">' + fmtMontant(total) + '</div>'
+      + '<button type="button" class="tache-ligne-del" onclick="supprimerLigneTache(' + i + ')"><i class="ti ti-trash"></i></button>'
+      + '</div>';
+  }).join('');
+}
+
+function majLigneTacheAffichage(i) {
+  const l = tLignes[i];
+  const row = document.querySelectorAll('#tLignesListe .tache-ligne-row')[i];
+  if (!l || !row) return;
+  const total = Number(l.quantite || 0) * Number(l.prix_unitaire || 0);
+  l.total = total;
+  row.querySelector('.tache-ligne-total').textContent = fmtMontant(total);
+  const wrap = row.querySelector('.tache-ligne-prix-wrap');
+  const badgeEl = wrap.querySelector('.tache-ligne-grille-badge');
+  const afficherBadge = l.tarif_id != null && Number(l.prix_unitaire) !== Number(l.prix_grille);
+  if (afficherBadge) {
+    const html = 'Grille : ' + fmtMontant(l.prix_grille);
+    if (badgeEl) badgeEl.textContent = html; else wrap.insertAdjacentHTML('beforeend', '<div class="tache-ligne-grille-badge">' + html + '</div>');
+  } else if (badgeEl) {
+    badgeEl.remove();
+  }
+  recalculerRecapTache();
+}
+
+function modifierQteLigneTache(i, val) {
+  if (!tLignes[i]) return;
+  let q = Math.round(Number(val) || 0);
+  if (q < 1) q = 1;
+  tLignes[i].quantite = q;
+  majLigneTacheAffichage(i);
+}
+
+function modifierPrixLigneTache(i, val) {
+  if (!tLignes[i]) return;
+  let p = Number(val || 0);
+  if (p < 0) p = 0;
+  tLignes[i].prix_unitaire = p;
+  majLigneTacheAffichage(i);
+}
+
+function supprimerLigneTache(i) {
+  tLignes.splice(i, 1);
+  renderLignesTache();
+  recalculerRecapTache();
+}
+
+function calculerTotalLignesTache() {
+  return tLignes.reduce(function(s, l) { return s + Number(l.quantite || 0) * Number(l.prix_unitaire || 0); }, 0);
+}
+
+function calculerMaxDelaiLignesTache() {
+  return tLignes.reduce(function(m, l) { return Math.max(m, Number(l.delai_jours || 0)); }, 0);
+}
+
+function recalculerRecapTache() {
+  const total = calculerTotalLignesTache();
+  document.getElementById('tRecapTotal').textContent = fmtMontant(total) + ' GNF';
+
+  const pct = Number(PARAMS.acompte_pct || 50);
+  const acompteInput = document.getElementById('tAcompte');
+  if (!tAcompteModifieManuel) {
+    acompteInput.value = Math.round(total * pct / 100 / 100) * 100;
+  } else if (Number(acompteInput.value || 0) > total) {
+    acompteInput.value = total;
+  }
+  document.getElementById('tAcompteResetLien').classList.toggle('hidden', !tAcompteModifieManuel);
+
+  const maxDelai = calculerMaxDelaiLignesTache();
+  if (!tLivraisonPrevueModifieManuel) {
+    const d = new Date();
+    d.setDate(d.getDate() + maxDelai);
+    document.getElementById('tLivraisonPrevue').value = d.toISOString().slice(0, 10);
+  }
+  document.getElementById('tLivraisonPrevueLabel').textContent = maxDelai === 0 ? 'Immédiat' : 'Délai le plus long : ' + maxDelai + ' j';
+}
+
+function onAcompteTacheModifie() {
+  tAcompteModifieManuel = true;
+  const total = calculerTotalLignesTache();
+  const input = document.getElementById('tAcompte');
+  let v = Number(input.value || 0);
+  if (v < 0) v = 0;
+  if (v > total) v = total;
+  input.value = v;
+  document.getElementById('tAcompteResetLien').classList.remove('hidden');
+}
+
+function reinitialiserAcompteTache() {
+  tAcompteModifieManuel = false;
+  recalculerRecapTache();
+}
+
+function onLivraisonPrevueModifiee() {
+  tLivraisonPrevueModifieManuel = true;
+  document.getElementById('tLivraisonPrevueLabel').textContent = 'Date personnalisée';
+}
+
+function genererDescriptionDepuisLignes(lignes) {
+  return lignes.map(function(l) { return Number(l.quantite || 0) + ' × ' + l.designation; }).join(', ');
 }
 
 async function creerTache() {
   const nom = document.getElementById('tNomClient').value.trim();
   const type = document.getElementById('tType').value;
-  const description = document.getElementById('tDescription').value.trim();
-  const montant = Number(document.getElementById('tMontant').value || 0);
-  const acompte = Number(document.getElementById('tAcompte').value || 0);
+  let description = document.getElementById('tDescription').value.trim();
   const dateLivraison = document.getElementById('tDateLivraison').value;
   const errEl = document.getElementById('tErreur');
-  if (!nom || !type || !description || !montant || !dateLivraison) {
+  if (!nom || !type || !dateLivraison) {
     errEl.textContent = 'Merci de remplir tous les champs obligatoires (*).';
     errEl.classList.remove('hidden');
     return;
   }
+  if (!tLignes.length) {
+    errEl.textContent = 'Ajoutez au moins un service.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  const ligneInvalideIdx = tLignes.findIndex(function(l) { return !(l.designation || '').trim() || Number(l.prix_unitaire) < 0; });
+  if (ligneInvalideIdx !== -1) {
+    errEl.textContent = 'Vérifiez la désignation et le prix du service ' + (ligneInvalideIdx + 1) + '.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  errEl.classList.add('hidden');
+
+  const lignesFinal = tLignes.map(function(l) {
+    return Object.assign({}, l, { total: Number(l.quantite || 0) * Number(l.prix_unitaire || 0) });
+  });
+  const montant = lignesFinal.reduce(function(s, l) { return s + l.total; }, 0);
+  const acompte = Math.min(Number(document.getElementById('tAcompte').value || 0), montant);
+  if (!description) description = genererDescriptionDepuisLignes(lignesFinal);
+  const dateLivraisonPrevue = document.getElementById('tLivraisonPrevue').value || null;
+
   const payload = {
     client_nom: nom,
     client_telephone: document.getElementById('tTelClient').value.trim() || null,
     client_adresse: document.getElementById('tAdresseClient').value.trim() || null,
     type_service: type, description, montant, acompte,
+    lignes: lignesFinal,
+    date_livraison_prevue: dateLivraisonPrevue,
     priorite: document.getElementById('tPriorite').value || 'normale',
     date_livraison: new Date(dateLivraison).toISOString(),
     notes: document.getElementById('tNotes').value.trim() || null,
@@ -3715,6 +4055,7 @@ function renderTarifRow(t) {
     + '<div>' + esc(t.prestation) + '</div>'
     + '<div>' + esc(t.unite || '—') + '</div>'
     + '<div class="tarif-prix-col">' + fmt(t.prix) + '</div>'
+    + '<div class="tarif-delai-col">' + (Number(t.delai_jours) > 0 ? Number(t.delai_jours) + ' j' : 'Immédiat') + '</div>'
     + '<div><label class="toggle-switch"><input type="checkbox" ' + (t.actif ? 'checked' : '') + ' onchange="toggleArticleActif(\'' + t.id + '\',this.checked)"><span class="track"></span></label></div>'
     + '<div class="tarif-actions-col">'
     + '<button class="doc-icon-btn" onclick="openModalArticleEdit(\'' + t.id + '\')"><i class="ti ti-pencil"></i></button>'
@@ -3730,6 +4071,7 @@ function openModalArticleNouveau() {
   document.getElementById('tarifPrestation').value = '';
   document.getElementById('tarifUnite').value = 'unité';
   document.getElementById('tarifPrix').value = '';
+  document.getElementById('tarifDelai').value = 0;
   document.getElementById('tarifActif').checked = true;
   document.getElementById('tarifErreur').classList.add('hidden');
   openModal('modalArticle');
@@ -3744,6 +4086,7 @@ function openModalArticleEdit(id) {
   document.getElementById('tarifPrestation').value = tarifEnEdition.prestation;
   document.getElementById('tarifUnite').value = tarifEnEdition.unite || 'unité';
   document.getElementById('tarifPrix').value = tarifEnEdition.prix;
+  document.getElementById('tarifDelai').value = tarifEnEdition.delai_jours || 0;
   document.getElementById('tarifActif').checked = tarifEnEdition.actif !== false;
   document.getElementById('tarifErreur').classList.add('hidden');
   openModal('modalArticle');
@@ -3759,6 +4102,7 @@ async function saveArticle() {
     prestation: prestation,
     unite: document.getElementById('tarifUnite').value,
     prix: prix,
+    delai_jours: Math.max(0, Math.round(Number(document.getElementById('tarifDelai').value || 0))),
     actif: document.getElementById('tarifActif').checked,
   };
   try {
@@ -3796,7 +4140,7 @@ async function supprimerArticle(id) {
 }
 
 function telechargerModeleCSV() {
-  const contenu = 'rubrique;prestation;prix;unite\nImprimerie;Carte de visite (boite de 100);80000;pièce\n';
+  const contenu = 'rubrique;prestation;prix;unite;delai_jours\nImprimerie;Carte de visite (boite de 100);80000;pièce;2\n';
   const blob = new Blob([contenu], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -3822,6 +4166,7 @@ function lireFichierCSV(input) {
     const idxPrestation = entetes.indexOf('prestation');
     const idxPrix = entetes.indexOf('prix');
     const idxUnite = entetes.indexOf('unite');
+    const idxDelai = entetes.indexOf('delai_jours');
     if (idxPrestation < 0 || idxPrix < 0) { showToast('Colonnes prestation/prix introuvables dans l\'en-tête.', 'error'); return; }
     const rubriquesMinuscules = RUBRIQUES_FIXES.map(function(r) { return r.toLowerCase(); });
     const lignesParsees = lignes.slice(1).map(function(l) {
@@ -3833,6 +4178,7 @@ function lireFichierCSV(input) {
         prestation: (cols[idxPrestation] || '').trim(),
         prix: Number((cols[idxPrix] || '0').trim().replace(',', '.')) || 0,
         unite: idxUnite >= 0 ? (cols[idxUnite] || '').trim() : '',
+        delai_jours: idxDelai >= 0 ? (Math.max(0, Math.round(Number((cols[idxDelai] || '0').trim().replace(',', '.')) || 0))) : 0,
         actif: true,
       };
     }).filter(function(l) { return l.prestation; });
@@ -3844,8 +4190,8 @@ function lireFichierCSV(input) {
     } else {
       const cinq = lignesParsees.slice(0, 5);
       apercuEl.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">' + lignesParsees.length + ' ligne(s) détectée(s) — aperçu des 5 premières :</div>'
-        + '<div class="tarif-table-head" style="grid-template-columns:130px 1fr 90px 100px;"><div>Rubrique</div><div>Prestation</div><div>Unité</div><div style="text-align:right;">Prix</div></div>'
-        + cinq.map(function(l) { return '<div class="tarif-table-row" style="grid-template-columns:130px 1fr 90px 100px;"><div>' + esc(l.rubrique) + '</div><div>' + esc(l.prestation) + '</div><div>' + esc(l.unite || '—') + '</div><div class="tarif-prix-col">' + fmt(l.prix) + '</div></div>'; }).join('');
+        + '<div class="tarif-table-head" style="grid-template-columns:130px 1fr 90px 100px 70px;"><div>Rubrique</div><div>Prestation</div><div>Unité</div><div style="text-align:right;">Prix</div><div style="text-align:right;">Délai</div></div>'
+        + cinq.map(function(l) { return '<div class="tarif-table-row" style="grid-template-columns:130px 1fr 90px 100px 70px;"><div>' + esc(l.rubrique) + '</div><div>' + esc(l.prestation) + '</div><div>' + esc(l.unite || '—') + '</div><div class="tarif-prix-col">' + fmt(l.prix) + '</div><div class="tarif-delai-col">' + (l.delai_jours > 0 ? l.delai_jours + ' j' : 'Immédiat') + '</div></div>'; }).join('');
       document.getElementById('csvBtnImporter').disabled = false;
     }
     document.getElementById('csvErreur').classList.add('hidden');
