@@ -3443,6 +3443,7 @@ async function saveDocument() {
       statut: 'envoye', document_source_id: docConversionDevisId || null,
       tache_id: docTacheId || null, nature: docNature || null,
       cree_par: session.nom,
+      cree_par_role: session.role,
     };
     const { data, error } = await sb.from('yc_documents').insert(payload).select().single();
     if (error) throw error;
@@ -3681,6 +3682,9 @@ function apercuDocumentBrouillon() {
     lignes: docLignes, sous_total: sousTotal, remise: remise,
     tva_taux: tvaActive ? tauxTva : 0, tva_montant: tvaMontant, total: total, acompte: acompte, reste: reste,
     notes: document.getElementById('docNotes').value.trim(),
+    // Aperçu : même signataire que le document qui sera enregistré.
+    nature: docNature || null,
+    cree_par: session.nom, cree_par_role: session.role, created_at: new Date().toISOString(),
   };
   genererFenetreImpression(docTemp, true);
 }
@@ -3730,9 +3734,30 @@ const STYLE_IMPRESSION = '@page{size:A4;margin:18mm 18mm 22mm;}'
   + '.signature-espace{height:50px;}'
   + '.signature-nom{font-weight:700;}'
   + '.signature-titre{font-style:italic;color:#444;margin-top:2px;}'
+  + '.signature-etabli{font-size:8.5px;color:#888;margin-top:6px;}'
   + '.pied{position:absolute;bottom:10mm;left:18mm;right:18mm;text-align:center;font-size:9px;color:#9A9AB5;white-space:normal;padding:8px 0 0;border-top:1px solid #E3E4EC;}'
   + '.pied div{margin-top:2px;}'
   + '@media print{body{background:#fff;}.feuille{width:auto;min-height:auto;margin:0;padding:0;box-shadow:none;}.pied{position:fixed;bottom:0;left:0;right:0;}}';
+
+/* Signature imprimée (factures, proformas, factures d'acompte, reçus).
+   - pas de rôle enregistré (anciens documents, réimpressions) : signature
+     des Paramètres, sans ligne « Établi par » ;
+   - gérant : signature des Paramètres + « Établi par … » ;
+   - agent / comptable : son nom et son rôle + « Établi par … ». */
+const TITRES_SIGNATURE = { agent: 'Agent', comptable: 'Comptable' };
+function signatureDocument(P, nom, role, dateEtablissement) {
+  const signatureParametres = { nom: P.signataire_nom || '', titre: P.signataire_titre || '', etabli: '' };
+  const nomAuteur = String(nom || '').trim();
+  if (!role || !nomAuteur) return signatureParametres;
+  let dateTexte = '';
+  if (dateEtablissement) {
+    const d = new Date(dateEtablissement);
+    if (!isNaN(d.getTime())) dateTexte = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+  const etabli = 'Établi par ' + nomAuteur + (dateTexte ? ' le ' + dateTexte : '');
+  if (role === 'gerant') return { nom: signatureParametres.nom, titre: signatureParametres.titre, etabli: etabli };
+  return { nom: nomAuteur, titre: TITRES_SIGNATURE[role] || ROLE_LABELS[role] || role, etabli: etabli };
+}
 
 function construireHtmlDocument(doc, brouillon, paramsSource, avecBarreImpression) {
   const P = paramsSource || PARAMS;
@@ -3848,8 +3873,11 @@ function construireHtmlDocument(doc, brouillon, paramsSource, avecBarreImpressio
     ? '<div class="logo-yc"><img src="' + esc(P.logo_url) + '"></div>'
     : '<div class="logo-yc" style="background:' + couleurAccent + ';width:56px;">YC</div>';
 
+  const sig = signatureDocument(P, doc.cree_par, doc.cree_par_role, doc.created_at || doc.date_doc);
   const signatureHtml = afficherSignatures
-    ? '<div class="signature-bloc"><div class="signature-espace"></div><div class="signature-nom">' + esc(P.signataire_nom || '') + '</div><div class="signature-titre">' + esc(P.signataire_titre || '') + '</div></div>'
+    ? '<div class="signature-bloc"><div class="signature-espace"></div><div class="signature-nom">' + esc(sig.nom) + '</div><div class="signature-titre">' + esc(sig.titre) + '</div>'
+      + (sig.etabli ? '<div class="signature-etabli">' + esc(sig.etabli) + '</div>' : '')
+      + '</div>'
     : '';
 
   const piedLigne1 = piedLegal ? esc(piedLegal) : '';
@@ -4006,6 +4034,7 @@ const STYLE_IMPRESSION_RECU = '@page{size:A5;margin:15mm;}'
   + '.rec-signature-espace{height:50px;}'
   + '.rec-signature-nom{font-weight:700;}'
   + '.rec-signature-titre{font-style:italic;color:#444;margin-top:2px;}'
+  + '.rec-signature-etabli{font-size:8px;color:#888;margin-top:6px;}'
   + '.rec-pied{position:absolute;bottom:10mm;left:15mm;right:15mm;text-align:center;font-size:9px;color:#9A9AB5;border-top:1px solid #E3E4EC;padding-top:8px;}'
   + '@media print{body{background:#fff;}.feuille{width:auto;min-height:auto;margin:0;padding:0;box-shadow:none;}.rec-pied{position:fixed;bottom:0;left:0;right:0;}}';
 
@@ -4020,8 +4049,14 @@ function calculerProchainNumeroRec() {
   return 'REC-' + annee + '-' + String(dernier + 1).padStart(4, '0');
 }
 
-function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePaiement, numero, estInscription) {
+/* auteur = { nom, role } de l'agent qui encaisse (impression juste après le
+   versement) ; null pour une réimpression : l'auteur n'étant pas
+   enregistré, on garde la signature des Paramètres. */
+function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePaiement, numero, estInscription, auteur) {
   const P = PARAMS;
+  const sigRecu = auteur
+    ? signatureDocument(P, auteur.nom, auteur.role, new Date())
+    : signatureDocument(P, null, null, null);
   const COULEUR_INDIGO = '#2D2D6B';
   const COULEUR_ORANGE = '#E85D04';
   const COULEUR_AMBER = '#854F0B';
@@ -4103,17 +4138,19 @@ function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePai
     + mentionSolde
     + '<div class="rec-lettres">Reçu la somme de : <strong>' + nombreEnLettres(montantVerse) + '</strong>.</div>'
     + conditionsHtml
-    + '<div class="rec-signature"><div class="rec-signature-espace"></div><div class="rec-signature-nom">' + esc(P.signataire_nom || '') + '</div><div class="rec-signature-titre">' + esc(P.signataire_titre || '') + '</div></div>'
+    + '<div class="rec-signature"><div class="rec-signature-espace"></div><div class="rec-signature-nom">' + esc(sigRecu.nom) + '</div><div class="rec-signature-titre">' + esc(sigRecu.titre) + '</div>'
+    + (sigRecu.etabli ? '<div class="rec-signature-etabli">' + esc(sigRecu.etabli) + '</div>' : '')
+    + '</div>'
     + '<div class="rec-pied">' + esc(piedLegal) + (telephone ? ' · Tél. : ' + esc(telephone) : '') + (email ? ' · ' + esc(email) : '') + '</div>'
     + '</div>'
     + '</body></html>';
 }
 
-async function imprimerRecuVersement(apprenant, formation, montantVerse, modePaiement, estInscription) {
+async function imprimerRecuVersement(apprenant, formation, montantVerse, modePaiement, estInscription, auteur) {
   const numero = calculerProchainNumeroRec();
   const win = window.open('', '_blank');
   if (!win) { showToast('Le navigateur a bloqué l\'ouverture du reçu.', 'error'); return; }
-  const html = construireHtmlRecuVersement(apprenant, formation, montantVerse, modePaiement, numero, !!estInscription);
+  const html = construireHtmlRecuVersement(apprenant, formation, montantVerse, modePaiement, numero, !!estInscription, auteur || null);
   win.document.open();
   win.document.write(html);
   win.document.close();
@@ -5309,7 +5346,7 @@ async function inscrireApprenant() {
   rafraichirVuesArgent();
   chargerApprenants();
   loadFormations();
-  imprimerRecuVersement(data, formationCourante, calc.t1, modePaiementT1, true);
+  imprimerRecuVersement(data, formationCourante, calc.t1, modePaiementT1, true, { nom: session.nom, role: session.role });
 }
 
 function openModalPaiement(id) {
@@ -5353,7 +5390,7 @@ async function enregistrerPaiementApprenant() {
   chargerApprenants();
   loadFormations();
   const apprenantMisAJour = Object.assign({}, a, payload);
-  imprimerRecuVersement(apprenantMisAJour, formationDuPaiement, montant, modePaiement, false);
+  imprimerRecuVersement(apprenantMisAJour, formationDuPaiement, montant, modePaiement, false, { nom: session.nom, role: session.role });
 }
 
 async function reimprimerRecu(id) {
