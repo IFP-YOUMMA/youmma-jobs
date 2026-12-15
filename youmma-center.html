@@ -411,6 +411,8 @@ h1,h2,h3{margin:0;}
 .tache-recap-reset{display:block;margin:4px auto 0;background:none;border:none;color:var(--orange);font-size:11px;font-weight:600;cursor:pointer;padding:0;}
 .tache-recap-date{width:100%;box-sizing:border-box;padding:6px 6px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;text-align:center;margin-top:4px;}
 .tache-recap-sub{font-size:10.5px;color:var(--text-muted);margin-top:3px;}
+.tache-recap-mode{width:100%;box-sizing:border-box;padding:5px 6px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;margin-top:6px;background:#fff;}
+.paiement-recap{background:var(--bg,#F7F7FB);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7;white-space:pre-line;margin-bottom:12px;}
 @media (max-width:480px){
   .tache-lignes-head{display:none;}
   .tache-ligne-row{grid-template-columns:1fr auto;grid-template-areas:"nom del" "qte qte" "prix prix" "total total";row-gap:4px;}
@@ -1285,6 +1287,10 @@ button.suivi-pastille{cursor:pointer;}
           <div class="tache-recap-label">Acompte</div>
           <div class="tache-recap-input-wrap"><input type="number" id="tAcompte" min="0" value="0" oninput="onAcompteTacheModifie()"><small>GNF</small></div>
           <button type="button" class="tache-recap-reset hidden" id="tAcompteResetLien" onclick="reinitialiserAcompteTache()">Revenir à 50 %</button>
+          <select id="tModePaiement" class="tache-recap-mode" title="Mode de paiement de l'acompte (ou de l'ajustement en modification)">
+            <option value="cash">Espèces</option>
+            <option value="orange_money">Orange Money</option>
+          </select>
         </div>
         <div class="tache-recap-card">
           <div class="tache-recap-label">Livraison estimée</div>
@@ -1307,6 +1313,20 @@ button.suivi-pastille{cursor:pointer;}
       <div id="tErreur" class="form-error hidden"></div>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalTache')">Annuler</button><button class="btn btn-primary" id="tBtnSubmit" onclick="creerTache()">Créer la tâche</button></div>
+  </div>
+</div>
+
+<!-- Confirmation d'un mouvement d'argent lié à une tâche (validation / remboursement) -->
+<div id="modalConfirmPaiement" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header"><h3 id="cpTitre">Confirmer</h3><button class="modal-close" onclick="repondreConfirmPaiement(false)">×</button></div>
+    <div class="modal-body">
+      <div class="paiement-recap" id="cpMessage"></div>
+      <div class="form-row" id="cpModeRow"><label id="cpModeLabel">Mode de paiement</label>
+        <select id="cpModePaiement"><option value="cash">Espèces</option><option value="orange_money">Orange Money</option></select>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="repondreConfirmPaiement(false)">Annuler</button><button class="btn btn-primary" id="cpBtnOk" onclick="repondreConfirmPaiement(true)">Confirmer</button></div>
   </div>
 </div>
 
@@ -2277,6 +2297,7 @@ async function openModalTache(tacheId) {
   tAcompteModifieManuel = !!tacheEnEdition;
   tLivraisonPrevueModifieManuel = !!tacheEnEdition;
   document.getElementById('tAcompte').value = tacheEnEdition ? Number(tacheEnEdition.acompte || 0) : 0;
+  document.getElementById('tModePaiement').value = 'cash';
   document.getElementById('tLivraisonPrevue').value = tacheEnEdition && tacheEnEdition.date_livraison_prevue ? tacheEnEdition.date_livraison_prevue : '';
 
   renderLignesTache();
@@ -2522,30 +2543,146 @@ async function creerTache() {
     date_livraison: new Date(dateLivraison).toISOString(),
     notes: document.getElementById('tNotes').value.trim() || null,
   };
-  let error;
-  if (tacheEnEdition) {
-    ({ error } = await sb.from('yc_taches').update(payload).eq('id', tacheEnEdition.id));
-  } else {
-    payload.statut = 'attente';
-    payload.agent_nom = session.nom;
-    payload.date_creation = new Date().toISOString();
-    ({ error } = await sb.from('yc_taches').insert(payload));
+  const afficherErreur = function(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  const modePaiement = document.getElementById('tModePaiement').value || 'cash';
+  const btn = document.getElementById('tBtnSubmit');
+  btn.disabled = true;
+  let messageSucces;
+  try {
+    if (tacheEnEdition) {
+      const ancienAcompte = Number(tacheEnEdition.acompte || 0);
+      const acompteModifie = acompte !== ancienAcompte;
+      if (acompteModifie && tacheEnEdition.statut === 'valide') {
+        afficherErreur('Tâche déjà validée : l\'acompte ne peut plus être modifié.');
+        return;
+      }
+      // L'acompte passe par la RPC (tâche + écriture d'ajustement ensemble) ;
+      // les autres champs sont mis à jour à part, sans toucher à l'acompte.
+      delete payload.acompte;
+      let texteAjustement = '';
+      if (acompteModifie) {
+        const { data: aj, error: errAj } = await sb.rpc('yc_ajuster_acompte_tache', {
+          p_tache_id: tacheEnEdition.id, p_nouvel_acompte: acompte,
+          p_agent_nom: session.nom, p_date_caisse: today(), p_mode_paiement: modePaiement,
+        });
+        if (errAj) { afficherErreur('Acompte non modifié, rien n\'a été enregistré : ' + errAj.message); return; }
+        if (aj && Number(aj.montant) > 0) {
+          texteAjustement = ' — ' + (aj.type === 'entree' ? 'entrée' : 'sortie') + ' de caisse ' + fmtMontant(aj.montant) + ' GNF (' + libelleModePaiement(modePaiement) + ')';
+        }
+      }
+      const { error } = await sb.from('yc_taches').update(payload).eq('id', tacheEnEdition.id);
+      if (error) {
+        afficherErreur((acompteModifie ? 'Acompte ajusté en caisse, mais les autres modifications n\'ont pas été enregistrées : ' : 'Erreur : ') + error.message);
+        if (acompteModifie) rafraichirVuesArgent();
+        return;
+      }
+      messageSucces = 'Tâche modifiée ✅' + texteAjustement;
+    } else {
+      // Création : tâche + entrée "Acompte" en caisse dans une seule transaction.
+      payload.agent_nom = session.nom;
+      payload.date_creation = new Date().toISOString();
+      const { error } = await sb.rpc('yc_creer_tache_avec_acompte', { p_tache: payload, p_date_caisse: today(), p_mode_paiement: modePaiement });
+      if (error) { afficherErreur('Tâche non créée, rien n\'a été encaissé : ' + error.message); return; }
+      messageSucces = acompte > 0 ? 'Tâche créée ✅ — acompte ' + fmtMontant(acompte) + ' GNF encaissé (' + libelleModePaiement(modePaiement) + ')' : 'Tâche créée ✅';
+    }
+  } finally {
+    btn.disabled = false;
   }
-  if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
   closeModal('modalTache');
-  showToast(tacheEnEdition ? 'Tâche modifiée ✅' : 'Tâche créée ✅');
+  showToast(messageSucces);
   tacheEnEdition = null;
   loadTaches();
+  rafraichirVuesArgent();
+}
+
+/* Recharge les vues qui affichent de l'argent (Aujourd'hui, Caisse, Rapports)
+   si elles sont ouvertes ; les autres se rechargent à leur ouverture. */
+function rafraichirVuesArgent() {
   if (document.getElementById('page-aujourdhui').classList.contains('active')) loadAujourdhui();
+  if (document.getElementById('page-caisse').classList.contains('active')) loadCaisse();
+  if (document.getElementById('page-rapports').classList.contains('active')) loadRapports();
+}
+
+/* Modes de paiement : mêmes valeurs que le reste de l'appli ('cash',
+   'orange_money', 'autre') ; 'especes' = défaut de la colonne en base. */
+function libelleModePaiement(mode) {
+  if (mode === 'orange_money') return 'Orange Money';
+  if (mode === 'cash' || mode === 'especes') return 'Espèces';
+  if (mode === 'autre') return 'Autre';
+  return '';
+}
+
+/* Fenêtre de confirmation d'un mouvement d'argent avec choix du mode.
+   Résout avec le mode choisi ('cash' / 'orange_money'), 'sans_mode' si aucun
+   argent ne bouge, ou null si l'utilisateur annule. */
+let _confirmPaiementResolve = null;
+function demanderConfirmationPaiement(opts) {
+  if (_confirmPaiementResolve) _confirmPaiementResolve(null);
+  document.getElementById('cpTitre').textContent = opts.titre;
+  document.getElementById('cpMessage').textContent = opts.message;
+  document.getElementById('cpModeRow').style.display = opts.avecMode ? '' : 'none';
+  document.getElementById('cpModeLabel').textContent = opts.libelleMode || 'Mode de paiement';
+  document.getElementById('cpModePaiement').value = 'cash';
+  document.getElementById('cpBtnOk').textContent = opts.libelleBouton || 'Confirmer';
+  document.getElementById('cpBtnOk').className = 'btn ' + (opts.danger ? 'btn-danger-outline' : 'btn-primary');
+  openModal('modalConfirmPaiement');
+  return new Promise(function(resolve) {
+    _confirmPaiementResolve = function(v) { _confirmPaiementResolve = null; resolve(v); };
+    _confirmPaiementResolve.avecMode = !!opts.avecMode;
+  });
+}
+function repondreConfirmPaiement(ok) {
+  closeModal('modalConfirmPaiement');
+  if (!_confirmPaiementResolve) return;
+  const avecMode = _confirmPaiementResolve.avecMode;
+  _confirmPaiementResolve(ok ? (avecMode ? document.getElementById('cpModePaiement').value : 'sans_mode') : null);
+}
+
+/* Net encaissé pour une tâche : entrées − sorties de caisse liées. */
+async function netEncaisseTache(tacheId) {
+  const { data, error } = await sb.from('yc_caisse').select('type,montant').eq('tache_id', tacheId);
+  if (error) throw error;
+  return (data || []).reduce(function(s, o) { return s + (o.type === 'entree' ? 1 : -1) * Number(o.montant || 0); }, 0);
 }
 
 async function supprimerTache(id) {
-  if (!confirm('Supprimer définitivement cette tâche ?')) return;
-  const { error } = await sb.from('yc_taches').delete().eq('id', id);
-  if (error) { showToast('Erreur: ' + error.message, 'error'); return; }
-  showToast('Tâche supprimée.');
+  let net;
+  try {
+    net = await netEncaisseTache(id);
+  } catch (e) {
+    showToast('Erreur: ' + e.message, 'error');
+    return;
+  }
+  if (net > 0 && session.role !== 'gerant') {
+    showToast('Suppression impossible : ' + fmtMontant(net) + ' GNF ont été encaissés pour cette tâche. Seul le gérant peut la supprimer.', 'error');
+    return;
+  }
+  let modeRemboursement = 'cash';
+  if (net > 0) {
+    const choix = await demanderConfirmationPaiement({
+      titre: 'Supprimer la tâche et rembourser',
+      message: fmtMontant(net) + ' GNF ont été encaissés pour cette tâche.\n\n'
+        + 'La supprimer enregistrera un remboursement (sortie de caisse) de ' + fmtMontant(net) + ' GNF.\n'
+        + 'Les écritures de caisse existantes sont conservées.',
+      avecMode: true, libelleMode: 'Remboursé en', libelleBouton: 'Supprimer et rembourser', danger: true,
+    });
+    if (!choix) return;
+    modeRemboursement = choix;
+  } else if (!confirm('Supprimer définitivement cette tâche ?')) {
+    return;
+  }
+  const { data, error } = await sb.rpc('yc_supprimer_tache', {
+    p_tache_id: id, p_auteur_nom: session.nom, p_date_caisse: today(), p_rembourser: net > 0,
+    p_mode_paiement: modeRemboursement,
+  });
+  if (error) { showToast('Erreur, tâche non supprimée : ' + error.message, 'error'); return; }
+  const rembourse = data ? Number(data.rembourse || 0) : 0;
+  showToast(rembourse > 0
+    ? 'Tâche supprimée — remboursement de ' + fmtMontant(rembourse) + ' GNF (' + libelleModePaiement(modeRemboursement) + ') enregistré en caisse.'
+    : 'Tâche supprimée.');
   loadTaches();
-  if (document.getElementById('page-aujourdhui').classList.contains('active')) loadAujourdhui();
+  updateSidebarBadge();
+  rafraichirVuesArgent();
 }
 
 async function changerStatutTache(id, statut) {
@@ -2570,20 +2707,39 @@ async function changerStatutTache(id, statut) {
 async function validerPayerTache(id) {
   const t = tachesCache.find(function(x) { return x.id === id; });
   if (!t) return;
-  if (!confirm('Valider et enregistrer le paiement de cette tâche ?')) return;
-  const payload = { statut: 'valide', date_validation: new Date().toISOString(), comptable_nom: session.nom };
-  const { error } = await sb.from('yc_taches').update(payload).eq('id', id);
-  if (error) { showToast('Erreur: ' + error.message, 'error'); return; }
-  const solde = Number(t.montant || 0) - Number(t.acompte || 0);
-  await sb.from('yc_caisse').insert({
-    date: today(), libelle: 'Tâche: ' + t.client_nom, type: 'entree', montant: solde,
-    categorie: 'prestation', agent_nom: session.nom, tache_id: t.id,
+  let deja;
+  try {
+    deja = await netEncaisseTache(id);
+  } catch (e) {
+    showToast('Erreur: ' + e.message, 'error');
+    return;
+  }
+  const reste = Number(t.montant || 0) - deja;
+  const choix = await demanderConfirmationPaiement({
+    titre: 'Valider et payer — ' + (t.client_nom || ''),
+    message: 'Montant : ' + fmtMontant(t.montant) + ' GNF\n'
+      + 'Déjà encaissé : ' + fmtMontant(deja) + ' GNF\n'
+      + (reste > 0 ? 'À encaisser maintenant : ' + fmtMontant(reste) + ' GNF' : 'Rien à encaisser.'),
+    avecMode: reste > 0, libelleMode: 'Solde payé en', libelleBouton: 'Valider',
   });
-  showToast('Tâche validée et payée ✅');
+  if (!choix) return;
+  const modeSolde = choix === 'sans_mode' ? 'cash' : choix;
+  // Validation + encaissement du seul reste dû, dans une seule transaction.
+  const { data, error } = await sb.rpc('yc_valider_payer_tache', {
+    p_tache_id: id, p_comptable_nom: session.nom, p_date_caisse: today(), p_mode_paiement: modeSolde,
+  });
+  if (error) { showToast('Erreur, tâche non validée : ' + error.message, 'error'); return; }
+  const encaisse = data ? Number(data.solde_encaisse || 0) : 0;
+  const tropPercu = data ? Number(data.trop_percu || 0) : 0;
+  if (tropPercu > 0) {
+    showToast('Tâche validée. Attention : trop-perçu de ' + fmtMontant(tropPercu) + ' GNF à rembourser au client.', 'error');
+  } else {
+    showToast(encaisse > 0 ? 'Tâche validée ✅ — ' + fmtMontant(encaisse) + ' GNF encaissés (' + libelleModePaiement(modeSolde) + ')' : 'Tâche validée ✅ — déjà entièrement encaissée');
+  }
   animerRetraitCarte(id, function() {
     loadTaches();
     updateSidebarBadge();
-    if (document.getElementById('page-aujourdhui').classList.contains('active')) loadAujourdhui();
+    rafraichirVuesArgent();
   });
 }
 
@@ -2611,7 +2767,7 @@ async function loadCaisse() {
 function renderCaisseOpRow(o) {
   const isEntree = o.type === 'entree';
   const heure = o.created_at ? new Date(o.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
-  const meta = [o.categorie || '', o.agent_nom || '', heure].filter(Boolean).join(' · ');
+  const meta = [o.categorie || '', libelleModePaiement(o.mode_paiement), o.agent_nom || '', heure].filter(Boolean).join(' · ');
   return '<div class="caisse-op-row">'
     + '<div class="caisse-op-icon ' + (isEntree ? 'entree' : 'sortie') + '"><i class="ti ti-arrow-' + (isEntree ? 'down' : 'up') + '-circle"></i></div>'
     + '<div class="caisse-op-texte"><div class="caisse-op-libelle">' + esc(o.libelle) + '</div><div class="caisse-op-meta">' + esc(meta) + '</div></div>'
@@ -3004,27 +3160,47 @@ async function saveDocument() {
     if (error) throw error;
     const docId = data.id;
 
+    const avertissements = [];
+    const libelleAcompte = 'Acompte ' + numero + ' — ' + clientNom;
     let tacheId = null;
+    let acompteEncaisse = false;
     if (creerTacheLiee) {
       const descriptionTache = docLignes.map(function(l) { return l.prestation + ' x' + l.qte; }).join(', ') || ('Document ' + numero);
-      const { data: tacheData, error: errTache } = await sb.from('yc_taches').insert({
+      const tachePayload = {
         client_nom: clientNom, client_telephone: clientTel || null,
         type_service: 'Autre', description: descriptionTache,
         montant: total, acompte: acompte, priorite: 'normale',
-        date_livraison: new Date(dateLivraison).toISOString(), statut: 'attente',
+        date_livraison: new Date(dateLivraison).toISOString(),
         agent_nom: session.nom, date_creation: new Date().toISOString(),
-      }).select().single();
+      };
+      let tacheData = null, errTache = null;
+      if (docType === 'facture') {
+        // Facture : la tâche et l'acompte en caisse sont créés ensemble (une
+        // seule entrée, liée à la tâche) — pas de second encaissement plus bas.
+        ({ data: tacheData, error: errTache } = await sb.rpc('yc_creer_tache_avec_acompte', {
+          p_tache: tachePayload, p_date_caisse: today(), p_libelle_caisse: libelleAcompte,
+        }));
+        if (!errTache && tacheData) acompteEncaisse = true;
+      } else {
+        // Devis : aucun argent reçu, la tâche est créée sans écriture de caisse.
+        tachePayload.statut = 'attente';
+        ({ data: tacheData, error: errTache } = await sb.from('yc_taches').insert(tachePayload).select().single());
+      }
       if (!errTache && tacheData) {
         tacheId = tacheData.id;
-        await sb.from('yc_documents').update({ tache_id: tacheId }).eq('id', docId);
+        const { error: errLien } = await sb.from('yc_documents').update({ tache_id: tacheId }).eq('id', docId);
+        if (errLien) avertissements.push('lien document → tâche non enregistré (' + errLien.message + ')');
+      } else {
+        avertissements.push('la tâche liée n\'a pas été créée (' + (errTache ? errTache.message : 'réponse vide') + ')');
       }
     }
 
-    if (docType === 'facture' && acompte > 0 && !docTacheId) {
-      await sb.from('yc_caisse').insert({
-        date: today(), libelle: 'Acompte ' + numero + ' — ' + clientNom, type: 'entree',
-        montant: acompte, categorie: 'prestation', agent_nom: session.nom, tache_id: tacheId || null,
+    if (docType === 'facture' && acompte > 0 && !docTacheId && !acompteEncaisse) {
+      const { error: errCaisse } = await sb.from('yc_caisse').insert({
+        date: today(), libelle: libelleAcompte, type: 'entree',
+        montant: acompte, categorie: 'prestation', agent_nom: session.nom, tache_id: null,
       });
+      if (errCaisse) avertissements.push('acompte de ' + fmtMontant(acompte) + ' GNF NON enregistré en caisse (' + errCaisse.message + ')');
     }
 
     if (docConversionDevisId) {
@@ -3036,15 +3212,21 @@ async function saveDocument() {
     }
 
     closeModal('modalDocument');
-    showToast(libelleCourtType(docType) + ' ' + numero + ' enregistrée ✅');
+    if (avertissements.length) {
+      // Le document est bien enregistré : on prévient sans rouvrir la modale
+      // (un nouvel envoi créerait un doublon).
+      showToast(libelleCourtType(docType) + ' ' + numero + ' enregistrée, avec un problème — voir le message.', 'error');
+      alert(libelleCourtType(docType) + ' ' + numero + ' enregistrée, mais :\n- ' + avertissements.join('\n- ') + '\n\nVérifiez la caisse et les tâches.');
+    } else {
+      showToast(libelleCourtType(docType) + ' ' + numero + ' enregistrée ✅');
+    }
     docConversionDevisId = null;
     docTacheId = null;
     docNature = null;
     loadDocuments();
     loadTaches();
     updateSidebarBadge();
-    if (document.getElementById('page-caisse').classList.contains('active')) loadCaisse();
-    if (document.getElementById('page-aujourdhui').classList.contains('active')) loadAujourdhui();
+    rafraichirVuesArgent();
     printDocument(docId);
   } catch (e) {
     errEl.textContent = 'Erreur: ' + e.message;
@@ -3118,6 +3300,27 @@ async function marquerPayee(id) {
   const d = docsCache.find(function(x) { return x.id === id; });
   if (!d) return;
   try {
+    if (d.tache_id) {
+      // Facture liée à une tâche : l'argent de la tâche passe uniquement par
+      // la caisse de la tâche (acompte à la création, reste à « Valider & payer »).
+      // Ici on ne fait JAMAIS d'écriture de caisse, pour éviter tout double encaissement.
+      const { data: tache, error: errT } = await sb.from('yc_taches').select('id,statut,client_nom').eq('id', d.tache_id).maybeSingle();
+      if (errT) throw errT;
+      if (!tache) {
+        showToast('Facture liée à une tâche introuvable : encaissez manuellement depuis la Caisse si nécessaire, puis marquez la facture.', 'error');
+        return;
+      }
+      if (tache.statut !== 'valide') {
+        showToast('Cette facture est liée à la tâche de ' + tache.client_nom + ' : encaissez le reste avec « Valider & payer » sur la tâche, puis marquez la facture payée.', 'error');
+        return;
+      }
+      if (!confirm('La tâche liée est déjà validée et son paiement encaissé.\nMarquer la facture ' + d.numero + ' comme payée (aucune écriture de caisse) ?')) return;
+      const { error: errDocLie } = await sb.from('yc_documents').update({ statut: 'payee', acompte: d.total, reste: 0 }).eq('id', id);
+      if (errDocLie) throw errDocLie;
+      showToast('Facture ' + d.numero + ' marquée payée ✅ (déjà encaissée via la tâche)');
+      loadDocuments();
+      return;
+    }
     const resteAEncaisser = Number(d.reste || 0);
     if (resteAEncaisser > 0) {
       const { error } = await sb.from('yc_caisse').insert({
@@ -3130,8 +3333,7 @@ async function marquerPayee(id) {
     if (errDoc) throw errDoc;
     showToast('Facture ' + d.numero + ' marquée payée ✅');
     loadDocuments();
-    if (document.getElementById('page-caisse').classList.contains('active')) loadCaisse();
-    if (document.getElementById('page-aujourdhui').classList.contains('active')) loadAujourdhui();
+    rafraichirVuesArgent();
   } catch (e) {
     showToast('Erreur: ' + e.message, 'error');
   }
@@ -4344,14 +4546,21 @@ async function cloturerOM() {
   const payload = { solde_fermeture_om: soldeOmFinal, solde_fermeture_cash: cashFinal, ecart_om: ecart_om, ecart_cash: ecart_cash, statut: 'cloture' };
   const { error } = await sb.from('yc_orange_money').update(payload).eq('id', om.id);
   if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
+  let errCaisseOM = null;
   if (Number(om.benefice_jour || 0) > 0) {
-    await sb.from('yc_caisse').insert({
+    ({ error: errCaisseOM } = await sb.from('yc_caisse').insert({
       date: today(), libelle: 'Bénéfice Orange Money du jour', type: 'entree',
       montant: om.benefice_jour, categorie: 'orange_money', agent_nom: session.nom,
-    });
+    }));
   }
   closeModal('modalOMCloture');
-  showToast('Journée Orange Money clôturée ✅');
+  if (errCaisseOM) {
+    showToast('Journée clôturée, mais bénéfice NON enregistré en caisse.', 'error');
+    alert('Journée Orange Money clôturée, mais le bénéfice de ' + fmtMontant(om.benefice_jour) + ' GNF n\'a PAS été enregistré en caisse :\n' + errCaisseOM.message + '\n\nAjoutez-le manuellement via Caisse > Encaisser.');
+  } else {
+    showToast('Journée Orange Money clôturée ✅');
+  }
+  rafraichirVuesArgent();
   loadOM();
 }
 
@@ -4799,9 +5008,15 @@ async function inscrireApprenant() {
   };
   const { data, error } = await sb.from('yc_apprenants').insert(payload).select().single();
   if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
-  await sb.from('yc_caisse').insert({ date: today(), libelle: 'Inscription ' + nom + ' — ' + formationCourante.intitule + ' · T1', type: 'entree', montant: calc.t1, categorie: 'formation', agent_nom: session.nom, mode_paiement: modePaiementT1 });
+  const { error: errCaisseInscr } = await sb.from('yc_caisse').insert({ date: today(), libelle: 'Inscription ' + nom + ' — ' + formationCourante.intitule + ' · T1', type: 'entree', montant: calc.t1, categorie: 'formation', agent_nom: session.nom, mode_paiement: modePaiementT1 });
   closeModal('modalInscrire');
-  showToast('Apprenant inscrit ✅');
+  if (errCaisseInscr) {
+    showToast('Apprenant inscrit, mais versement NON enregistré en caisse.', 'error');
+    alert('Apprenant inscrit, mais le versement de ' + fmtMontant(calc.t1) + ' GNF n\'a PAS été enregistré en caisse :\n' + errCaisseInscr.message + '\n\nAjoutez-le manuellement via Caisse > Encaisser.');
+  } else {
+    showToast('Apprenant inscrit ✅');
+  }
+  rafraichirVuesArgent();
   chargerApprenants();
   loadFormations();
   imprimerRecuVersement(data, formationCourante, calc.t1, modePaiementT1, true);
@@ -4836,9 +5051,15 @@ async function enregistrerPaiementApprenant() {
   const formationDuPaiement = formationCourante;
   let libelle = 'Versement ' + a.nom + ' — ' + (formationDuPaiement ? formationDuPaiement.intitule : '');
   if (note) libelle += ' (' + note + ')';
-  await sb.from('yc_caisse').insert({ date: today(), libelle: libelle, type: 'entree', montant: montant, categorie: 'formation', agent_nom: session.nom, mode_paiement: modePaiement });
+  const { error: errCaissePaie } = await sb.from('yc_caisse').insert({ date: today(), libelle: libelle, type: 'entree', montant: montant, categorie: 'formation', agent_nom: session.nom, mode_paiement: modePaiement });
   closeModal('modalPaiement');
-  showToast('Paiement enregistré ✅');
+  if (errCaissePaie) {
+    showToast('Paiement noté sur l\'apprenant, mais NON enregistré en caisse.', 'error');
+    alert('Paiement noté sur l\'apprenant, mais les ' + fmtMontant(montant) + ' GNF n\'ont PAS été enregistrés en caisse :\n' + errCaissePaie.message + '\n\nAjoutez-les manuellement via Caisse > Encaisser.');
+  } else {
+    showToast('Paiement enregistré ✅');
+  }
+  rafraichirVuesArgent();
   chargerApprenants();
   loadFormations();
   const apprenantMisAJour = Object.assign({}, a, payload);
