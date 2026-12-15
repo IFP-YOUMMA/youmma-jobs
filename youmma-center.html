@@ -654,9 +654,38 @@ button.suivi-pastille{cursor:pointer;}
 @media (max-width:700px){ .perf-podium{grid-template-columns:1fr;} .perf-podium-card.rang-1{transform:none;} }
 @media (max-width:600px){ .perf-col-part{display:none;} }
 
-.agent-row{display:flex;justify-content:space-between;align-items:center;}
-.agent-nom{font-weight:700;font-size:14px;color:#1A1A4E;}
-.agent-meta{font-size:12px;color:#9CA3AF;text-transform:capitalize;margin-top:2px;}
+/* ---- Page Agents ---- */
+.agents-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.agent-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:0 1px 2px rgba(31,31,85,.04);display:flex;flex-direction:column;gap:12px;}
+.agent-card.inactif{opacity:.62;background:#FAFAFC;}
+.agent-card-top{display:flex;align-items:flex-start;gap:12px;}
+.agent-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;color:#fff;}
+.agent-avatar.gerant{background:var(--orange);}
+.agent-avatar.comptable{background:var(--blue,#2563EB);}
+.agent-avatar.agent{background:var(--indigo-dark,#1F1F55);}
+.agent-card-id{flex:1;min-width:0;}
+.agent-nom{font-weight:600;font-size:14.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.agent-vous{font-size:11px;font-weight:500;color:var(--text-muted);margin-left:4px;}
+.agent-tel{font-size:12.5px;color:var(--text-muted);margin-top:2px;display:flex;align-items:center;gap:4px;}
+.agent-card-badges{display:flex;flex-wrap:wrap;gap:6px;}
+.agent-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;}
+.agent-badge.role-gerant{background:#FFF1E6;color:var(--orange);}
+.agent-badge.role-comptable{background:var(--blue-bg,#EFF6FF);color:var(--blue,#2563EB);}
+.agent-badge.role-agent{background:#EEEEF8;color:var(--indigo-dark,#1F1F55);}
+.agent-badge.actif{background:var(--green-bg);color:var(--green);}
+.agent-badge.desactive{background:#F3F4F6;color:#6B7280;}
+.agent-card-foot{font-size:11.5px;color:var(--text-light);border-top:1px solid var(--border);padding-top:9px;display:flex;align-items:center;gap:5px;}
+.tache-menu-item.success{color:var(--green);}
+@media (max-width:900px){ .agents-stats{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:600px){
+  .agents-grid{grid-template-columns:1fr;}
+  .agents-stats{gap:10px;}
+  #page-agents .taches-header-right{width:100%;}
+  #page-agents .taches-header-right .btn{width:100%;justify-content:center;}
+}
+/* ---- Nouvelle tâche : livraison estimée après la date promise ---- */
+.tache-date-alerte{display:flex;align-items:flex-start;gap:6px;margin-top:6px;padding:7px 10px;border-radius:8px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:12px;}
 
 /* ---- Modals ---- */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(13,13,46,.55);z-index:9000;align-items:center;justify-content:center;padding:16px;}
@@ -804,7 +833,7 @@ button.suivi-pastille{cursor:pointer;}
       <button class="nav-item" data-nav="om" onclick="navigate('om')"><i class="ti ti-device-mobile"></i> Orange Money</button>
       <button class="nav-item" data-nav="formations" onclick="navigate('formations')"><i class="ti ti-school"></i> Formations</button>
       <button class="nav-item restricted" data-nav="rapports" onclick="navigate('rapports')"><i class="ti ti-chart-bar"></i> Rapports</button>
-      <button class="nav-item restricted" data-nav="agents" onclick="navigate('agents')"><i class="ti ti-users"></i> Agents</button>
+      <button class="nav-item gerant-only" data-nav="agents" onclick="navigate('agents')"><i class="ti ti-users"></i> Agents</button>
       <button class="nav-item gerant-only" data-nav="parametres" onclick="navigate('parametres')"><i class="ti ti-settings"></i> Paramètres</button>
     </nav>
     <div class="sidebar-user">
@@ -1098,10 +1127,19 @@ button.suivi-pastille{cursor:pointer;}
 
       <!-- PAGE 7 : AGENTS -->
       <section id="page-agents" class="page">
-        <div class="page-header">
-          <h2>👥 Agents</h2>
-          <button class="btn btn-primary" onclick="openModalAgent()">+ Ajouter agent</button>
+        <div class="taches-header">
+          <div class="taches-header-left">
+            <div class="taches-header-icon"><i class="ti ti-users"></i></div>
+            <div>
+              <h2>Agents</h2>
+              <div class="taches-header-sub" id="agentsSousTitre">—</div>
+            </div>
+          </div>
+          <div class="taches-header-right">
+            <button class="btn btn-primary" onclick="openModalAgent()"><i class="ti ti-user-plus"></i> Ajouter un agent</button>
+          </div>
         </div>
+        <div class="agents-stats" id="agentsStats"></div>
         <div id="agentsListe"></div>
       </section>
 
@@ -1319,7 +1357,9 @@ button.suivi-pastille{cursor:pointer;}
           <option value="basse">Basse</option>
         </select>
       </div>
-      <div class="form-row"><label>Date de livraison *</label><input type="datetime-local" id="tDateLivraison"></div>
+      <div class="form-row"><label>Date de livraison *</label><input type="datetime-local" id="tDateLivraison" oninput="verifierCoherenceDatesTache()">
+        <div id="tDateAlerte" class="tache-date-alerte hidden"><i class="ti ti-alert-triangle"></i><span id="tDateAlerteTexte"></span></div>
+      </div>
       <div class="form-row"><label>Notes</label><textarea id="tNotes" rows="2"></textarea></div>
       <div id="tErreur" class="form-error hidden"></div>
     </div>
@@ -1531,9 +1571,10 @@ button.suivi-pastille{cursor:pointer;}
     <div class="modal-header"><h3 id="agTitre">Ajouter un agent</h3><button class="modal-close" onclick="closeModal('modalAgent')">×</button></div>
     <div class="modal-body">
       <div class="form-row"><label>Nom *</label><input type="text" id="agNom"></div>
-      <div class="form-row"><label>Téléphone</label><input type="tel" id="agTel"></div>
+      <div class="form-row"><label>Téléphone * <small style="color:var(--text-light);font-weight:400;">(sert à la connexion)</small></label><input type="tel" id="agTel" placeholder="6XX XX XX XX"></div>
       <div class="form-row"><label>Rôle *</label>
         <select id="agRole"><option value="agent">Agent</option><option value="comptable">Comptable</option><option value="gerant">Gérant</option></select>
+        <small id="agRoleAide" class="hidden" style="display:block;color:var(--text-muted);font-size:11.5px;margin-top:4px;">Vous ne pouvez pas modifier votre propre rôle de gérant.</small>
       </div>
       <div class="form-row" id="agPinRow"><label>PIN initial (4 chiffres) *</label><input type="password" id="agPin" maxlength="4" inputmode="numeric"></div>
       <div id="agErreur" class="form-error hidden"></div>
@@ -1614,6 +1655,7 @@ button.suivi-pastille{cursor:pointer;}
   <div class="modal-card">
     <div class="modal-header"><h3>Réinitialiser le PIN</h3><button class="modal-close" onclick="closeModal('modalResetPin')">×</button></div>
     <div class="modal-body">
+      <p id="rpAgentNom" style="margin:0 0 12px;font-size:13px;color:var(--text-muted);"></p>
       <div class="form-row"><label>Nouveau PIN (4 chiffres) *</label><input type="password" id="rpNouveauPin" maxlength="4" inputmode="numeric"></div>
       <div id="rpErreur" class="form-error hidden"></div>
     </div>
@@ -1819,7 +1861,29 @@ async function initApp() {
   if (raw) {
     try { session = JSON.parse(raw); } catch (e) { session = null; }
   }
-  if (session) { showApp(); } else { showLoginEcranTel(); }
+  if (session) {
+    const valide = await rafraichirSession();
+    if (!valide) { showLoginEcranTel(); return; }
+    showApp();
+  } else {
+    showLoginEcranTel();
+  }
+}
+
+/* Recharge nom / rôle depuis yc_agents au chargement de la page : un compte
+   désactivé est déconnecté, un rôle modifié par le gérant est pris en compte.
+   En cas d'erreur réseau, la session existante est conservée. */
+async function rafraichirSession() {
+  const { data, error } = await sb.from('yc_agents').select('id,nom,role,telephone,actif').eq('id', session.id).maybeSingle();
+  if (error) return true;
+  if (!data || data.actif === false) {
+    sessionStorage.removeItem('yc_session');
+    session = null;
+    return false;
+  }
+  session = { id: data.id, nom: data.nom, role: data.role, telephone: data.telephone };
+  sessionStorage.setItem('yc_session', JSON.stringify(session));
+  return true;
 }
 
 function showLoginEcranTel() {
@@ -1935,7 +1999,7 @@ const PAGE_LOADERS = {
   parametres: loadParametresPage,
 };
 function navigate(page) {
-  if (page === 'parametres' && session.role !== 'gerant') page = 'aujourdhui';
+  if ((page === 'parametres' || page === 'agents') && session.role !== 'gerant') page = 'aujourdhui';
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebarOverlay').classList.remove('open');
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
@@ -2659,6 +2723,8 @@ function recalculerRecapTache() {
     acompteInput.value = total;
   }
   document.getElementById('tAcompteResetLien').classList.toggle('hidden', !tAcompteModifieManuel);
+  // Libellé = pourcentage réellement défini dans Paramètres (et non « 50 % » écrit en dur).
+  document.getElementById('tAcompteResetLien').textContent = 'Revenir à ' + pct + ' %';
 
   const maxDelai = calculerMaxDelaiLignesTache();
   if (!tLivraisonPrevueModifieManuel) {
@@ -2667,6 +2733,20 @@ function recalculerRecapTache() {
     document.getElementById('tLivraisonPrevue').value = d.toISOString().slice(0, 10);
   }
   document.getElementById('tLivraisonPrevueLabel').textContent = maxDelai === 0 ? 'Immédiat' : 'Délai le plus long : ' + maxDelai + ' j';
+  verifierCoherenceDatesTache();
+}
+
+/* Avertit (sans bloquer) si la livraison estimée tombe après la date de
+   livraison promise au client. */
+function verifierCoherenceDatesTache() {
+  const alerte = document.getElementById('tDateAlerte');
+  if (!alerte) return;
+  const estimee = document.getElementById('tLivraisonPrevue').value;               // AAAA-MM-JJ
+  const promise = (document.getElementById('tDateLivraison').value || '').slice(0, 10); // AAAA-MM-JJ
+  if (!estimee || !promise || estimee <= promise) { alerte.classList.add('hidden'); return; }
+  const fr = function(iso) { const p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+  document.getElementById('tDateAlerteTexte').textContent = 'La livraison estimée (' + fr(estimee) + ') est plus tardive que la date de livraison promise (' + fr(promise) + '). Vérifiez les délais ou la date annoncée au client.';
+  alerte.classList.remove('hidden');
 }
 
 function onAcompteTacheModifie() {
@@ -2688,6 +2768,7 @@ function reinitialiserAcompteTache() {
 function onLivraisonPrevueModifiee() {
   tLivraisonPrevueModifieManuel = true;
   document.getElementById('tLivraisonPrevueLabel').textContent = 'Date personnalisée';
+  verifierCoherenceDatesTache();
 }
 
 function genererDescriptionDepuisLignes(lignes) {
@@ -5086,8 +5167,10 @@ async function marquerPresence(id) {
 }
 
 async function marquerAtteste(id) {
-  if (session.role !== 'gerant') return;
-  await sb.from('yc_apprenants').update({ statut_apprenant: 'atteste' }).eq('id', id);
+  if (session.role !== 'gerant') { showToast(MSG_RESERVE_GERANT, 'error'); return; }
+  const res = await sb.from('yc_apprenants').update({ statut_apprenant: 'atteste' }).eq('id', id).select('id');
+  const echec = verifierLigneModifiee(res);
+  if (echec) { showToast('Échec : apprenant non attesté (' + echec + ').', 'error'); return; }
   showToast('Apprenant attesté ✅');
   chargerApprenants();
 }
@@ -5481,28 +5564,108 @@ function renderTop5(top5) {
   }).join('');
 }
 
-/* ── PAGE 7 : AGENTS ── */
-async function loadAgents() {
-  const { data } = await sb.from('yc_agents').select('*').order('nom');
-  agentsCache = data || [];
-  document.getElementById('agentsListe').innerHTML = agentsCache.length ? agentsCache.map(renderAgentRow).join('') : '<div class="empty">Aucun agent.</div>';
+/* ── PAGE 7 : AGENTS (réservée au gérant) ──
+   Limite : ces contrôles sont faits dans l'application. Tant que le RLS de
+   yc_agents est désactivé, la base elle-même ne les impose pas. */
+const MSG_RESERVE_GERANT = 'Action réservée au gérant.';
+const ROLE_ORDRE = { gerant: 0, comptable: 1, agent: 2 };
+
+function estGerant() { return !!session && session.role === 'gerant'; }
+
+/* Re-vérifie en base que le compte connecté est toujours un gérant actif :
+   sa session (sessionStorage) peut dater d'avant un changement de rôle. */
+async function verifierGerantActif() {
+  if (!estGerant()) return MSG_RESERVE_GERANT;
+  const { data, error } = await sb.from('yc_agents').select('id,role,actif').eq('id', session.id).maybeSingle();
+  if (error) return 'Vérification de vos droits impossible : ' + error.message;
+  if (!data || data.actif === false || data.role !== 'gerant') return 'Votre compte n\'a plus les droits de gérant. Déconnectez-vous puis reconnectez-vous.';
+  return null;
 }
 
-function renderAgentRow(a) {
-  const inactifBadge = a.actif === false ? '<span class="badge badge-muted">Inactif</span>' : '';
-  const btnDesactiver = a.actif !== false ? '<button class="btn btn-sm btn-danger-outline" onclick="desactiverAgent(\'' + a.id + '\')">Désactiver</button>' : '';
-  return '<div class="card agent-row"><div><div class="agent-nom">' + esc(a.nom) + ' ' + inactifBadge + '</div>'
-    + '<div class="agent-meta">' + esc(ROLE_LABELS[a.role] || a.role) + ' · ' + esc(a.telephone || '') + '</div></div>'
-    + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
-    + '<button class="btn btn-sm btn-ghost" onclick="openModalAgentEdit(\'' + a.id + '\')">✏️ Modifier</button>'
-    + '<button class="btn btn-sm btn-ghost" onclick="ouvrirResetPin(\'' + a.id + '\')">🔑 Réinitialiser PIN</button>'
-    + btnDesactiver + '</div></div>';
+/* Même normalisation que l'écran de connexion (chiffres seuls, sans 224). */
+function normaliserTelAgent(tel) { return String(tel || '').replace(/\D/g, '').replace(/^224/, ''); }
+
+/* Une mise à jour sans erreur mais qui ne touche aucune ligne est un échec. */
+function verifierLigneModifiee(res) {
+  if (res.error) return res.error.message;
+  if (!res.data || !res.data.length) return 'aucune ligne modifiée (droits insuffisants ou élément introuvable)';
+  return null;
+}
+
+async function loadAgents() {
+  const liste = document.getElementById('agentsListe');
+  const stats = document.getElementById('agentsStats');
+  const sousTitre = document.getElementById('agentsSousTitre');
+  if (!estGerant()) {
+    stats.innerHTML = '';
+    sousTitre.textContent = '—';
+    liste.innerHTML = '<div class="empty">Page réservée au gérant.</div>';
+    return;
+  }
+  const { data, error } = await sb.from('yc_agents').select('*').order('nom');
+  if (error) {
+    liste.innerHTML = '<div class="empty">Impossible de charger les agents : ' + esc(error.message) + '</div>';
+    return;
+  }
+  agentsCache = (data || []).slice().sort(function(a, b) {
+    const actifA = a.actif !== false ? 0 : 1, actifB = b.actif !== false ? 0 : 1;
+    if (actifA !== actifB) return actifA - actifB;
+    const ra = ROLE_ORDRE[a.role] != null ? ROLE_ORDRE[a.role] : 9, rb = ROLE_ORDRE[b.role] != null ? ROLE_ORDRE[b.role] : 9;
+    if (ra !== rb) return ra - rb;
+    return String(a.nom || '').localeCompare(String(b.nom || ''), 'fr');
+  });
+  const actifs = agentsCache.filter(function(a) { return a.actif !== false; });
+  const compter = function(role) { return actifs.filter(function(a) { return a.role === role; }).length; };
+  const nbDesactives = agentsCache.length - actifs.length;
+  sousTitre.textContent = actifs.length + ' actif' + (actifs.length > 1 ? 's' : '') + ' sur ' + agentsCache.length + ' · Dubréka';
+  const carteStat = function(icone, couleur, libelle, valeur) {
+    return '<div class="kpi-card"><div class="kpi-icon ' + couleur + '"><i class="ti ' + icone + '"></i></div><div><div class="kpi-label">' + libelle + '</div><div class="kpi-value">' + valeur + '</div></div></div>';
+  };
+  stats.innerHTML = carteStat('ti-user-check', 'green', 'Agents actifs', actifs.length)
+    + carteStat('ti-crown', 'orange', 'Gérants', compter('gerant'))
+    + carteStat('ti-calculator', 'blue', 'Comptables', compter('comptable'))
+    + carteStat('ti-user-off', 'red', 'Désactivés', nbDesactives);
+  liste.innerHTML = agentsCache.length
+    ? '<div class="agents-grid">' + agentsCache.map(renderAgentCard).join('') + '</div>'
+    : '<div class="empty">Aucun agent.</div>';
+}
+
+function renderAgentCard(a) {
+  const estMoi = !!session && a.id === session.id;
+  const actif = a.actif !== false;
+  const role = ROLE_ORDRE[a.role] != null ? a.role : 'agent';
+  const idMenu = 'agent-' + a.id;
+  let menu = '<button class="tache-menu-item" onclick="openModalAgentEdit(\'' + a.id + '\')"><i class="ti ti-pencil"></i> Modifier (nom, téléphone, rôle)</button>'
+    + '<button class="tache-menu-item" onclick="ouvrirResetPin(\'' + a.id + '\')"><i class="ti ti-key"></i> Réinitialiser le PIN</button>';
+  if (actif && !estMoi) menu += '<button class="tache-menu-item danger" onclick="desactiverAgent(\'' + a.id + '\')"><i class="ti ti-user-off"></i> Désactiver</button>';
+  if (!actif) menu += '<button class="tache-menu-item success" onclick="reactiverAgent(\'' + a.id + '\')"><i class="ti ti-user-check"></i> Réactiver</button>';
+  // Affichée seulement si la colonne existe et est renseignée (rien n'est enregistré aujourd'hui).
+  const derniereConnexion = a.derniere_connexion
+    ? '<div class="agent-card-foot"><i class="ti ti-clock"></i> Dernière connexion : ' + esc(new Date(a.derniere_connexion).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</div>'
+    : '';
+  return '<div class="agent-card' + (actif ? '' : ' inactif') + '">'
+    + '<div class="agent-card-top">'
+    + '<div class="agent-avatar ' + role + '">' + esc(initiales(a.nom)) + '</div>'
+    + '<div class="agent-card-id"><div class="agent-nom">' + esc(a.nom) + (estMoi ? '<span class="agent-vous">(vous)</span>' : '') + '</div>'
+    + '<div class="agent-tel"><i class="ti ti-phone"></i> ' + (a.telephone ? esc(a.telephone) : '<em>Aucun téléphone</em>') + '</div></div>'
+    + '<div class="tache-menu"><button class="tache-menu-btn" title="Actions" onclick="toggleTacheMenu(event,\'' + idMenu + '\')"><i class="ti ti-dots"></i></button>'
+    + '<div class="tache-menu-dropdown" id="tacheMenu-' + idMenu + '">' + menu + '</div></div>'
+    + '</div>'
+    + '<div class="agent-card-badges">'
+    + '<span class="agent-badge role-' + role + '">' + esc(ROLE_LABELS[a.role] || a.role || 'Agent') + '</span>'
+    + (actif ? '<span class="agent-badge actif"><i class="ti ti-circle-check"></i> Actif</span>' : '<span class="agent-badge desactive"><i class="ti ti-circle-off"></i> Désactivé</span>')
+    + '</div>'
+    + derniereConnexion
+    + '</div>';
 }
 
 function openModalAgent() {
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
   agentEnEdition = null;
   ['agNom', 'agTel', 'agPin'].forEach(function(id) { document.getElementById(id).value = ''; });
   document.getElementById('agRole').value = 'agent';
+  document.getElementById('agRole').disabled = false;
+  document.getElementById('agRoleAide').classList.add('hidden');
   document.getElementById('agPinRow').style.display = '';
   document.getElementById('agTitre').textContent = 'Ajouter un agent';
   document.getElementById('agBtnSubmit').textContent = 'Ajouter';
@@ -5511,74 +5674,142 @@ function openModalAgent() {
 }
 
 function openModalAgentEdit(id) {
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
   agentEnEdition = agentsCache.find(function(a) { return a.id === id; });
   if (!agentEnEdition) return;
+  const estMoi = agentEnEdition.id === session.id;
   document.getElementById('agNom').value = agentEnEdition.nom;
   document.getElementById('agTel').value = agentEnEdition.telephone || '';
   document.getElementById('agRole').value = agentEnEdition.role;
+  // Le gérant ne peut pas se retirer son propre rôle.
+  document.getElementById('agRole').disabled = estMoi;
+  document.getElementById('agRoleAide').classList.toggle('hidden', !estMoi);
   document.getElementById('agPin').value = '';
   document.getElementById('agPinRow').style.display = 'none';
-  document.getElementById('agTitre').textContent = 'Modifier l\'agent';
+  document.getElementById('agTitre').textContent = estMoi ? 'Modifier mon compte' : 'Modifier l\'agent';
   document.getElementById('agBtnSubmit').textContent = 'Enregistrer';
   document.getElementById('agErreur').classList.add('hidden');
   openModal('modalAgent');
 }
 
 async function creerAgent() {
-  const nom = document.getElementById('agNom').value.trim();
-  const tel = document.getElementById('agTel').value.trim();
-  const role = document.getElementById('agRole').value;
   const errEl = document.getElementById('agErreur');
+  const afficherErreur = function(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  const refus = await verifierGerantActif();
+  if (refus) { afficherErreur(refus); return; }
 
-  if (agentEnEdition) {
-    if (!nom || !role) { errEl.textContent = 'Nom et rôle requis.'; errEl.classList.remove('hidden'); return; }
-    const { error: errUpdate } = await sb.from('yc_agents').update({ nom: nom, telephone: tel || null, role: role }).eq('id', agentEnEdition.id);
-    if (errUpdate) { errEl.textContent = 'Erreur: ' + errUpdate.message; errEl.classList.remove('hidden'); return; }
+  const nom = document.getElementById('agNom').value.trim();
+  const tel = normaliserTelAgent(document.getElementById('agTel').value);
+  const role = document.getElementById('agRole').value;
+  if (!nom) { afficherErreur('Le nom est requis.'); return; }
+  if (tel.length < 8) { afficherErreur('Téléphone requis (8 chiffres minimum) : il sert à la connexion.'); return; }
+  if (ROLE_ORDRE[role] == null) { afficherErreur('Rôle invalide.'); return; }
+
+  // Le téléphone identifie l'agent à la connexion : il doit être unique.
+  const { data: tous, error: errTous } = await sb.from('yc_agents').select('id,nom,telephone');
+  if (errTous) { afficherErreur('Vérification du téléphone impossible : ' + errTous.message); return; }
+  const doublon = (tous || []).find(function(a) {
+    return normaliserTelAgent(a.telephone) === tel && (!agentEnEdition || a.id !== agentEnEdition.id);
+  });
+  if (doublon) { afficherErreur('Ce téléphone est déjà utilisé par ' + doublon.nom + '.'); return; }
+
+  const btn = document.getElementById('agBtnSubmit');
+  btn.disabled = true;
+  try {
+    if (agentEnEdition) {
+      const estMoi = agentEnEdition.id === session.id;
+      if (estMoi && role !== 'gerant') { afficherErreur('Vous ne pouvez pas retirer votre propre rôle de gérant.'); return; }
+      const res = await sb.from('yc_agents').update({ nom: nom, telephone: tel, role: estMoi ? 'gerant' : role }).eq('id', agentEnEdition.id).select('id');
+      const echec = verifierLigneModifiee(res);
+      if (echec) { afficherErreur('Modification non enregistrée : ' + echec); return; }
+      if (estMoi) {
+        session.nom = nom;
+        session.telephone = tel;
+        sessionStorage.setItem('yc_session', JSON.stringify(session));
+        document.getElementById('sidebarNom').textContent = session.nom;
+        document.getElementById('sidebarAvatar').textContent = initiales(session.nom);
+      }
+      closeModal('modalAgent');
+      showToast(agentEnEdition.role !== role && !estMoi
+        ? nom + ' : rôle changé en ' + (ROLE_LABELS[role] || role) + ' ✅'
+        : 'Agent modifié ✅');
+      agentEnEdition = null;
+      loadAgents();
+      return;
+    }
+
+    const pin = document.getElementById('agPin').value.trim();
+    if (!/^\d{4}$/.test(pin)) { afficherErreur('PIN initial à 4 chiffres requis.'); return; }
+    const pinHash = await hashPin(pin);
+    const { error } = await sb.from('yc_agents').insert({ nom: nom, telephone: tel, role: role, pin_hash: pinHash, actif: true });
+    if (error) { afficherErreur('Agent non créé : ' + error.message); return; }
     closeModal('modalAgent');
-    showToast('Agent modifié ✅');
-    agentEnEdition = null;
+    showToast('Agent ajouté ✅');
     loadAgents();
-    return;
+  } finally {
+    btn.disabled = false;
   }
-
-  const pin = document.getElementById('agPin').value.trim();
-  if (!nom || !role || pin.length !== 4 || !/^\d{4}$/.test(pin)) { errEl.textContent = 'Nom et PIN à 4 chiffres requis.'; errEl.classList.remove('hidden'); return; }
-  const pinHash = await hashPin(pin);
-  const { error } = await sb.from('yc_agents').insert({ nom: nom, telephone: tel || null, role: role, pin_hash: pinHash, actif: true });
-  if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
-  closeModal('modalAgent');
-  showToast('Agent ajouté ✅');
-  loadAgents();
 }
 
 async function desactiverAgent(id) {
-  if (!confirm('Désactiver cet agent ?')) return;
-  await sb.from('yc_agents').update({ actif: false }).eq('id', id);
-  showToast('Agent désactivé.');
+  const refus = await verifierGerantActif();
+  if (refus) { showToast(refus, 'error'); return; }
+  const a = agentsCache.find(function(x) { return x.id === id; });
+  if (!a) return;
+  if (a.id === session.id) { showToast('Vous ne pouvez pas désactiver votre propre compte.', 'error'); return; }
+  if (!confirm('Désactiver ' + a.nom + ' (' + (ROLE_LABELS[a.role] || a.role) + ') ?\n\nIl ne pourra plus se connecter. Vous pourrez le réactiver plus tard.')) return;
+  const res = await sb.from('yc_agents').update({ actif: false }).eq('id', id).select('id');
+  const echec = verifierLigneModifiee(res);
+  if (echec) { showToast('Échec de la désactivation de ' + a.nom + ' : ' + echec, 'error'); return; }
+  showToast(a.nom + ' a été désactivé.');
+  loadAgents();
+}
+
+async function reactiverAgent(id) {
+  const refus = await verifierGerantActif();
+  if (refus) { showToast(refus, 'error'); return; }
+  const a = agentsCache.find(function(x) { return x.id === id; });
+  if (!a) return;
+  // Deux comptes actifs avec le même téléphone bloqueraient la connexion.
+  const tel = normaliserTelAgent(a.telephone);
+  const conflit = tel && agentsCache.find(function(x) { return x.id !== a.id && x.actif !== false && normaliserTelAgent(x.telephone) === tel; });
+  if (conflit) { showToast('Réactivation impossible : le téléphone de ' + a.nom + ' est déjà utilisé par ' + conflit.nom + '.', 'error'); return; }
+  if (!confirm('Réactiver ' + a.nom + ' ? Il pourra de nouveau se connecter avec son PIN actuel.')) return;
+  const res = await sb.from('yc_agents').update({ actif: true }).eq('id', id).select('id');
+  const echec = verifierLigneModifiee(res);
+  if (echec) { showToast('Échec de la réactivation de ' + a.nom + ' : ' + echec, 'error'); return; }
+  showToast(a.nom + ' a été réactivé ✅');
   loadAgents();
 }
 
 function ouvrirResetPin(id) {
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
   agentPourResetPin = agentsCache.find(function(a) { return a.id === id; });
   if (!agentPourResetPin) return;
+  document.getElementById('rpAgentNom').textContent = 'Nouveau PIN pour ' + agentPourResetPin.nom + ' (' + (ROLE_LABELS[agentPourResetPin.role] || agentPourResetPin.role) + '). L\'ancien PIN ne fonctionnera plus.';
   document.getElementById('rpNouveauPin').value = '';
   document.getElementById('rpErreur').classList.add('hidden');
   openModal('modalResetPin');
 }
 
 async function confirmerResetPin() {
-  const pin = document.getElementById('rpNouveauPin').value.trim();
   const errEl = document.getElementById('rpErreur');
-  if (pin.length !== 4 || !/^\d{4}$/.test(pin)) { errEl.textContent = 'PIN à 4 chiffres requis.'; errEl.classList.remove('hidden'); return; }
+  const afficherErreur = function(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  const refus = await verifierGerantActif();
+  if (refus) { afficherErreur(refus); return; }
+  if (!agentPourResetPin) { closeModal('modalResetPin'); return; }
+  const pin = document.getElementById('rpNouveauPin').value.trim();
+  if (!/^\d{4}$/.test(pin)) { afficherErreur('PIN à 4 chiffres requis.'); return; }
+  if (!confirm('Remplacer le PIN de ' + agentPourResetPin.nom + ' ?\n\nL\'ancien PIN ne fonctionnera plus. Communiquez le nouveau PIN à la personne concernée.')) return;
   const pinHash = await hashPin(pin);
-  const { error } = await sb.from('yc_agents').update({ pin_hash: pinHash }).eq('id', agentPourResetPin.id);
-  if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
+  const res = await sb.from('yc_agents').update({ pin_hash: pinHash }).eq('id', agentPourResetPin.id).select('id');
+  const echec = verifierLigneModifiee(res);
+  if (echec) { afficherErreur('PIN non modifié : ' + echec); return; }
   closeModal('modalResetPin');
-  showToast('PIN réinitialisé ✅');
+  showToast('PIN de ' + agentPourResetPin.nom + ' réinitialisé ✅');
   agentPourResetPin = null;
 }
 
-(async function() { console.log('Hash 0000:', await hashPin('0000')); })();
 initApp();
 </script>
 </body>
