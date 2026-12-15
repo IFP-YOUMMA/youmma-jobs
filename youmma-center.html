@@ -399,6 +399,17 @@ h1,h2,h3{margin:0;}
 .tache-ligne-grille-badge{font-size:10.5px;color:var(--text-light);text-align:right;text-decoration:line-through;margin-top:2px;}
 .tache-ligne-total{font-size:13px;font-weight:500;text-align:right;}
 .tache-ligne-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;padding:4px;}
+/* Recherche : message (grille vide / aucun résultat) et option "service libre" */
+.tache-suggestion-msg{padding:9px 12px;font-size:12px;color:var(--text-muted);background:#FFF8F1;border-bottom:1px solid var(--border);}
+.tache-suggestion-item.libre{color:var(--orange);font-weight:600;}
+.tache-suggestion-item.libre i{margin-right:4px;}
+/* Ligne de service libre : désignation et délai modifiables */
+.tache-ligne-row input.tache-ligne-designation{text-align:left;font-weight:500;}
+.tache-ligne-libre-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11px;color:var(--text-muted);}
+.tache-ligne-row input.tache-ligne-delai{width:54px;padding:3px 6px;font-size:12px;text-align:right;}
+.tache-ligne-badge-libre{display:inline-block;padding:1px 7px;border-radius:9px;background:#FFF1E6;color:var(--orange);font-weight:600;font-size:10.5px;}
+.tache-ligne-btn-grille{background:none;border:1px dashed var(--orange);color:var(--orange);border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:600;cursor:pointer;}
+.tache-ligne-btn-grille:hover{background:#FFF1E6;}
 
 /* ---- Modale Nouvelle tâche : récapitulatif (Total / Acompte / Livraison estimée) ---- */
 .tache-recap-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;}
@@ -1635,6 +1646,33 @@ button.suivi-pastille{cursor:pointer;}
   </div>
 </div>
 
+<!-- Gérant : enregistrer un service libre de "Nouvelle tâche" dans la grille -->
+<div id="modalLigneVersGrille" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header"><h3>Enregistrer dans la grille</h3><button class="modal-close" onclick="closeModal('modalLigneVersGrille')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Prestation *</label><input type="text" id="lgPrestation"></div>
+      <div class="form-row-2">
+        <div class="form-row"><label>Rubrique *</label><select id="lgRubrique">
+          <option>Imprimerie</option><option>Bureautique</option><option>Textile personnalisé</option>
+          <option>Maintenance informatique</option><option>Marketing digital</option><option>Sites web</option>
+          <option>Formations</option><option>Événementiel</option><option selected>Autre</option>
+        </select></div>
+        <div class="form-row"><label>Unité</label><select id="lgUnite">
+          <option value="unité">Unité</option><option value="page">Page</option><option value="pièce">Pièce</option>
+          <option value="heure">Heure</option><option value="jour">Jour</option><option value="forfait">Forfait</option>
+        </select></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row"><label>Prix (GNF) *</label><input type="number" id="lgPrix" min="0"></div>
+        <div class="form-row"><label>Délai (jours)</label><input type="number" id="lgDelai" min="0" step="1"></div>
+      </div>
+      <div id="lgErreur" class="form-error hidden"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalLigneVersGrille')">Annuler</button><button class="btn btn-primary" id="lgBtnSubmit" onclick="enregistrerLigneDansGrille()">Ajouter à la grille</button></div>
+  </div>
+</div>
+
 <div id="modalImportCSV" class="modal-overlay">
   <div class="modal-card modal-card-lg">
     <div class="modal-header"><h3>Importer des articles (CSV)</h3><button class="modal-close" onclick="closeModal('modalImportCSV')">×</button></div>
@@ -2309,33 +2347,49 @@ async function openModalTache(tacheId) {
 function rechercherServiceTache() {
   const q = document.getElementById('tRechercheService').value.trim();
   const resultsEl = document.getElementById('tSearchResults');
+  const grilleVide = !(tTarifsCache && tTarifsCache.length);
   _tRechercheIndex = -1;
-  if (!q) { resultsEl.classList.remove('open'); resultsEl.innerHTML = ''; _tRechercheResultats = []; return; }
+  if (!q) {
+    _tRechercheResultats = [];
+    if (grilleVide) {
+      // Grille vide : on le dit dès le focus, le service libre reste possible.
+      resultsEl.innerHTML = '<div class="tache-suggestion-msg"><i class="ti ti-info-circle"></i> La grille tarifaire est vide. Tapez le nom du service pour l\'ajouter comme service libre.</div>';
+      resultsEl.classList.add('open');
+    } else {
+      resultsEl.classList.remove('open');
+      resultsEl.innerHTML = '';
+    }
+    return;
+  }
   const qNorm = normaliserRecherche(q);
   const matches = (tTarifsCache || []).filter(function(t) {
     return normaliserRecherche(t.prestation).indexOf(qNorm) !== -1 || normaliserRecherche(t.rubrique || '').indexOf(qNorm) !== -1;
   }).slice(0, 6);
-  if (!matches.length) {
-    _tRechercheResultats = [{ _horsGrille: true, prestation: q }];
-    resultsEl.innerHTML = '<div class="tache-suggestion-item" onclick="choisirServiceTache(0)"><span class="tache-suggestion-nom">« ' + esc(q) + ' »</span> — Service hors grille, prix à saisir</div>';
-    resultsEl.classList.add('open');
-    return;
+  // L'option "service libre" est toujours proposée, en dernier.
+  _tRechercheResultats = matches.concat([{ _horsGrille: true, prestation: q }]);
+  let html = '';
+  if (grilleVide) {
+    html += '<div class="tache-suggestion-msg"><i class="ti ti-info-circle"></i> La grille tarifaire est vide : ajoutez ce service comme service libre.</div>';
+  } else if (!matches.length) {
+    html += '<div class="tache-suggestion-msg">Aucun service de la grille ne correspond à « ' + esc(q) + ' ».</div>';
   }
-  _tRechercheResultats = matches;
-  resultsEl.innerHTML = matches.map(function(t, i) {
+  html += matches.map(function(t, i) {
     const meta = [t.rubrique || '', Number(t.delai_jours) > 0 ? 'délai ' + Number(t.delai_jours) + ' j' : ''].filter(Boolean).join(' · ');
     return '<div class="tache-suggestion-item" onclick="choisirServiceTache(' + i + ')">'
       + '<div class="tache-suggestion-top"><span class="tache-suggestion-nom">' + esc(t.prestation) + '</span><span class="tache-suggestion-prix">' + fmtMontant(t.prix) + ' GNF / ' + esc(t.unite || 'unité') + '</span></div>'
       + (meta ? '<div class="tache-suggestion-meta">' + esc(meta) + '</div>' : '')
       + '</div>';
   }).join('');
+  html += '<div class="tache-suggestion-item libre" onclick="choisirServiceTache(' + matches.length + ')"><i class="ti ti-plus"></i>Ajouter « ' + esc(q) + ' » comme service libre</div>';
+  resultsEl.innerHTML = html;
   resultsEl.classList.add('open');
 }
 
 function surlignerSuggestionTache() {
-  const resultsEl = document.getElementById('tSearchResults');
-  Array.from(resultsEl.children).forEach(function(el, i) { el.classList.toggle('active', i === _tRechercheIndex); });
-  const actif = resultsEl.children[_tRechercheIndex];
+  // Seules les propositions sont navigables (pas les messages d'information).
+  const items = document.querySelectorAll('#tSearchResults .tache-suggestion-item');
+  Array.from(items).forEach(function(el, i) { el.classList.toggle('active', i === _tRechercheIndex); });
+  const actif = items[_tRechercheIndex];
   if (actif) actif.scrollIntoView({ block: 'nearest' });
 }
 
@@ -2364,10 +2418,10 @@ function choisirServiceTache(i) {
   if (!t) return;
   let ligne;
   if (t._horsGrille) {
-    ligne = { tarif_id: null, designation: t.prestation, categorie: '', unite: '', quantite: 1, prix_grille: 0, prix_unitaire: 0, delai_jours: 0, total: 0 };
+    ligne = { tarif_id: null, libre: true, designation: t.prestation, categorie: '', unite: '', quantite: 1, prix_grille: 0, prix_unitaire: 0, delai_jours: 0, total: 0 };
   } else {
     const prix = Number(t.prix || 0);
-    ligne = { tarif_id: t.id, designation: t.prestation, categorie: t.rubrique || '', unite: t.unite || '', quantite: 1, prix_grille: prix, prix_unitaire: prix, delai_jours: Math.max(0, Number(t.delai_jours || 0)), total: prix };
+    ligne = { tarif_id: t.id, libre: false, designation: t.prestation, categorie: t.rubrique || '', unite: t.unite || '', quantite: 1, prix_grille: prix, prix_unitaire: prix, delai_jours: Math.max(0, Number(t.delai_jours || 0)), total: prix };
   }
   tLignes.push(ligne);
   document.getElementById('tRechercheService').value = '';
@@ -2376,8 +2430,18 @@ function choisirServiceTache(i) {
   _tRechercheIndex = -1;
   renderLignesTache();
   recalculerRecapTache();
+  if (t._horsGrille) {
+    // Service libre : on place le curseur sur son prix, à saisir.
+    const rows = document.querySelectorAll('#tLignesListe .tache-ligne-row');
+    const prixInput = rows[rows.length - 1] && rows[rows.length - 1].querySelector('.tache-ligne-prix-wrap input');
+    if (prixInput) { prixInput.focus(); prixInput.select(); return; }
+  }
   document.getElementById('tRechercheService').focus();
 }
+
+/* Une ligne sans article de la grille est un service libre (y compris les
+   anciennes lignes "hors grille" enregistrées avant l'indicateur libre). */
+function estLigneLibre(l) { return !l || l.tarif_id == null; }
 
 function renderLignesTache() {
   const cont = document.getElementById('tLignesListe');
@@ -2391,11 +2455,24 @@ function renderLignesTache() {
   cont.innerHTML = tLignes.map(function(l, i) {
     const total = Number(l.quantite || 0) * Number(l.prix_unitaire || 0);
     l.total = total;
-    const meta = [l.categorie, l.unite].filter(Boolean).join(' · ');
     const badgeGrille = (l.tarif_id != null && Number(l.prix_unitaire) !== Number(l.prix_grille))
       ? '<div class="tache-ligne-grille-badge">Grille : ' + fmtMontant(l.prix_grille) + '</div>' : '';
+    let celluleService;
+    if (estLigneLibre(l)) {
+      const btnGrille = session.role === 'gerant'
+        ? '<button type="button" class="tache-ligne-btn-grille" onclick="ouvrirEnregistrementLigneGrille(' + i + ')"><i class="ti ti-database-plus"></i> Enregistrer ce service dans la grille</button>'
+        : '';
+      celluleService = '<div>'
+        + '<input type="text" class="tache-ligne-designation" value="' + esc(l.designation) + '" placeholder="Désignation du service" oninput="modifierDesignationLigneTache(' + i + ',this.value)">'
+        + '<div class="tache-ligne-libre-meta"><span class="tache-ligne-badge-libre">Service libre</span>'
+        + '<span>Délai</span><input type="number" class="tache-ligne-delai" min="0" step="1" value="' + Math.max(0, Number(l.delai_jours || 0)) + '" oninput="modifierDelaiLigneTache(' + i + ',this.value)"><span>j</span>'
+        + btnGrille + '</div></div>';
+    } else {
+      const meta = [l.categorie, l.unite, Number(l.delai_jours) > 0 ? 'délai ' + Number(l.delai_jours) + ' j' : ''].filter(Boolean).join(' · ');
+      celluleService = '<div><div class="tache-ligne-nom">' + esc(l.designation) + '</div>' + (meta ? '<div class="tache-ligne-meta">' + esc(meta) + '</div>' : '') + '</div>';
+    }
     return '<div class="tache-ligne-row">'
-      + '<div><div class="tache-ligne-nom">' + esc(l.designation) + '</div>' + (meta ? '<div class="tache-ligne-meta">' + esc(meta) + '</div>' : '') + '</div>'
+      + celluleService
       + '<input type="number" min="1" step="1" value="' + (l.quantite != null ? l.quantite : 1) + '" oninput="modifierQteLigneTache(' + i + ',this.value)">'
       + '<div class="tache-ligne-prix-wrap"><input type="number" min="0" value="' + (l.prix_unitaire != null ? l.prix_unitaire : 0) + '" oninput="modifierPrixLigneTache(' + i + ',this.value)">' + badgeGrille + '</div>'
       + '<div class="tache-ligne-total">' + fmtMontant(total) + '</div>'
@@ -2437,6 +2514,123 @@ function modifierPrixLigneTache(i, val) {
   if (p < 0) p = 0;
   tLignes[i].prix_unitaire = p;
   majLigneTacheAffichage(i);
+}
+
+function modifierDesignationLigneTache(i, val) {
+  if (!tLignes[i]) return;
+  tLignes[i].designation = val;
+}
+
+function modifierDelaiLigneTache(i, val) {
+  if (!tLignes[i]) return;
+  let d = Math.round(Number(val) || 0);
+  if (d < 0) d = 0;
+  tLignes[i].delai_jours = d;
+  recalculerRecapTache();
+}
+
+/* ── Gérant : service libre → article de la grille (yc_tarifs) ── */
+let _ligneVersGrilleIdx = null;
+
+function cleArticleGrille(s) {
+  return normaliserRecherche(String(s || '').trim()).replace(/\s+/g, ' ');
+}
+
+/* Doublon = même prestation, sans tenir compte des accents, de la casse ni
+   des espaces ; on cherche aussi parmi les articles désactivés. */
+async function chercherDoublonGrille(prestation) {
+  const { data, error } = await sb.from('yc_tarifs').select('*');
+  if (error) throw error;
+  const cle = cleArticleGrille(prestation);
+  return (data || []).find(function(t) { return cleArticleGrille(t.prestation) === cle; }) || null;
+}
+
+/* La ligne devient une ligne de la grille ; le prix saisi sur la ligne est
+   conservé (le prix catalogue s'affiche barré s'il diffère). */
+function lierLigneAArticleGrille(i, t) {
+  const l = tLignes[i];
+  if (!l) return;
+  l.tarif_id = t.id;
+  l.libre = false;
+  l.designation = t.prestation;
+  l.categorie = t.rubrique || '';
+  l.unite = t.unite || '';
+  l.prix_grille = Number(t.prix || 0);
+  l.delai_jours = Math.max(0, Number(t.delai_jours || 0));
+  renderLignesTache();
+  recalculerRecapTache();
+}
+
+async function ouvrirEnregistrementLigneGrille(i) {
+  if (session.role !== 'gerant') { showToast('Seul le gérant peut modifier la grille tarifaire.', 'error'); return; }
+  const l = tLignes[i];
+  if (!l || !estLigneLibre(l)) return;
+  const designation = (l.designation || '').trim();
+  if (!designation) { showToast('Saisissez d\'abord la désignation du service.', 'error'); return; }
+  let doublon;
+  try {
+    doublon = await chercherDoublonGrille(designation);
+  } catch (e) {
+    showToast('Erreur: ' + e.message, 'error');
+    return;
+  }
+  if (doublon) {
+    const infos = [doublon.rubrique, fmtMontant(doublon.prix) + ' GNF', 'délai ' + Number(doublon.delai_jours || 0) + ' j', doublon.actif === false ? 'article désactivé' : ''].filter(Boolean).join(' · ');
+    if (confirm('« ' + doublon.prestation + ' » existe déjà dans la grille (' + infos + ').\n\nAucun nouvel article ne sera créé.\nRelier cette ligne à l\'article existant ? Le prix saisi sur la ligne est conservé.')) {
+      lierLigneAArticleGrille(i, doublon);
+      showToast('Ligne reliée à l\'article existant de la grille.');
+    }
+    return;
+  }
+  _ligneVersGrilleIdx = i;
+  document.getElementById('lgPrestation').value = designation;
+  document.getElementById('lgRubrique').value = 'Autre';
+  document.getElementById('lgUnite').value = 'unité';
+  document.getElementById('lgPrix').value = Number(l.prix_unitaire) > 0 ? Number(l.prix_unitaire) : '';
+  document.getElementById('lgDelai').value = Math.max(0, Number(l.delai_jours || 0));
+  document.getElementById('lgErreur').classList.add('hidden');
+  openModal('modalLigneVersGrille');
+}
+
+async function enregistrerLigneDansGrille() {
+  const errEl = document.getElementById('lgErreur');
+  const afficherErreur = function(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  if (session.role !== 'gerant') { afficherErreur('Seul le gérant peut modifier la grille tarifaire.'); return; }
+  const i = _ligneVersGrilleIdx;
+  if (i == null || !tLignes[i]) { closeModal('modalLigneVersGrille'); return; }
+  const prestation = document.getElementById('lgPrestation').value.trim();
+  const prix = Number(document.getElementById('lgPrix').value || 0);
+  if (!prestation || !(prix > 0)) { afficherErreur('Prestation et prix (> 0) requis.'); return; }
+  const btn = document.getElementById('lgBtnSubmit');
+  btn.disabled = true;
+  try {
+    // Nouvelle vérification : la prestation a pu être renommée dans cette fenêtre.
+    const doublon = await chercherDoublonGrille(prestation);
+    if (doublon) {
+      afficherErreur('« ' + doublon.prestation + ' » existe déjà dans la grille' + (doublon.actif === false ? ' (article désactivé)' : '') + '. Aucun article créé.');
+      return;
+    }
+    const payload = {
+      rubrique: document.getElementById('lgRubrique').value,
+      prestation: prestation,
+      unite: document.getElementById('lgUnite').value,
+      prix: prix,
+      delai_jours: Math.max(0, Math.round(Number(document.getElementById('lgDelai').value || 0))),
+      actif: true,
+    };
+    const { data, error } = await sb.from('yc_tarifs').insert(payload).select().single();
+    if (error) throw error;
+    if (tTarifsCache) tTarifsCache.push(data);
+    _tarifsGrilleVide = null;
+    lierLigneAArticleGrille(i, data);
+    closeModal('modalLigneVersGrille');
+    _ligneVersGrilleIdx = null;
+    showToast('« ' + data.prestation + ' » ajouté à la grille ✅');
+  } catch (e) {
+    afficherErreur('Erreur: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function supprimerLigneTache(i) {
@@ -2522,10 +2716,23 @@ async function creerTache() {
     errEl.classList.remove('hidden');
     return;
   }
+  // Un service libre démarre à 0 GNF : on empêche d'oublier d'en saisir le prix.
+  const libreSansPrixIdx = tLignes.findIndex(function(l) { return estLigneLibre(l) && !(Number(l.prix_unitaire) > 0); });
+  if (libreSansPrixIdx !== -1) {
+    errEl.textContent = 'Saisissez le prix du service libre « ' + (tLignes[libreSansPrixIdx].designation || '').trim() + ' » (ligne ' + (libreSansPrixIdx + 1) + ').';
+    errEl.classList.remove('hidden');
+    return;
+  }
   errEl.classList.add('hidden');
 
   const lignesFinal = tLignes.map(function(l) {
-    return Object.assign({}, l, { total: Number(l.quantite || 0) * Number(l.prix_unitaire || 0) });
+    return Object.assign({}, l, {
+      designation: (l.designation || '').trim(),
+      libre: estLigneLibre(l),
+      tarif_id: l.tarif_id == null ? null : l.tarif_id,
+      delai_jours: Math.max(0, Math.round(Number(l.delai_jours || 0))),
+      total: Number(l.quantite || 0) * Number(l.prix_unitaire || 0),
+    });
   });
   const montant = lignesFinal.reduce(function(s, l) { return s + l.total; }, 0);
   const acompte = Math.min(Number(document.getElementById('tAcompte').value || 0), montant);
