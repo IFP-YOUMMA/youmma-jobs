@@ -684,6 +684,36 @@ button.suivi-pastille{cursor:pointer;}
   #page-agents .taches-header-right{width:100%;}
   #page-agents .taches-header-right .btn{width:100%;justify-content:center;}
 }
+/* ---- Page Tarifs (lecture seule, tous les rôles) ---- */
+#page-tarifs .taches-header-right select{padding:9px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;background:#fff;max-width:200px;}
+.tarifs-note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);margin-bottom:12px;}
+.tarifs-rubrique{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:0 1px 2px rgba(31,31,85,.04);}
+.tarifs-rubrique-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;padding:13px 16px;cursor:pointer;text-align:left;font-size:14px;font-weight:600;color:var(--text);}
+.tarifs-rubrique-head:hover{background:var(--bg-page);}
+.tarifs-rubrique-head .tarifs-chevron{margin-left:auto;color:var(--text-light);transition:transform .15s;}
+.tarifs-rubrique.ferme .tarifs-chevron{transform:rotate(-90deg);}
+.tarifs-rubrique.ferme .tarifs-rubrique-body{display:none;}
+.tarifs-rubrique-count{font-size:11px;font-weight:600;color:var(--text-muted);background:var(--bg-page);border-radius:10px;padding:1px 8px;}
+.tarifs-ligne{display:grid;grid-template-columns:minmax(0,1fr) 150px 90px auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid #EEEFF4;}
+.tarifs-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;}
+.tarifs-btn-modifier{background:none;border:1.5px solid var(--border);color:var(--text-muted);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.tarifs-btn-modifier:hover{border-color:var(--indigo-dark,#1F1F55);color:var(--indigo-dark,#1F1F55);}
+.tarifs-ligne-nom{font-size:13.5px;font-weight:500;color:var(--text);min-width:0;}
+.tarifs-ligne-prix{text-align:right;font-weight:600;color:var(--orange);font-size:13.5px;white-space:nowrap;}
+.tarifs-ligne-prix small{display:block;font-weight:400;color:var(--text-muted);font-size:11px;}
+.tarifs-ligne-delai{font-size:12px;color:var(--text-muted);text-align:right;white-space:nowrap;}
+.tarifs-ligne-delai.immediat{color:var(--green);font-weight:600;}
+.tarifs-btn-utiliser{justify-self:end;background:none;border:1.5px solid var(--orange);color:var(--orange);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.tarifs-btn-utiliser:hover{background:#FFF1E6;}
+@media (max-width:700px){
+  .tarifs-ligne{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nom prix" "delai btn";row-gap:6px;}
+  .tarifs-ligne-nom{grid-area:nom;}
+  .tarifs-ligne-prix{grid-area:prix;}
+  .tarifs-ligne-delai{grid-area:delai;text-align:left;}
+  .tarifs-actions{grid-area:btn;}
+  #page-tarifs .taches-header-right{width:100%;}
+  #page-tarifs .taches-header-right select{flex:1;max-width:none;min-width:0;}
+}
 /* ---- Nouvelle tâche : livraison estimée après la date promise ---- */
 .tache-date-alerte{display:flex;align-items:flex-start;gap:6px;margin-top:6px;padding:7px 10px;border-radius:8px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:12px;}
 
@@ -832,6 +862,7 @@ button.suivi-pastille{cursor:pointer;}
       <button class="nav-item" data-nav="documents" onclick="navigate('documents')"><i class="ti ti-file-invoice"></i> Devis &amp; factures</button>
       <button class="nav-item" data-nav="om" onclick="navigate('om')"><i class="ti ti-device-mobile"></i> Orange Money</button>
       <button class="nav-item" data-nav="formations" onclick="navigate('formations')"><i class="ti ti-school"></i> Formations</button>
+      <button class="nav-item" data-nav="tarifs" onclick="navigate('tarifs')"><i class="ti ti-tags"></i> Tarifs</button>
       <button class="nav-item restricted" data-nav="rapports" onclick="navigate('rapports')"><i class="ti ti-chart-bar"></i> Rapports</button>
       <button class="nav-item gerant-only" data-nav="agents" onclick="navigate('agents')"><i class="ti ti-users"></i> Agents</button>
       <button class="nav-item gerant-only" data-nav="parametres" onclick="navigate('parametres')"><i class="ti ti-settings"></i> Paramètres</button>
@@ -1123,6 +1154,28 @@ button.suivi-pastille{cursor:pointer;}
           <div id="perfContenu"></div>
           <div class="perf-note"><i class="ti ti-info-circle"></i> Basé sur les tâches validées du mois. Le classement se réinitialise chaque mois.</div>
         </div>
+      </section>
+
+      <!-- PAGE : TARIFS (lecture seule, tous les rôles) -->
+      <section id="page-tarifs" class="page">
+        <div class="taches-header">
+          <div class="taches-header-left">
+            <div class="taches-header-icon"><i class="ti ti-tags"></i></div>
+            <div>
+              <h2>Tarifs</h2>
+              <div class="taches-header-sub" id="tarifsPubSousTitre">—</div>
+            </div>
+          </div>
+          <div class="taches-header-right">
+            <div class="doc-search-wrap">
+              <i class="ti ti-search"></i>
+              <input type="text" id="tarifsPubRecherche" placeholder="Rechercher un service…" oninput="renderTarifsPublic()">
+            </div>
+            <select id="tarifsPubRubrique" onchange="renderTarifsPublic()" aria-label="Filtrer par rubrique"><option value="">Toutes les rubriques</option></select>
+          </div>
+        </div>
+        <div class="tarifs-note"><i class="ti ti-info-circle"></i> <span id="tarifsPubNote">Liste en lecture seule, pour renseigner les clients. Seul le gérant peut modifier les prix.</span></div>
+        <div id="tarifsPubListe"></div>
       </section>
 
       <!-- PAGE 7 : AGENTS -->
@@ -1995,7 +2048,7 @@ function applyRoleVisibility() {
 /* ── NAVIGATION ── */
 const PAGE_LOADERS = {
   aujourdhui: loadAujourdhuiWrap, taches: loadTaches, caisse: loadCaisse, documents: loadDocuments,
-  om: loadOM, formations: loadFormations, rapports: loadRapports, agents: loadAgents,
+  om: loadOM, formations: loadFormations, tarifs: loadTarifsPublic, rapports: loadRapports, agents: loadAgents,
   parametres: loadParametresPage,
 };
 function navigate(page) {
@@ -2484,8 +2537,7 @@ function choisirServiceTache(i) {
   if (t._horsGrille) {
     ligne = { tarif_id: null, libre: true, designation: t.prestation, categorie: '', unite: '', quantite: 1, prix_grille: 0, prix_unitaire: 0, delai_jours: 0, total: 0 };
   } else {
-    const prix = Number(t.prix || 0);
-    ligne = { tarif_id: t.id, libre: false, designation: t.prestation, categorie: t.rubrique || '', unite: t.unite || '', quantite: 1, prix_grille: prix, prix_unitaire: prix, delai_jours: Math.max(0, Number(t.delai_jours || 0)), total: prix };
+    ligne = ligneTacheDepuisTarif(t);
   }
   tLignes.push(ligne);
   document.getElementById('tRechercheService').value = '';
@@ -2501,6 +2553,12 @@ function choisirServiceTache(i) {
     if (prixInput) { prixInput.focus(); prixInput.select(); return; }
   }
   document.getElementById('tRechercheService').focus();
+}
+
+/* Ligne de tâche à partir d'un article de la grille (recherche ou page Tarifs). */
+function ligneTacheDepuisTarif(t) {
+  const prix = Number(t.prix || 0);
+  return { tarif_id: t.id, libre: false, designation: t.prestation, categorie: t.rubrique || '', unite: t.unite || '', quantite: 1, prix_grille: prix, prix_unitaire: prix, delai_jours: Math.max(0, Number(t.delai_jours || 0)), total: prix };
 }
 
 /* Une ligne sans article de la grille est un service libre (y compris les
@@ -4605,7 +4663,14 @@ function openModalArticleNouveau() {
 }
 
 function openModalArticleEdit(id) {
-  tarifEnEdition = tarifsCache.find(function(t) { return t.id === id; });
+  ouvrirFormulaireArticleEdition(tarifsCache.find(function(t) { return t.id === id; }));
+}
+
+/* Même formulaire « Modifier l'article » pour Paramètres → Articles et pour
+   la page Tarifs (gérant uniquement). */
+function ouvrirFormulaireArticleEdition(article) {
+  if (session.role !== 'gerant') { showToast('Seul le gérant peut modifier la grille tarifaire.', 'error'); return; }
+  tarifEnEdition = article || null;
   if (!tarifEnEdition) return;
   document.getElementById('tarifTitre').textContent = 'Modifier l\'article';
   document.getElementById('tarifBtnSubmit').textContent = 'Enregistrer';
@@ -4623,6 +4688,7 @@ async function saveArticle() {
   const prestation = document.getElementById('tarifPrestation').value.trim();
   const prix = Number(document.getElementById('tarifPrix').value || 0);
   const errEl = document.getElementById('tarifErreur');
+  if (session.role !== 'gerant') { errEl.textContent = 'Seul le gérant peut modifier la grille tarifaire.'; errEl.classList.remove('hidden'); return; }
   if (!prestation || prix <= 0) { errEl.textContent = 'Prestation et prix (> 0) requis.'; errEl.classList.remove('hidden'); return; }
   const payload = {
     rubrique: document.getElementById('tarifRubrique').value,
@@ -4635,7 +4701,9 @@ async function saveArticle() {
   try {
     let error;
     if (tarifEnEdition) {
-      ({ error } = await sb.from('yc_tarifs').update(payload).eq('id', tarifEnEdition.id));
+      const res = await sb.from('yc_tarifs').update(payload).eq('id', tarifEnEdition.id).select('id');
+      const echec = verifierLigneModifiee(res);
+      if (echec) throw new Error('article non modifié : ' + echec);
     } else {
       ({ error } = await sb.from('yc_tarifs').insert(payload));
     }
@@ -4644,7 +4712,9 @@ async function saveArticle() {
     showToast(tarifEnEdition ? 'Article modifié ✅' : 'Article ajouté ✅');
     tarifEnEdition = null;
     _tarifsGrilleVide = null;
+    tTarifsCache = null; // la recherche de « Nouvelle tâche » rechargera la grille
     loadTarifsAdmin();
+    if (document.getElementById('page-tarifs').classList.contains('active')) loadTarifsPublic();
   } catch (e) {
     errEl.textContent = 'Erreur: ' + e.message;
     errEl.classList.remove('hidden');
@@ -5599,6 +5669,126 @@ function renderTop5(top5) {
       + '<div class="top5-bar-wrap"><div class="top5-bar-fill ' + couleur + '" style="width:' + pct + '%;"></div></div>'
       + '</div>';
   }).join('');
+}
+
+/* ── PAGE : TARIFS (lecture seule, tous les rôles) ──
+   Aucune écriture dans yc_tarifs ici : la grille se modifie uniquement dans
+   Paramètres → Articles (gérant). */
+let tarifsPublicCache = [];
+let tarifsPublicErreur = null;
+const tarifsRubriquesFermees = {};
+
+async function loadTarifsPublic() {
+  const { data, error } = await sb.from('yc_tarifs').select('*').eq('actif', true);
+  tarifsPublicErreur = error ? error.message : null;
+  tarifsPublicCache = (data || []).slice().sort(function(a, b) {
+    const r = String(a.rubrique || 'Autre').localeCompare(String(b.rubrique || 'Autre'), 'fr');
+    return r !== 0 ? r : String(a.prestation || '').localeCompare(String(b.prestation || ''), 'fr');
+  });
+  // La recherche de « Nouvelle tâche » profite de la grille fraîchement chargée.
+  if (!error) tTarifsCache = data || [];
+
+  const select = document.getElementById('tarifsPubRubrique');
+  const choixActuel = select.value;
+  const rubriques = [];
+  tarifsPublicCache.forEach(function(t) { const r = t.rubrique || 'Autre'; if (rubriques.indexOf(r) === -1) rubriques.push(r); });
+  select.innerHTML = '<option value="">Toutes les rubriques</option>'
+    + rubriques.map(function(r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('');
+  select.value = rubriques.indexOf(choixActuel) !== -1 ? choixActuel : '';
+  renderTarifsPublic();
+}
+
+function renderTarifsPublic() {
+  const liste = document.getElementById('tarifsPubListe');
+  const sousTitre = document.getElementById('tarifsPubSousTitre');
+  if (tarifsPublicErreur) {
+    sousTitre.textContent = '—';
+    liste.innerHTML = '<div class="empty">Impossible de charger les tarifs : ' + esc(tarifsPublicErreur) + '</div>';
+    return;
+  }
+  const nbRubriques = tarifsPublicCache.reduce(function(acc, t) { const r = t.rubrique || 'Autre'; if (acc.indexOf(r) === -1) acc.push(r); return acc; }, []).length;
+  const gerantPage = !!session && session.role === 'gerant';
+  sousTitre.textContent = tarifsPublicCache.length + ' service' + (tarifsPublicCache.length > 1 ? 's' : '') + ' · ' + nbRubriques + ' rubrique' + (nbRubriques > 1 ? 's' : '') + (gerantPage ? '' : ' · lecture seule');
+  document.getElementById('tarifsPubNote').textContent = gerantPage
+    ? 'Grille consultée par toute l\'équipe. « Modifier » ouvre le même formulaire que Paramètres → Articles.'
+    : 'Liste en lecture seule, pour renseigner les clients. Seul le gérant peut modifier les prix.';
+  if (!tarifsPublicCache.length) {
+    liste.innerHTML = '<div class="empty"><i class="ti ti-tags-off" style="font-size:22px;display:block;margin-bottom:6px;"></i>'
+      + 'La grille tarifaire est vide : aucun service actif pour le moment.<br>'
+      + (session && session.role === 'gerant' ? 'Ajoutez des services dans Paramètres → Articles.' : 'Contactez le gérant pour la compléter.')
+      + '</div>';
+    return;
+  }
+  const q = normaliserRecherche(document.getElementById('tarifsPubRecherche').value.trim());
+  const rubriqueFiltre = document.getElementById('tarifsPubRubrique').value;
+  const visibles = tarifsPublicCache.filter(function(t) {
+    if (rubriqueFiltre && (t.rubrique || 'Autre') !== rubriqueFiltre) return false;
+    if (!q) return true;
+    return normaliserRecherche(t.prestation).indexOf(q) !== -1
+      || normaliserRecherche(t.rubrique || '').indexOf(q) !== -1
+      || normaliserRecherche(t.unite || '').indexOf(q) !== -1;
+  });
+  if (!visibles.length) {
+    liste.innerHTML = '<div class="empty">Aucun service ne correspond à votre recherche.</div>';
+    return;
+  }
+  const groupes = {};
+  const ordre = [];
+  visibles.forEach(function(t) {
+    const r = t.rubrique || 'Autre';
+    if (!groupes[r]) { groupes[r] = []; ordre.push(r); }
+    groupes[r].push(t);
+  });
+  // Pendant une recherche, toutes les rubriques trouvées sont dépliées.
+  const rechercheActive = !!q;
+  const estGerantTarifs = !!session && session.role === 'gerant';
+  liste.innerHTML = ordre.map(function(r) {
+    const ferme = !rechercheActive && tarifsRubriquesFermees[r];
+    return '<div class="tarifs-rubrique' + (ferme ? ' ferme' : '') + '">'
+      + '<button type="button" class="tarifs-rubrique-head" data-rubrique="' + esc(r) + '" onclick="basculerRubriqueTarifs(this.dataset.rubrique)">'
+      + '<i class="ti ti-folder"></i> ' + esc(r) + ' <span class="tarifs-rubrique-count">' + groupes[r].length + '</span>'
+      + '<i class="ti ti-chevron-down tarifs-chevron"></i></button>'
+      + '<div class="tarifs-rubrique-body">'
+      + groupes[r].map(function(t) {
+        const delai = Number(t.delai_jours || 0);
+        return '<div class="tarifs-ligne">'
+          + '<div class="tarifs-ligne-nom">' + esc(t.prestation) + '</div>'
+          + '<div class="tarifs-ligne-prix">' + fmtMontant(t.prix) + ' GNF<small>par ' + esc(t.unite || 'unité') + '</small></div>'
+          + '<div class="tarifs-ligne-delai' + (delai > 0 ? '' : ' immediat') + '">' + (delai > 0 ? delai + ' jour' + (delai > 1 ? 's' : '') : 'Immédiat') + '</div>'
+          + '<div class="tarifs-actions">'
+          + (estGerantTarifs ? '<button type="button" class="tarifs-btn-modifier" onclick="modifierTarifDepuisPage(\'' + t.id + '\')"><i class="ti ti-pencil"></i> Modifier</button>' : '')
+          + '<button type="button" class="tarifs-btn-utiliser" onclick="utiliserTarifDansTache(\'' + t.id + '\')"><i class="ti ti-plus"></i> Utiliser dans une tâche</button>'
+          + '</div>'
+          + '</div>';
+      }).join('')
+      + '</div></div>';
+  }).join('');
+}
+
+/* Gérant uniquement : ouvre le formulaire « Modifier l'article » de
+   Paramètres → Articles (même formulaire, même enregistrement). */
+function modifierTarifDepuisPage(id) {
+  if (!session || session.role !== 'gerant') { showToast('Seul le gérant peut modifier la grille tarifaire.', 'error'); return; }
+  const t = tarifsPublicCache.find(function(x) { return String(x.id) === String(id); });
+  if (!t) return;
+  ouvrirFormulaireArticleEdition(t);
+}
+
+function basculerRubriqueTarifs(rubrique) {
+  tarifsRubriquesFermees[rubrique] = !tarifsRubriquesFermees[rubrique];
+  renderTarifsPublic();
+}
+
+/* Ouvre « Nouvelle tâche » avec ce service déjà ajouté (même ligne que la
+   recherche de la modale : prix, délai et acompte calculés pareil). */
+async function utiliserTarifDansTache(id) {
+  const t = tarifsPublicCache.find(function(x) { return String(x.id) === String(id); });
+  if (!t) return;
+  await openModalTache();
+  tLignes.push(ligneTacheDepuisTarif(t));
+  renderLignesTache();
+  recalculerRecapTache();
+  document.getElementById('tNomClient').focus();
 }
 
 /* ── PAGE 7 : AGENTS (réservée au gérant) ──
