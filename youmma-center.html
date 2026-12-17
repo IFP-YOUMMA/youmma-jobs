@@ -474,30 +474,6 @@ h1,h2,h3{margin:0;}
   .caisse-actions{display:grid;grid-template-columns:1fr 1fr;}
 }
 
-.om-header{display:flex;gap:24px;flex-wrap:wrap;}
-.om-label{font-size:11px;color:#9CA3AF;font-weight:600;text-transform:uppercase;}
-.om-value{font-size:14px;font-weight:800;color:#1A1A4E;margin-top:2px;}
-.om-actions{display:flex;gap:10px;margin-bottom:20px;}
-.om-ouverture h3{font-size:15px;margin-bottom:16px;}
-
-/* ---- Orange Money (redesign) ---- */
-.om-ouverture-card{max-width:520px;margin:0 auto;text-align:center;}
-.om-ouverture-icon{width:48px;height:48px;border-radius:50%;background:var(--coral-bg);color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 14px;}
-.om-ouverture-titre{font-size:15px;font-weight:500;color:var(--text);margin-bottom:16px;}
-.om-ouverture-card .form-row{text-align:left;}
-.om-ouverture-card .form-row label{font-size:12px;color:var(--text-muted);font-weight:600;}
-.om-ouverture-card .form-row input{border:1.5px solid var(--border);border-radius:8px;}
-.om-ouverture-card input[readonly]{background:var(--bg-page);color:var(--text-muted);cursor:not-allowed;}
-.om-banner-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;}
-.om-banner-btn.depot{background:var(--green-bg);color:#27500A;}
-.om-banner-btn.retrait{background:var(--red-bg);color:#791F1F;}
-.om-cloture-row{display:flex;justify-content:flex-end;margin-top:4px;}
-.om-btn-cloture{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;border:1.5px solid var(--border);color:var(--text);}
-#modalOMCloture .modal-header{background:var(--indigo-dark);border-bottom:3px solid var(--orange);}
-#modalOMCloture .modal-header h3{color:#fff;}
-#modalOMCloture .modal-header .modal-close{color:#fff;}
-#modalOMCloture .form-row label{font-size:12px;color:var(--text-muted);font-weight:600;}
-#modalOMCloture .form-row input{border:1.5px solid var(--border);border-radius:8px;}
 #modalFormation .modal-header,#modalInscrire .modal-header,#modalPaiement .modal-header{background:var(--indigo-dark);border-bottom:3px solid var(--orange);}
 #modalFormation .modal-header h3,#modalInscrire .modal-header h3,#modalPaiement .modal-header h3{color:#fff;}
 #modalFormation .modal-header .modal-close,#modalInscrire .modal-header .modal-close,#modalPaiement .modal-header .modal-close{color:#fff;}
@@ -508,17 +484,7 @@ h1,h2,h3{margin:0;}
 #modalTache .modal-header .modal-close{color:#fff;}
 #modalTache .form-row label{font-size:12px;color:var(--text-muted);font-weight:600;}
 #modalTache .form-row input,#modalTache .form-row select,#modalTache .form-row textarea{border:1.5px solid var(--border);border-radius:8px;}
-@media (max-width:600px){
-  .om-ouverture-card .form-row-2{grid-template-columns:1fr;}
-}
-@media (max-width:768px){
-  #page-om .kpi-grid{grid-template-columns:repeat(2,1fr);}
-}
 
-.cloture-resume{background:#F9FAFB;border-radius:10px;padding:12px 14px;margin-bottom:14px;}
-.cloture-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13.5px;}
-.cloture-row-bold{font-weight:800;border-top:1px solid #E5E7EB;margin-top:4px;padding-top:8px;}
-.cloture-ecart{font-weight:700;font-size:13.5px;padding:10px;border-radius:8px;background:#F9FAFB;margin-top:8px;}
 
 .formations-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
 @media (max-width:768px){ .formations-grid{grid-template-columns:1fr;} }
@@ -860,7 +826,6 @@ button.suivi-pastille{cursor:pointer;}
       <button class="nav-item" data-nav="taches" onclick="navigate('taches')"><i class="ti ti-checklist"></i> Tâches<span class="sidebar-badge" id="sidebarBadgeTaches" style="display:none;">0</span></button>
       <button class="nav-item" data-nav="caisse" onclick="navigate('caisse')"><i class="ti ti-cash"></i> Caisse</button>
       <button class="nav-item" data-nav="documents" onclick="navigate('documents')"><i class="ti ti-file-invoice"></i> Devis &amp; factures</button>
-      <button class="nav-item" data-nav="om" onclick="navigate('om')"><i class="ti ti-device-mobile"></i> Orange Money</button>
       <button class="nav-item" data-nav="formations" onclick="navigate('formations')"><i class="ti ti-school"></i> Formations</button>
       <button class="nav-item" data-nav="tarifs" onclick="navigate('tarifs')"><i class="ti ti-tags"></i> Tarifs</button>
       <button class="nav-item restricted" data-nav="rapports" onclick="navigate('rapports')"><i class="ti ti-chart-bar"></i> Rapports</button>
@@ -1033,23 +998,6 @@ button.suivi-pastille{cursor:pointer;}
           </div>
           <div id="docListe"></div>
         </div>
-      </section>
-
-      <!-- PAGE 4 : ORANGE MONEY -->
-      <section id="page-om" class="page">
-        <div class="taches-header">
-          <div class="taches-header-left">
-            <div class="taches-header-icon" style="width:38px;height:38px;"><i class="ti ti-device-mobile"></i></div>
-            <div>
-              <h2>Orange Money</h2>
-              <div class="taches-header-sub" id="omSousTitre">—</div>
-            </div>
-          </div>
-          <div class="taches-header-right">
-            <button class="caisse-action-btn historique gerant-only" onclick="ouvrirHistoriqueOM()"><i class="ti ti-history"></i> Historique</button>
-          </div>
-        </div>
-        <div id="omContent"></div>
       </section>
 
       <!-- PAGE 5 : FORMATIONS -->
@@ -1346,7 +1294,7 @@ button.suivi-pastille{cursor:pointer;}
     <button class="bottom-nav-item" data-nav="aujourdhui" onclick="navigate('aujourdhui')"><i class="ti ti-home"></i><small>Accueil</small></button>
     <button class="bottom-nav-item" data-nav="taches" onclick="navigate('taches')"><i class="ti ti-checklist"></i><small>Tâches</small></button>
     <button class="bottom-nav-item" data-nav="caisse" onclick="navigate('caisse')"><i class="ti ti-cash"></i><small>Caisse</small></button>
-    <button class="bottom-nav-item" data-nav="om" onclick="navigate('om')"><i class="ti ti-device-mobile"></i><small>OM</small></button>
+    <button class="bottom-nav-item" data-nav="tarifs" onclick="navigate('tarifs')"><i class="ti ti-tags"></i><small>Tarifs</small></button>
     <button class="bottom-nav-item" data-nav="formations" onclick="navigate('formations')"><i class="ti ti-school"></i><small>Form.</small></button>
   </nav>
 
@@ -1444,7 +1392,7 @@ button.suivi-pastille{cursor:pointer;}
         <select id="eModePaiement"><option value="cash">Cash</option><option value="orange_money">Orange Money</option><option value="autre">Autre</option></select>
       </div>
       <div class="form-row"><label>Catégorie</label>
-        <select id="eCategorie"><option value="prestation">Prestation</option><option value="formation">Formation</option><option value="vente">Vente</option><option value="orange_money">Orange Money</option></select>
+        <select id="eCategorie"><option value="prestation">Prestation</option><option value="formation">Formation</option><option value="vente">Vente</option></select>
       </div>
       <div id="eErreur" class="form-error hidden"></div>
     </div>
@@ -1467,40 +1415,10 @@ button.suivi-pastille{cursor:pointer;}
   </div>
 </div>
 
-<div id="modalOMTransaction" class="modal-overlay">
-  <div class="modal-card">
-    <div class="modal-header"><h3 id="omTransTitre">Dépôt</h3><button class="modal-close" onclick="closeModal('modalOMTransaction')">×</button></div>
-    <div class="modal-body">
-      <div class="form-row"><label>Montant (GNF) *</label><input type="number" id="omTransMontant" min="0"></div>
-      <div id="omTransErreur" class="form-error hidden"></div>
-    </div>
-    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalOMTransaction')">Annuler</button><button class="btn btn-primary" onclick="validerTransactionOM()">Valider</button></div>
-  </div>
-</div>
-
-<div id="modalOMCloture" class="modal-overlay">
-  <div class="modal-card">
-    <div class="modal-header"><h3>Clôturer Orange Money</h3><button class="modal-close" onclick="closeModal('modalOMCloture')">×</button></div>
-    <div class="modal-body">
-      <div class="form-row"><label>Solde OM final (GNF) *</label><input type="number" id="omClotSoldeOm"></div>
-      <div class="form-row"><label>Cash final (GNF) *</label><input type="number" id="omClotCash"></div>
-      <div id="omClotErreur" class="form-error hidden"></div>
-    </div>
-    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalOMCloture')">Annuler</button><button class="btn btn-primary" onclick="cloturerOM()">Clôturer</button></div>
-  </div>
-</div>
-
 <div id="modalHistoriqueCaisse" class="modal-overlay">
   <div class="modal-card modal-card-lg">
     <div class="modal-header"><h3>Historique complet de la caisse</h3><button class="modal-close" onclick="closeModal('modalHistoriqueCaisse')">×</button></div>
     <div class="modal-body"><div id="histCaisseListe"></div></div>
-  </div>
-</div>
-
-<div id="modalHistoriqueOM" class="modal-overlay">
-  <div class="modal-card modal-card-lg">
-    <div class="modal-header"><h3>Historique Orange Money</h3><button class="modal-close" onclick="closeModal('modalHistoriqueOM')">×</button></div>
-    <div class="modal-body"><div id="histOMListe"></div></div>
   </div>
 </div>
 
@@ -1795,8 +1713,6 @@ let tachesCache = [];
 let formationsCache = [];
 let formationCourante = null;
 let apprenantCourantPaiement = null;
-let omSessionToday = null;
-let omTransType = null;
 let caisseEntreesJour = 0;
 let caisseSortiesJour = 0;
 let tacheEnEdition = null;
@@ -2048,11 +1964,13 @@ function applyRoleVisibility() {
 /* ── NAVIGATION ── */
 const PAGE_LOADERS = {
   aujourdhui: loadAujourdhuiWrap, taches: loadTaches, caisse: loadCaisse, documents: loadDocuments,
-  om: loadOM, formations: loadFormations, tarifs: loadTarifsPublic, rapports: loadRapports, agents: loadAgents,
+  formations: loadFormations, tarifs: loadTarifsPublic, rapports: loadRapports, agents: loadAgents,
   parametres: loadParametresPage,
 };
 function navigate(page) {
   if ((page === 'parametres' || page === 'agents') && session.role !== 'gerant') page = 'aujourdhui';
+  // Page inexistante (ex. ancienne page Orange Money « om ») : retour à Aujourd'hui.
+  if (!document.getElementById('page-' + page)) page = 'aujourdhui';
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebarOverlay').classList.remove('open');
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
@@ -4815,159 +4733,6 @@ async function importerCSV() {
     document.getElementById('csvErreur').classList.remove('hidden');
     btn.disabled = false;
   }
-}
-
-/* ── PAGE 4 : ORANGE MONEY ── */
-async function loadOM() {
-  const t = today();
-  const { data } = await sb.from('yc_orange_money').select('*').eq('date', t).order('id', { ascending: false }).limit(1);
-  omSessionToday = (data && data[0]) || null;
-  const dateBrute = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const sousTitreEl = document.getElementById('omSousTitre');
-  if (sousTitreEl) sousTitreEl.textContent = dateBrute.charAt(0).toUpperCase() + dateBrute.slice(1) + ' · Dubréka';
-  renderOM();
-}
-
-function renderOM() {
-  const cont = document.getElementById('omContent');
-  if (!omSessionToday) { cont.innerHTML = renderOMOuverture(); return; }
-  if (omSessionToday.statut === 'cloture') { cont.innerHTML = renderOMCloture(omSessionToday); return; }
-  cont.innerHTML = renderOMOuvert(omSessionToday);
-}
-
-function renderOMOuverture() {
-  return '<div class="card om-ouverture-card">'
-    + '<div class="om-ouverture-icon"><i class="ti ti-device-mobile"></i></div>'
-    + '<div class="om-ouverture-titre">Ouvrir la journée Orange Money</div>'
-    + '<div class="form-row"><label>Nom de l\'agent</label><input type="text" id="omOuvAgent" value="' + esc(session.nom) + '" readonly></div>'
-    + '<div class="form-row-2"><div class="form-row"><label>Solde OM de départ (GNF)</label><input type="number" id="omOuvSoldeOm" min="0" value="0"></div>'
-    + '<div class="form-row"><label>Cash de départ (GNF)</label><input type="number" id="omOuvCash" min="0" value="0"></div></div>'
-    + '<div class="form-row"><label>Taux de commission (%)</label><input type="number" id="omOuvTaux" min="0" step="0.1" value="1.5"></div>'
-    + '<div id="omOuvErreur" class="form-error hidden"></div>'
-    + '<button class="btn btn-primary btn-block" onclick="ouvrirJourneeOM()"><i class="ti ti-player-play"></i> Ouvrir la journée</button></div>';
-}
-
-async function ouvrirJourneeOM() {
-  const agentNom = document.getElementById('omOuvAgent').value.trim();
-  const soldeOm = Number(document.getElementById('omOuvSoldeOm').value || 0);
-  const cash = Number(document.getElementById('omOuvCash').value || 0);
-  const taux = Number(document.getElementById('omOuvTaux').value || 0);
-  const errEl = document.getElementById('omOuvErreur');
-  if (!agentNom) { errEl.textContent = 'Nom agent requis.'; errEl.classList.remove('hidden'); return; }
-  const payload = {
-    date: today(), agent_nom: agentNom, solde_ouverture_om: soldeOm, solde_ouverture_cash: cash,
-    total_depots: 0, total_retraits: 0, nb_transactions: 0, taux_commission: taux,
-    benefice_jour: 0, statut: 'ouvert',
-  };
-  const { error } = await sb.from('yc_orange_money').insert(payload);
-  if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
-  showToast('Journée Orange Money ouverte ✅');
-  loadOM();
-}
-
-function renderOMOuvert(om) {
-  const boutonCloture = session.role === 'gerant'
-    ? '<div class="om-cloture-row"><button class="om-btn-cloture" onclick="openModal(\'modalOMCloture\')"><i class="ti ti-lock"></i> Clôturer la journée</button></div>'
-    : '';
-  const dateAffichee = new Date(om.date).toLocaleDateString('fr-FR');
-  return '<div class="aj-banner">'
-    + '<i class="ti ti-device-mobile aj-banner-watermark"></i>'
-    + '<div class="aj-banner-row1">'
-    + '<div class="aj-banner-avatar"><i class="ti ti-device-mobile"></i></div>'
-    + '<div><div class="aj-banner-title">Session du ' + dateAffichee + ' · ' + esc(om.agent_nom) + '</div>'
-    + '<div class="aj-banner-date">Solde OM ouverture : ' + fmtMontant(om.solde_ouverture_om) + ' GNF · Cash ouverture : ' + fmtMontant(om.solde_ouverture_cash) + ' GNF · Commission ' + (om.taux_commission || 0) + ' %</div></div>'
-    + '</div>'
-    + '<div class="aj-banner-actions">'
-    + '<button class="om-banner-btn depot" onclick="openModalOMTransaction(\'depot\')"><i class="ti ti-arrow-down-circle"></i> + Dépôt</button>'
-    + '<button class="om-banner-btn retrait" onclick="openModalOMTransaction(\'retrait\')"><i class="ti ti-arrow-up-circle"></i> − Retrait</button>'
-    + '</div>'
-    + '</div>'
-    + '<div class="kpi-grid">'
-    + '<div class="kpi-card"><div class="kpi-icon green"><i class="ti ti-arrow-down-circle"></i></div><div><div class="kpi-label">Total dépôts</div><div class="kpi-value">' + fmtMontant(om.total_depots) + ' GNF</div></div></div>'
-    + '<div class="kpi-card"><div class="kpi-icon red"><i class="ti ti-arrow-up-circle"></i></div><div><div class="kpi-label">Total retraits</div><div class="kpi-value">' + fmtMontant(om.total_retraits) + ' GNF</div></div></div>'
-    + '<div class="kpi-card"><div class="kpi-icon blue"><i class="ti ti-arrows-exchange"></i></div><div><div class="kpi-label">Transactions</div><div class="kpi-value">' + (om.nb_transactions || 0) + '</div></div></div>'
-    + '<div class="kpi-card"><div class="kpi-icon amber"><i class="ti ti-coin"></i></div><div><div class="kpi-label">Bénéfice estimé</div><div class="kpi-value">' + fmtMontant(om.benefice_jour) + ' GNF</div></div></div>'
-    + '</div>'
-    + boutonCloture;
-}
-
-function renderOMCloture(om) {
-  return '<div class="card"><h3><i class="ti ti-circle-check" style="color:var(--green);"></i> Journée clôturée</h3><div class="cloture-resume">'
-    + '<div class="cloture-row"><span>Solde OM fermeture</span><span>' + fmt(om.solde_fermeture_om) + '</span></div>'
-    + '<div class="cloture-row"><span>Cash fermeture</span><span>' + fmt(om.solde_fermeture_cash) + '</span></div>'
-    + '<div class="cloture-row"><span>Écart OM</span><span class="' + (Number(om.ecart_om) === 0 ? 'text-success' : 'text-danger') + '">' + fmt(om.ecart_om) + '</span></div>'
-    + '<div class="cloture-row"><span>Écart cash</span><span class="' + (Number(om.ecart_cash) === 0 ? 'text-success' : 'text-danger') + '">' + fmt(om.ecart_cash) + '</span></div>'
-    + '<div class="cloture-row cloture-row-bold"><span>Bénéfice du jour</span><span>' + fmt(om.benefice_jour) + '</span></div></div></div>';
-}
-
-function openModalOMTransaction(type) {
-  omTransType = type;
-  document.getElementById('omTransTitre').textContent = type === 'depot' ? '+ Dépôt' : '– Retrait';
-  document.getElementById('omTransMontant').value = '';
-  document.getElementById('omTransErreur').classList.add('hidden');
-  openModal('modalOMTransaction');
-}
-
-async function validerTransactionOM() {
-  const montant = Number(document.getElementById('omTransMontant').value || 0);
-  const errEl = document.getElementById('omTransErreur');
-  if (!montant || montant <= 0) { errEl.textContent = 'Montant requis.'; errEl.classList.remove('hidden'); return; }
-  const om = omSessionToday;
-  const payload = {
-    total_depots: omTransType === 'depot' ? Number(om.total_depots || 0) + montant : Number(om.total_depots || 0),
-    total_retraits: omTransType === 'retrait' ? Number(om.total_retraits || 0) + montant : Number(om.total_retraits || 0),
-    nb_transactions: Number(om.nb_transactions || 0) + 1,
-  };
-  payload.benefice_jour = Math.round((payload.total_depots + payload.total_retraits) * Number(om.taux_commission || 0) / 100);
-  const { error } = await sb.from('yc_orange_money').update(payload).eq('id', om.id);
-  if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
-  closeModal('modalOMTransaction');
-  showToast((omTransType === 'depot' ? 'Dépôt' : 'Retrait') + ' enregistré ✅');
-  loadOM();
-}
-
-async function cloturerOM() {
-  const om = omSessionToday;
-  const soldeOmFinal = Number(document.getElementById('omClotSoldeOm').value);
-  const cashFinal = Number(document.getElementById('omClotCash').value);
-  const errEl = document.getElementById('omClotErreur');
-  if (isNaN(soldeOmFinal) || isNaN(cashFinal)) { errEl.textContent = 'Merci de saisir les deux soldes finaux.'; errEl.classList.remove('hidden'); return; }
-  /* Dépôt = client remet du cash, l'agent crédite l'e-wallet du client : le solde
-     e-money de l'agent DIMINUE et son cash AUGMENTE. Retrait = l'inverse. */
-  const soldeOmTheorique = Number(om.solde_ouverture_om || 0) - Number(om.total_depots || 0) + Number(om.total_retraits || 0);
-  const soldeCashTheorique = Number(om.solde_ouverture_cash || 0) + Number(om.total_depots || 0) - Number(om.total_retraits || 0);
-  const ecart_om = soldeOmFinal - soldeOmTheorique;
-  const ecart_cash = cashFinal - soldeCashTheorique;
-  const payload = { solde_fermeture_om: soldeOmFinal, solde_fermeture_cash: cashFinal, ecart_om: ecart_om, ecart_cash: ecart_cash, statut: 'cloture' };
-  const { error } = await sb.from('yc_orange_money').update(payload).eq('id', om.id);
-  if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
-  let errCaisseOM = null;
-  if (Number(om.benefice_jour || 0) > 0) {
-    ({ error: errCaisseOM } = await sb.from('yc_caisse').insert({
-      date: today(), libelle: 'Bénéfice Orange Money du jour', type: 'entree',
-      montant: om.benefice_jour, categorie: 'orange_money', agent_nom: session.nom,
-    }));
-  }
-  closeModal('modalOMCloture');
-  if (errCaisseOM) {
-    showToast('Journée clôturée, mais bénéfice NON enregistré en caisse.', 'error');
-    alert('Journée Orange Money clôturée, mais le bénéfice de ' + fmtMontant(om.benefice_jour) + ' GNF n\'a PAS été enregistré en caisse :\n' + errCaisseOM.message + '\n\nAjoutez-le manuellement via Caisse > Encaisser.');
-  } else {
-    showToast('Journée Orange Money clôturée ✅');
-  }
-  rafraichirVuesArgent();
-  loadOM();
-}
-
-async function ouvrirHistoriqueOM() {
-  const { data } = await sb.from('yc_orange_money').select('*').order('date', { ascending: false }).limit(60);
-  const sessionsOM = data || [];
-  document.getElementById('histOMListe').innerHTML = sessionsOM.length ? sessionsOM.map(function(om) {
-    const statutLabel = om.statut === 'cloture' ? '<i class="ti ti-circle-check" style="color:var(--green);"></i> Clôturée' : '<i class="ti ti-lock-open" style="color:var(--amber);"></i> Ouverte';
-    return '<div class="caisse-row"><div><div class="caisse-libelle">' + new Date(om.date).toLocaleDateString('fr-FR') + ' — ' + esc(om.agent_nom) + '</div><div class="caisse-meta">' + statutLabel + '</div></div>'
-      + '<div class="caisse-montant text-success">' + fmt(om.benefice_jour) + '</div></div>';
-  }).join('') : '<div class="empty">Aucune session.</div>';
-  openModal('modalHistoriqueOM');
 }
 
 /* ── PAGE 5 : FORMATIONS ── */
