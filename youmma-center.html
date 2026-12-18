@@ -724,6 +724,48 @@ button.suivi-pastille{cursor:pointer;}
 .import-statut.a_creer{color:var(--green);}
 .import-statut.doublon{color:#6B7280;}
 .import-statut.invalide{color:#C2410C;}
+/* Meilleurs clients */
+.mc-outils{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.mc-outils select{padding:9px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;background:#fff;}
+.mc-tri{margin-bottom:0;flex:0 1 auto;}
+.mc-tri .tf-segment{flex:0 0 auto;}
+.mc-outils .btn{margin-left:auto;}
+.mc-segments{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.mc-segment{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--seg);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:6px;}
+.mc-segment-titre{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;color:var(--text);}
+.mc-segment-chiffres{font-size:12px;color:var(--text-muted);}
+.mc-segment .btn{align-self:flex-start;font-size:12px;padding:6px 10px;}
+.mc-pastille{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;background:var(--seg);}
+.seg-gros{--seg:#E85D04;}
+.seg-moyen{--seg:#2563EB;}
+.seg-petit{--seg:#9CA3AF;}
+.mc-liste{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.mc-row{display:grid;grid-template-columns:44px minmax(0,1.5fr) minmax(0,1.4fr) 80px 130px 100px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #EEEFF4;}
+.mc-row.mc-entete{border-top:none;background:var(--bg-page);font-size:11px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.03em;padding:8px 14px;}
+.mc-rang{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--text);}
+.mc-nom{font-weight:600;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mc-type{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.mc-contacts{font-size:11.5px;color:var(--text-muted);line-height:1.45;min-width:0;}
+.mc-contacts div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mc-num{text-align:right;font-size:13px;color:var(--text);}
+.mc-ca{text-align:right;font-weight:600;font-size:13.5px;color:var(--orange);white-space:nowrap;}
+.mc-date{text-align:right;font-size:12px;color:var(--text-muted);}
+.mc-libelle-mobile{display:none;}
+.mc-note{font-size:11.5px;color:var(--text-light);margin:10px 2px 0;}
+.campagne-preselection{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF7ED;border:1px solid #FED7AA;border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;font-size:13px;color:#9A3412;}
+@media (max-width:900px){ .mc-segments{grid-template-columns:1fr;} }
+@media (max-width:760px){
+  .mc-row.mc-entete{display:none;}
+  .mc-row{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"rang nom ca" "rang contacts contacts" "rang stats stats";row-gap:4px;}
+  .mc-row > .mc-rang{grid-area:rang;align-self:start;}
+  .mc-row > .mc-id{grid-area:nom;}
+  .mc-row > .mc-ca{grid-area:ca;}
+  .mc-row > .mc-contacts{grid-area:contacts;}
+  .mc-row > .mc-num{grid-area:stats;text-align:left;font-size:12px;color:var(--text-muted);}
+  .mc-row > .mc-date{display:none;}
+  .mc-libelle-mobile{display:inline;}
+  .mc-outils .btn{margin-left:0;}
+}
 @media (max-width:760px){
   .contact-row{grid-template-columns:36px minmax(0,1fr) 34px;grid-template-areas:"av id edit" "av type type" "av passage passage" "av npc npc";row-gap:4px;}
   .contact-row > .contact-avatar{grid-area:av;align-self:start;}
@@ -1217,10 +1259,24 @@ button.suivi-pastille{cursor:pointer;}
           <div id="contactsListe"></div>
         </div>
         <div id="contactsPanel-meilleurs" class="hidden">
-          <div class="contacts-bientot"><i class="ti ti-trophy"></i>Classement des meilleurs clients : disponible à l'étape suivante.</div>
+          <div class="mc-outils">
+            <select id="mcPeriode" onchange="renderMeilleursClients()" aria-label="Période">
+              <option value="12m" selected>12 derniers mois</option>
+              <option value="annee">Année en cours</option>
+              <option value="3m">3 derniers mois</option>
+              <option value="tout">Toute la période</option>
+            </select>
+            <div class="tf-bar mc-tri" id="mcTri">
+              <button class="tf-segment active" data-mc-tri="ca" onclick="setTriMeilleursClients('ca')"><i class="ti ti-coin"></i> Par chiffre d'affaires</button>
+              <button class="tf-segment" data-mc-tri="frequence" onclick="setTriMeilleursClients('frequence')"><i class="ti ti-repeat"></i> Par fréquence</button>
+            </div>
+            <button class="btn btn-ghost" onclick="exporterMeilleursClientsCSV()"><i class="ti ti-download"></i> Exporter en CSV</button>
+          </div>
+          <div id="mcContenu"></div>
         </div>
         <div id="contactsPanel-campagnes" class="hidden">
-          <div class="contacts-bientot"><i class="ti ti-brand-whatsapp"></i>Campagnes WhatsApp : disponibles à une prochaine étape.</div>
+          <div id="campagnesPreselection"></div>
+          <div class="contacts-bientot"><i class="ti ti-brand-whatsapp"></i>Campagnes WhatsApp : disponibles à l'étape suivante.</div>
         </div>
       </section>
 
@@ -5815,6 +5871,7 @@ async function loadContacts() {
     document.getElementById('contactsListe').innerHTML = '<div class="empty">Page réservée au gérant.</div>';
     return;
   }
+  mcTaches = null; // le classement relira les tâches à jour
   setContactsTab('contacts');
   if (contactsCache.length) renderContacts();
   else document.getElementById('contactsListe').innerHTML = '<div class="empty"><i class="ti ti-loader-2"></i> Chargement des contacts…</div>';
@@ -5826,6 +5883,242 @@ function setContactsTab(tab) {
   ['contacts', 'meilleurs', 'campagnes'].forEach(function(t) {
     document.getElementById('contactsPanel-' + t).classList.toggle('hidden', t !== tab);
   });
+  if (tab === 'meilleurs') afficherMeilleursClients();
+  if (tab === 'campagnes') renderPreselectionCampagne();
+}
+
+/* ── MEILLEURS CLIENTS ──
+   Classement calculé à partir des tâches (montant total), regroupées par
+   client : même numéro normalisé OU même nom normalisé. Pour ce classement
+   uniquement, deux contacts du même nom comptent comme un seul client
+   (ex. une école avec deux numéros). yc_contacts n'est pas modifié. */
+const MC_PERIODES = { '12m': '12 derniers mois', annee: 'Année en cours', '3m': '3 derniers mois', tout: 'Toute la période' };
+const MC_SEGMENTS = {
+  gros: { libelle: 'Gros clients', classe: 'seg-gros', part: '20 % du haut du classement' },
+  moyen: { libelle: 'Moyens', classe: 'seg-moyen', part: '30 % suivants' },
+  petit: { libelle: 'Petits', classe: 'seg-petit', part: 'le reste' },
+};
+let mcTaches = null;            // tâches chargées (toutes périodes)
+let mcChargement = null;        // promesse de chargement en cours
+let mcErreur = null;
+let mcTri = 'ca';
+let mcDernierClassement = [];   // dernier classement affiché (export, segments)
+let contactsSegmentPreselection = null;  // { segment, periode, tri, contactIds } pour l'onglet Campagnes
+
+async function afficherMeilleursClients() {
+  const cont = document.getElementById('mcContenu');
+  if (mcTaches === null) {
+    cont.innerHTML = '<div class="empty"><i class="ti ti-loader-2"></i> Calcul du classement…</div>';
+    try {
+      if (!mcChargement) mcChargement = chargerToutesLignes('yc_taches', 'client_nom,client_telephone,montant,date_creation,statut');
+      mcTaches = await mcChargement;
+      mcErreur = null;
+    } catch (e) {
+      mcErreur = e.message;
+      mcTaches = null;
+    } finally {
+      mcChargement = null;
+    }
+  }
+  renderMeilleursClients();
+}
+
+function setTriMeilleursClients(tri) {
+  mcTri = tri;
+  document.querySelectorAll('[data-mc-tri]').forEach(function(b) { b.classList.toggle('active', b.dataset.mcTri === tri); });
+  renderMeilleursClients();
+}
+
+function debutPeriodeMeilleursClients(periode) {
+  const d = new Date();
+  if (periode === 'tout') return null;
+  if (periode === 'annee') return new Date(d.getFullYear(), 0, 1);
+  if (periode === '3m') { d.setMonth(d.getMonth() - 3); return d; }
+  d.setMonth(d.getMonth() - 12);
+  return d;
+}
+
+/* Regroupement par union de tâches et de contacts partageant un numéro
+   normalisé valide ou un nom normalisé. Les contacts servent de « pont »
+   (un contact relie ses tâches par numéro et ses tâches par nom). */
+function construireClassementClients(taches, contacts, periode, tri) {
+  const debut = debutPeriodeMeilleursClients(periode);
+  const noeuds = [];
+  (taches || []).forEach(function(t) {
+    if (t.statut === 'annule') return; // aucune tâche annulée en base aujourd'hui (elles sont supprimées)
+    const cle = cleNomContact(t.client_nom);
+    if (!cle) return;
+    const d = t.date_creation ? new Date(t.date_creation) : null;
+    noeuds.push({ genre: 'tache', cle: cle, norm: normaliserTelephoneContact(t.client_telephone).norm, nom: String(t.client_nom).trim(),
+      montant: Number(t.montant || 0), date: d && !isNaN(d.getTime()) ? d : null });
+  });
+  (contacts || []).forEach(function(c) {
+    const cle = cleNomContact(c.nom);
+    if (!cle && !c.telephone_norm) return;
+    noeuds.push({ genre: 'contact', cle: cle, norm: c.telephone_norm || null, contact: c });
+  });
+  const parent = noeuds.map(function(_, i) { return i; });
+  const racine = function(i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  const unir = function(a, b) { a = racine(a); b = racine(b); if (a !== b) parent[b] = a; };
+  const premierNorm = {}, premierNom = {};
+  noeuds.forEach(function(n, i) {
+    if (n.norm) { if (premierNorm[n.norm] == null) premierNorm[n.norm] = i; else unir(premierNorm[n.norm], i); }
+    if (n.cle) { if (premierNom[n.cle] == null) premierNom[n.cle] = i; else unir(premierNom[n.cle], i); }
+  });
+
+  const groupes = {};
+  noeuds.forEach(function(n, i) {
+    const r = racine(i);
+    const g = groupes[r] || (groupes[r] = { taches: [], contacts: [], normsTaches: {} });
+    if (n.genre === 'contact') g.contacts.push(n.contact);
+    else {
+      if (debut && (!n.date || n.date < debut)) return; // hors période
+      g.taches.push(n);
+      if (n.norm) g.normsTaches[n.norm] = true;
+    }
+  });
+
+  const clients = Object.keys(groupes).map(function(k) { return groupes[k]; }).filter(function(g) { return g.taches.length; }).map(function(g) {
+    // Nom affiché : celui qui revient le plus souvent dans les tâches (le plus récent en cas d'égalité).
+    const freq = {};
+    let nomAffiche = '', meilleur = -1, dernier = null, ca = 0;
+    g.taches.forEach(function(t) {
+      ca += t.montant;
+      if (t.date && (!dernier || t.date > dernier)) dernier = t.date;
+    });
+    g.taches.slice().sort(function(a, b) { return (a.date ? a.date.getTime() : 0) - (b.date ? b.date.getTime() : 0); }).forEach(function(t) {
+      freq[t.nom] = (freq[t.nom] || 0) + 1;
+      if (freq[t.nom] >= meilleur) { meilleur = freq[t.nom]; nomAffiche = t.nom; }
+    });
+    const typesSpeciaux = g.contacts.map(function(c) { return c.type; }).filter(function(t) { return t && t !== 'client'; });
+    const normsContacts = {};
+    g.contacts.forEach(function(c) { if (c.telephone_norm) normsContacts[c.telephone_norm] = true; });
+    return {
+      nom: nomAffiche,
+      type: typesSpeciaux.indexOf('ecole') !== -1 ? 'ecole' : (typesSpeciaux.indexOf('entreprise') !== -1 ? 'entreprise' : (typesSpeciaux[0] || 'client')),
+      contacts: g.contacts,
+      autresNumeros: Object.keys(g.normsTaches).filter(function(n) { return !normsContacts[n]; }),
+      passages: g.taches.length,
+      ca: ca,
+      dernier: dernier,
+    };
+  });
+
+  clients.sort(function(a, b) {
+    if (tri === 'frequence') return (b.passages - a.passages) || (b.ca - a.ca) || a.nom.localeCompare(b.nom, 'fr');
+    return (b.ca - a.ca) || (b.passages - a.passages) || a.nom.localeCompare(b.nom, 'fr');
+  });
+  const n = clients.length;
+  const limiteGros = Math.ceil(n * 0.2), limiteMoyen = Math.ceil(n * 0.5);
+  clients.forEach(function(c, i) {
+    c.rang = i + 1;
+    c.segment = i < limiteGros ? 'gros' : (i < limiteMoyen ? 'moyen' : 'petit');
+  });
+  return clients;
+}
+
+function renderMeilleursClients() {
+  const cont = document.getElementById('mcContenu');
+  if (mcErreur) { cont.innerHTML = '<div class="empty">Impossible de calculer le classement : ' + esc(mcErreur) + '</div>'; return; }
+  if (mcTaches === null) return;
+  const periode = document.getElementById('mcPeriode').value;
+  const clients = construireClassementClients(mcTaches, contactsCache, periode, mcTri);
+  mcDernierClassement = clients;
+  if (!clients.length) {
+    cont.innerHTML = '<div class="empty"><i class="ti ti-chart-bar-off" style="font-size:24px;display:block;margin-bottom:6px;"></i>'
+      + 'Aucune tâche sur la période « ' + esc(MC_PERIODES[periode]) + ' ».<br>Choisissez une période plus longue.</div>';
+    return;
+  }
+  const caTotal = clients.reduce(function(s, c) { return s + c.ca; }, 0);
+  const passagesTotal = clients.reduce(function(s, c) { return s + c.passages; }, 0);
+  const stats = { gros: { n: 0, ca: 0 }, moyen: { n: 0, ca: 0 }, petit: { n: 0, ca: 0 } };
+  clients.forEach(function(c) { stats[c.segment].n++; stats[c.segment].ca += c.ca; });
+  const pct = function(v) { return caTotal > 0 ? Math.round(v * 100 / caTotal) + ' %' : '—'; };
+  const carteStat = function(icone, couleur, libelle, valeur) {
+    return '<div class="kpi-card"><div class="kpi-icon ' + couleur + '"><i class="ti ' + icone + '"></i></div><div><div class="kpi-label">' + libelle + '</div><div class="kpi-value">' + valeur + '</div></div></div>';
+  };
+  let html = '<div class="agents-stats">'
+    + carteStat('ti-users', 'blue', 'Clients actifs', clients.length)
+    + carteStat('ti-coin', 'orange', 'Chiffre d\'affaires', fmtMontant(caTotal) + ' GNF')
+    + carteStat('ti-repeat', 'green', 'Passages (tâches)', passagesTotal)
+    + carteStat('ti-crown', 'amber', 'Part des gros clients', pct(stats.gros.ca))
+    + '</div>';
+  html += '<div class="mc-segments">' + ['gros', 'moyen', 'petit'].map(function(s) {
+    const seg = MC_SEGMENTS[s];
+    return '<div class="mc-segment ' + seg.classe + '">'
+      + '<div class="mc-segment-titre"><span class="mc-pastille"></span>' + seg.libelle + ' <small style="font-weight:400;color:var(--text-light);">(' + seg.part + ')</small></div>'
+      + '<div class="mc-segment-chiffres">' + stats[s].n + ' client' + (stats[s].n > 1 ? 's' : '') + ' · ' + fmtMontant(stats[s].ca) + ' GNF · ' + pct(stats[s].ca) + ' du CA</div>'
+      + (stats[s].n ? '<button class="btn btn-ghost" onclick="envoyerCampagneSegment(\'' + s + '\')"><i class="ti ti-brand-whatsapp"></i> Envoyer une campagne à ce segment</button>' : '')
+      + '</div>';
+  }).join('') + '</div>';
+  html += '<div class="mc-liste"><div class="mc-row mc-entete"><div>Rang</div><div>Client</div><div>Contacts rattachés</div><div style="text-align:right;">Passages</div><div style="text-align:right;">Chiffre d\'affaires</div><div style="text-align:right;">Dernier passage</div></div>'
+    + clients.map(renderLigneMeilleurClient).join('') + '</div>';
+  html += '<p class="mc-note">Classement ' + (mcTri === 'ca' ? 'par chiffre d\'affaires' : 'par fréquence') + ' sur « ' + esc(MC_PERIODES[periode]) + ' ». Les segments suivent ce classement. '
+    + 'Chiffre d\'affaires = montant total des tâches (pas seulement l\'acompte), selon leur date de création. Deux contacts portant le même nom comptent ici comme un seul client.</p>';
+  cont.innerHTML = html;
+}
+
+function renderLigneMeilleurClient(c) {
+  const seg = MC_SEGMENTS[c.segment];
+  const lignesContacts = c.contacts.map(function(ct) {
+    return '<div>' + esc(ct.nom) + (ct.telephone_norm ? ' · ' + esc(afficherTelephoneContact(ct.telephone_norm)) : '') + (ct.ne_plus_contacter ? ' · <em>ne plus contacter</em>' : '') + '</div>';
+  });
+  c.autresNumeros.forEach(function(n) { lignesContacts.push('<div>' + esc(afficherTelephoneContact(n)) + ' <em>(non enregistré)</em></div>'); });
+  const visibles = lignesContacts.slice(0, 3);
+  if (lignesContacts.length > 3) visibles.push('<div>+ ' + (lignesContacts.length - 3) + ' autre(s)</div>');
+  const dernier = c.dernier ? c.dernier.toLocaleDateString('fr-FR') : '—';
+  return '<div class="mc-row">'
+    + '<div class="mc-rang ' + seg.classe + '" title="' + esc(seg.libelle) + '"><span class="mc-pastille"></span>' + c.rang + '</div>'
+    + '<div class="mc-id"><div class="mc-nom">' + esc(c.nom) + '</div><div class="mc-type">' + esc(CONTACT_TYPES[c.type] || 'Client') + ' · ' + esc(seg.libelle) + '</div></div>'
+    + '<div class="mc-contacts">' + (visibles.length ? visibles.join('') : '<em>Aucun contact enregistré</em>') + '</div>'
+    + '<div class="mc-num"><span class="mc-libelle-mobile">Passages : </span>' + c.passages + '<span class="mc-libelle-mobile"> · dernier passage ' + dernier + '</span></div>'
+    + '<div class="mc-ca">' + fmtMontant(c.ca) + ' GNF</div>'
+    + '<div class="mc-date">' + dernier + '</div>'
+    + '</div>';
+}
+
+/* Présélectionne le segment pour l'onglet Campagnes (étape suivante) et y bascule. */
+function envoyerCampagneSegment(segment) {
+  const periode = document.getElementById('mcPeriode').value;
+  const ids = {};
+  mcDernierClassement.filter(function(c) { return c.segment === segment; }).forEach(function(c) {
+    c.contacts.forEach(function(ct) { ids[ct.id] = true; });
+  });
+  contactsSegmentPreselection = { segment: segment, periode: periode, tri: mcTri, contactIds: Object.keys(ids) };
+  setContactsTab('campagnes');
+}
+
+function renderPreselectionCampagne() {
+  const el = document.getElementById('campagnesPreselection');
+  const p = contactsSegmentPreselection;
+  if (!p) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="campagne-preselection"><i class="ti ti-target-arrow"></i> Segment présélectionné : <strong>'
+    + esc(MC_SEGMENTS[p.segment].libelle) + '</strong> (' + esc(MC_PERIODES[p.periode]) + ', ' + (p.tri === 'ca' ? 'par chiffre d\'affaires' : 'par fréquence') + ') — '
+    + p.contactIds.length + ' contact' + (p.contactIds.length > 1 ? 's' : '') + ' enregistré' + (p.contactIds.length > 1 ? 's' : '')
+    + '<button class="btn btn-ghost" style="margin-left:auto;" onclick="contactsSegmentPreselection = null; renderPreselectionCampagne()">Retirer</button></div>';
+}
+
+/* Export CSV (séparateur « ; », BOM UTF-8 pour Excel). */
+function exporterMeilleursClientsCSV() {
+  if (!mcDernierClassement.length) { showToast('Aucun client à exporter sur cette période.', 'error'); return; }
+  const periode = document.getElementById('mcPeriode').value;
+  const cellule = function(v) { const s = String(v == null ? '' : v); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lignes = [['rang', 'segment', 'client', 'type', 'contacts', 'telephones', 'passages', 'chiffre_affaires_gnf', 'dernier_passage'].join(';')];
+  mcDernierClassement.forEach(function(c) {
+    const tels = c.contacts.map(function(ct) { return ct.telephone_norm; }).filter(Boolean).concat(c.autresNumeros);
+    lignes.push([
+      c.rang, MC_SEGMENTS[c.segment].libelle, c.nom, CONTACT_TYPES[c.type] || 'Client',
+      c.contacts.map(function(ct) { return ct.nom; }).join(' / '), tels.join(' / '),
+      c.passages, Math.round(c.ca), c.dernier ? c.dernier.toLocaleDateString('fr-FR') : '',
+    ].map(cellule).join(';'));
+  });
+  const blob = new Blob(['﻿' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(blob);
+  lien.download = 'meilleurs-clients-' + periode + '-' + today() + '.csv';
+  document.body.appendChild(lien);
+  lien.click();
+  setTimeout(function() { URL.revokeObjectURL(lien.href); lien.remove(); }, 1000);
 }
 
 function afficherStatutSyncContacts(texte, erreur) {
@@ -5920,6 +6213,8 @@ async function rafraichirContacts() {
   contactsCache.sort(function(a, b) { return String(a.nom || '').localeCompare(String(b.nom || ''), 'fr'); });
   contactsActivite = contactsActiviteBrute ? calculerActiviteContacts(contactsCache, contactsActiviteBrute) : {};
   renderContacts();
+  // Le classement affiché profite des contacts à jour (contacts rattachés).
+  if (mcTaches !== null && !document.getElementById('contactsPanel-meilleurs').classList.contains('hidden')) renderMeilleursClients();
 }
 
 function contactSansCommande(c) {
