@@ -966,6 +966,16 @@ button.suivi-pastille{cursor:pointer;}
   .gp-agent-row{grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:6px;font-size:12px;}
   .gp-agent-row.gp-entete{font-size:9.5px;letter-spacing:0;}
 }
+/* ---- Formations : formulaire à deux blocs, état des inscriptions ---- */
+.form-bloc{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+.form-bloc-titre{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.form-bloc-titre i{color:var(--orange);}
+.formation-inscriptions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--text-muted);}
+.formation-tarifs{font-size:12px;color:var(--text-muted);}
+.insc-pastille{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:10px;font-size:11.5px;font-weight:700;}
+.insc-ouvertes{background:var(--green-bg);color:var(--green);}
+.insc-dernieres{background:#FEF3C7;color:#92400E;}
+.insc-complet{background:#FEE2E2;color:#B91C1C;}
 /* ════════ ADAPTATION MOBILE (petits écrans uniquement ; ordinateur inchangé) ════════ */
 /* Confirmation « Voir / Imprimer » après un enregistrement (toutes tailles). */
 .apercu-pret{text-align:center;padding:6px 0 4px;}
@@ -1328,7 +1338,7 @@ button.suivi-pastille{cursor:pointer;}
             </div>
             <div class="taches-header-right">
               <button class="caisse-action-btn historique" onclick="ouvrirSuiviGlobal()"><i class="ti ti-list-check"></i> Suivi global</button>
-              <button class="caisse-action-btn historique" onclick="genererCatalogueFormations()"><i class="ti ti-download"></i> Télécharger le catalogue</button>
+              <button class="caisse-action-btn historique" onclick="genererFicheInformation()"><i class="ti ti-file-description"></i> Fiche d'information</button>
               <button class="btn btn-primary restricted" onclick="openModalFormation()"><i class="ti ti-plus"></i> Nouvelle formation</button>
             </div>
           </div>
@@ -1644,6 +1654,7 @@ button.suivi-pastille{cursor:pointer;}
         <div class="param-tabs">
           <button class="param-tab active" data-param-tab="entreprise" onclick="setParamTab('entreprise')">Entreprise</button>
           <button class="param-tab" data-param-tab="documents" onclick="setParamTab('documents')">Devis &amp; factures</button>
+          <button class="param-tab" data-param-tab="fiche" onclick="setParamTab('fiche')">Fiche d'information</button>
           <button class="param-tab" data-param-tab="articles" onclick="setParamTab('articles')">Articles<span class="param-tab-badge" id="paramArticlesBadge">0</span></button>
         </div>
 
@@ -1767,6 +1778,17 @@ button.suivi-pastille{cursor:pointer;}
           <div class="priority-card">
             <div class="tarif-table-head"><div>Rubrique</div><div>Prestation</div><div>Unité</div><div style="text-align:right;">Prix</div><div style="text-align:right;">Délai</div><div>Actif</div><div></div></div>
             <div id="tarifsListe"></div>
+          </div>
+        </div>
+        <div class="param-panel" id="paramPanel-fiche">
+          <div class="card">
+            <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">Textes imprimés sur la « Fiche d'information » des formations (Formations → Fiche d'information).</p>
+            <div class="form-row"><label>Bandeau de confiance</label><textarea id="paramFicheBandeau" rows="2"></textarea></div>
+            <div class="form-row"><label>Commentaire entre les deux parties <small style="color:var(--text-light);font-weight:400;">(affiché s'il existe une formation en accompagnement personnalisé)</small></label><textarea id="paramFicheCommentaire" rows="4"></textarea></div>
+            <div class="form-row"><label>Paiement et conditions <small style="color:var(--text-light);font-weight:400;">(une ligne par point)</small></label><textarea id="paramFicheConditions" rows="5"></textarea></div>
+            <div class="form-row" style="max-width:260px;"><label>Seuil « Dernières places »</label><input type="number" id="paramFicheSeuil" min="0" step="1"></div>
+            <div id="paramFicheErreur" class="form-error hidden"></div>
+            <button class="btn btn-primary" onclick="saveParametresFiche()"><i class="ti ti-device-floppy"></i> Enregistrer</button>
           </div>
         </div>
       </section>
@@ -1911,13 +1933,35 @@ button.suivi-pastille{cursor:pointer;}
   <div class="modal-card">
     <div class="modal-header"><h3 id="fModalTitre">Nouvelle formation</h3><button class="modal-close" onclick="closeModal('modalFormation')">×</button></div>
     <div class="modal-body">
-      <div class="form-row"><label>Intitulé *</label><input type="text" id="fIntitule"></div>
-      <div class="form-row-2">
-        <div class="form-row"><label>Nombre de séances *</label><input type="number" id="fNbSeances" min="1"></div>
-        <div class="form-row"><label>Prix total (GNF) *</label><input type="number" id="fPrixTotal" min="0"></div>
+      <div class="form-bloc">
+        <div class="form-bloc-titre"><i class="ti ti-users"></i> En groupe</div>
+        <div class="form-row"><label>Intitulé *</label><input type="text" id="fIntitule"></div>
+        <div class="form-row-2">
+          <div class="form-row"><label>Tarif groupe (GNF)</label><input type="number" id="fPrixTotal" min="0" placeholder="Laisser vide si individuel seulement"></div>
+          <div class="form-row"><label>Nombre de séances *</label><input type="number" id="fNbSeances" min="1"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-row"><label>Durée (mois)</label><input type="number" id="fDureeMois" min="1" step="1"></div>
+          <div class="form-row"><label>Date de début de session</label><input type="date" id="fDateDebut"></div>
+        </div>
+        <div class="form-row"><label>Jours</label><input type="text" id="fJours" placeholder="Ex. Lundi, Mercredi, Vendredi"></div>
+        <div class="form-row-2">
+          <div class="form-row"><label>Heure de début</label><input type="time" id="fHeureDebut"></div>
+          <div class="form-row"><label>Heure de fin</label><input type="time" id="fHeureFin"></div>
+        </div>
+        <div class="form-row"><label>Nombre de places <small style="color:var(--text-light);font-weight:400;">(vide = sans limite ; non imprimé sur la fiche)</small></label><input type="number" id="fNbPlacesMax" min="0"></div>
       </div>
-      <div class="form-row"><label>Places disponibles <small style="color:var(--text-light);font-weight:400;">(laisser vide = illimité)</small></label><input type="number" id="fNbPlacesMax" min="0"></div>
-      <div class="form-row"><label>Date de début *</label><input type="date" id="fDateDebut"></div>
+      <div class="form-bloc">
+        <div class="form-bloc-titre"><i class="ti ti-user-star"></i> Accompagnement personnalisé</div>
+        <label class="contact-npc" style="font-size:13.5px;"><input type="checkbox" id="fIndivActif" onchange="majBlocIndividuel()"> Proposer en accompagnement personnalisé</label>
+        <div id="fBlocIndividuel" class="hidden" style="margin-top:10px;">
+          <div class="form-row-2">
+            <div class="form-row"><label>Tarif individuel (GNF) *</label><input type="number" id="fTarifIndiv" min="0"></div>
+            <div class="form-row"><label>Volume d'heures</label><input type="number" id="fHeuresIndiv" min="1" step="1"></div>
+          </div>
+          <label class="contact-npc" style="font-size:13.5px;"><input type="checkbox" id="fAPartirDe"> Afficher « À partir de » devant le tarif</label>
+        </div>
+      </div>
       <div id="fErreur" class="form-error hidden"></div>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalFormation')">Annuler</button><button class="btn btn-primary" id="fBtnSubmit" onclick="creerFormation()">Créer</button></div>
@@ -4782,7 +4826,28 @@ const STYLE_IMPRESSION_CATALOGUE = '@page{size:A4;margin:18mm;}'
   + '.cat-pied{position:absolute;bottom:10mm;left:18mm;right:18mm;text-align:center;font-size:9px;color:#9A9AB5;border-top:1px solid #E3E4EC;padding-top:8px;}'
   + '@media print{body{background:#fff;}.feuille{width:auto;min-height:auto;margin:0;padding:0;box-shadow:none;}.cat-pied{position:fixed;bottom:0;left:0;right:0;}}';
 
-function construireHtmlCatalogueFormations(formations) {
+/* ── FICHE D'INFORMATION (remplace le catalogue des formations) ──
+   Même en-tête IFP YOUMMA que l'ancien catalogue. Le nombre de places n'est
+   jamais imprimé : seule la mention Ouvertes / Dernières places / Complet. */
+const FICHE_PIED_LEGAL = 'YOUMMA SARLU · Siège social : Quartier Lambanyi, Commune de Ratoma, Conakry · RCCM GN.TCC.2025.B.00304 · NIF 836306043 · TVA non applicable — IFP YOUMMA est un organisme de formation professionnelle';
+const FICHE_ETAPES = ['Choisissez votre formation', 'Passez au centre avec une pièce d\'identité', 'Versez l\'avance pour réserver votre place', 'Recevez votre reçu et votre fiche de formation'];
+const STYLE_FICHE_INFORMATION = STYLE_IMPRESSION_CATALOGUE
+  + '.fi-bandeau{border:1.5px solid #E85D04;border-radius:8px;padding:8px 12px;text-align:center;font-size:11px;margin-bottom:16px;}'
+  + '.fi-section-titre{font-size:13px;font-weight:700;margin:4px 0 8px;letter-spacing:.02em;}'
+  + '.fi-discret{color:#9A9AB5;font-style:italic;}'
+  + '.fi-etat-dernieres{font-weight:700;}'
+  + '.fi-etat-complet{font-weight:700;color:#6B6B8A;}'
+  + '.fi-commentaire{background:#FFF7ED;border-left:3px solid #E85D04;padding:10px 14px;font-size:11px;line-height:1.55;margin:0 0 18px;}'
+  + '.fi-bloc{break-inside:avoid;page-break-inside:avoid;margin-bottom:16px;}'
+  + '.fi-etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}'
+  + '.fi-etape{border:1px solid #E3E4EC;border-radius:8px;padding:8px 10px;font-size:10.5px;line-height:1.4;}'
+  + '.fi-etape b{display:block;font-size:16px;color:#E85D04;margin-bottom:2px;}'
+  + '.fi-contact{border:1px solid #E3E4EC;border-radius:8px;padding:10px 14px;font-size:11px;line-height:1.7;}'
+  + '.fi-pied{margin-top:18px;border-top:1px solid #E3E4EC;padding-top:8px;text-align:center;font-size:8.5px;color:#6B6B8A;line-height:1.5;}'
+  + '.cat-table thead{display:table-header-group;}'
+  + '.cat-table tr{break-inside:avoid;page-break-inside:avoid;}';
+
+function construireHtmlFicheInformation(formations) {
   const P = PARAMS;
   const COULEUR_INDIGO = '#2D2D6B';
   const COULEUR_ORANGE = '#E85D04';
@@ -4790,79 +4855,150 @@ function construireHtmlCatalogueFormations(formations) {
   const email = P.email || '';
   const rccm = P.rccm || '';
   const nif = P.nif || '';
-  const piedLegal = P.pied_legal || '';
   const dateAffichee = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-
+  const aConfirmer = '<span class="fi-discret">À confirmer</span>';
   const logoHtml = P.logo_url
     ? '<div class="cat-logo"><img src="' + esc(P.logo_url) + '"></div>'
     : '<div class="cat-logo" style="background:' + COULEUR_ORANGE + ';">YC</div>';
 
-  const lignesHtml = formations.length ? formations.map(function(f, i) {
-    const duree = f.dureeAffichee ? f.dureeAffichee + ' mois' : '—';
+  const groupe = formations.filter(function(f) { return Number(f.prix_total) > 0; });
+  const individuel = formations.filter(function(f) { return f.individuel_actif; });
+
+  const lignesGroupe = groupe.length ? groupe.map(function(f, i) {
+    const duree = f.dureeAffichee ? f.dureeAffichee + ' mois' : aConfirmer;
     const horaires = (f.jours_formation && f.heure_debut && f.heure_fin)
       ? esc(f.jours_formation.split(',').map(function(j) { return j.trim(); }).join(', ')) + ' · ' + formaterHeure(f.heure_debut) + '–' + formaterHeure(f.heure_fin)
-      : 'À définir';
-    const places = f.nb_places_max != null ? f.nb_places_max : 'Illimité';
+      : (f.heure_debut && f.heure_fin ? formaterHeure(f.heure_debut) + '–' + formaterHeure(f.heure_fin) : aConfirmer);
+    const debut = f.date_debut ? new Date(f.date_debut + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : aConfirmer;
+    const etat = f.etat || { code: 'ouvertes', libelle: 'Ouvertes' };
+    return '<tr style="background:' + (i % 2 === 1 ? '#FAFAFC' : '#fff') + ';">'
+      + '<td><strong>' + esc(f.intitule) + '</strong></td><td>' + duree + '</td><td>' + horaires + '</td><td>' + debut + '</td>'
+      + '<td style="white-space:nowrap;">' + fmtMontant(f.prix_total) + ' GNF</td>'
+      + '<td class="fi-etat-' + etat.code + '">' + esc(etat.libelle) + '</td></tr>';
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:#9A9AB5;padding:20px;">Aucune formation en groupe pour le moment.</td></tr>';
+
+  const lignesIndividuel = individuel.map(function(f, i) {
+    const tarif = f.tarif_individuel ? (f.a_partir_de ? 'À partir de ' : '') + fmtMontant(f.tarif_individuel) + ' GNF' : aConfirmer;
     return '<tr style="background:' + (i % 2 === 1 ? '#FAFAFC' : '#fff') + ';">'
       + '<td><strong>' + esc(f.intitule) + '</strong></td>'
-      + '<td>' + duree + '</td>'
-      + '<td>' + horaires + '</td>'
-      + '<td>' + fmtMontant(f.prix_total) + ' GNF</td>'
-      + '<td>' + esc(String(places)) + '</td>'
-      + '</tr>';
-  }).join('') : '<tr><td colspan="5" style="text-align:center;color:#9A9AB5;padding:24px;">Aucune formation active pour le moment.</td></tr>';
+      + '<td>' + (f.heures_individuel ? f.heures_individuel + ' heures' : aConfirmer) + '</td>'
+      + '<td>À convenir</td>'
+      + '<td style="white-space:nowrap;"><strong>' + tarif + '</strong></td></tr>';
+  }).join('');
 
-  const conditionsHtml = '<div class="cat-conditions"><div class="cat-conditions-titre" style="color:' + COULEUR_ORANGE + ';">CONDITIONS GÉNÉRALES IFP YOUMMA</div><ul>'
-    + '<li>Les frais de formation sont payables à 50 % avant le début de la formation et le solde à partir de 50 % du programme accompli.</li>'
-    + '<li>L\'apprenant doit maintenir un taux de présence minimum de 95 %.</li>'
-    + '<li>L\'attestation de fin de formation est délivrée après une évaluation finale.</li>'
-    + '<li>Tout versement est définitif et non remboursable sauf cas de force majeure.</li>'
-    + '<li>TVA non applicable — IFP YOUMMA est un organisme de formation professionnelle.</li>'
-    + '</ul></div>';
+  const conditions = String(P.fiche_conditions || '').split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+  const titreSection = function(t) { return '<div class="fi-section-titre" style="color:' + COULEUR_INDIGO + ';">' + t + '</div>'; };
 
-  return '<!doctype html><html lang="fr"><head><meta charset="utf-8">' + META_APERCU_MOBILE + '<title>Catalogue des formations — IFP YOUMMA</title>'
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8">' + META_APERCU_MOBILE + '<title>Fiche d\'information — IFP YOUMMA</title>'
     + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
     + '<link rel="preconnect" href="https://fonts.googleapis.com">'
     + '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'
-    + '<style>' + STYLE_IMPRESSION_CATALOGUE + BARRE_IMPRESSION_STYLE + '</style></head><body>'
-    + '<div class="barre-impression"><button onclick="window.print()">Imprimer / PDF</button><span>Astuce : décochez « En-têtes et pieds de page » dans les options d\'impression.</span></div>' + SCRIPT_APERCU_MOBILE
+    + '<style>' + STYLE_FICHE_INFORMATION + BARRE_IMPRESSION_STYLE + '</style></head><body>'
+    + BARRE_IMPRESSION_HTML
     + '<div class="feuille">'
-    + '<div class="cat-entete">'
-    + logoHtml
+    // En-tête : identique à l'ancien catalogue.
+    + '<div class="cat-entete">' + logoHtml
     + '<div style="flex:1;"><div class="cat-titre-inst"><span style="color:' + COULEUR_INDIGO + ';">IFP</span> <strong style="color:' + COULEUR_ORANGE + ';">YOUMMA</strong></div>'
     + '<div class="cat-soustitre">Institut de Formation Professionnelle</div>'
     + '<div class="cat-agence">Agence de YOUMMA SARLU · Dubréka, Guinée</div></div>'
     + '<div class="cat-coord">'
-    + (telephone ? '<div>Tél. : ' + esc(telephone) + '</div>' : '')
-    + (email ? '<div>Email : ' + esc(email) + '</div>' : '')
-    + (rccm ? '<div>RCCM : ' + esc(rccm) + '</div>' : '')
-    + (nif ? '<div>NIF : ' + esc(nif) + '</div>' : '')
-    + '</div>'
-    + '</div>'
+    + (telephone ? '<div>Tél. : ' + esc(telephone) + '</div>' : '') + (email ? '<div>Email : ' + esc(email) + '</div>' : '')
+    + (rccm ? '<div>RCCM : ' + esc(rccm) + '</div>' : '') + (nif ? '<div>NIF : ' + esc(nif) + '</div>' : '')
+    + '</div></div>'
     + '<div class="cat-filet" style="border-color:' + COULEUR_ORANGE + ';"></div>'
-    + '<div class="cat-titre-doc" style="color:' + COULEUR_INDIGO + ';">CATALOGUE DES FORMATIONS</div>'
+    // 1. Titre et date.
+    + '<div class="cat-titre-doc" style="color:' + COULEUR_INDIGO + ';">NOS FORMATIONS · FICHE D\'INFORMATION</div>'
     + '<div class="cat-sous-titre-doc">' + dateAffichee + '</div>'
-    + '<table class="cat-table"><thead><tr style="background:' + COULEUR_INDIGO + ';"><th>Programme</th><th>Durée</th><th>Horaires</th><th>Prix</th><th>Places</th></tr></thead><tbody>' + lignesHtml + '</tbody></table>'
-    + conditionsHtml
-    + '<div class="cat-pied">' + esc(piedLegal) + (telephone ? ' · Tél. : ' + esc(telephone) : '') + (email ? ' · ' + esc(email) : '') + '</div>'
+    // 2. Bandeau de confiance.
+    + (P.fiche_bandeau ? '<div class="fi-bandeau" style="color:' + COULEUR_INDIGO + ';">' + esc(P.fiche_bandeau) + '</div>' : '')
+    // 3. Formations en groupe.
+    + titreSection('FORMATIONS EN GROUPE')
+    + '<table class="cat-table"><thead><tr style="background:' + COULEUR_INDIGO + ';"><th>Formation</th><th>Durée</th><th>Horaires</th><th>Début</th><th>Prix</th><th>Inscriptions</th></tr></thead><tbody>' + lignesGroupe + '</tbody></table>'
+    // 4 et 5. Commentaire puis accompagnement personnalisé (seulement s'il existe).
+    + (individuel.length
+      ? (P.fiche_commentaire ? '<div class="fi-commentaire fi-bloc">' + esc(P.fiche_commentaire) + '</div>' : '')
+        + titreSection('ACCOMPAGNEMENT PERSONNALISÉ · TARIFS INDIVIDUELS')
+        + '<table class="cat-table"><thead><tr style="background:' + COULEUR_ORANGE + ';"><th>Formation</th><th>Volume</th><th>Rythme</th><th>Tarif individuel</th></tr></thead><tbody>' + lignesIndividuel + '</tbody></table>'
+      : '')
+    // 6. Comment s'inscrire.
+    + '<div class="fi-bloc">' + titreSection('COMMENT S\'INSCRIRE')
+    + '<div class="fi-etapes">' + FICHE_ETAPES.map(function(e, i) { return '<div class="fi-etape"><b>' + (i + 1) + '</b>' + esc(e) + '</div>'; }).join('') + '</div></div>'
+    // 7. Paiement et conditions.
+    + (conditions.length ? '<div class="fi-bloc cat-conditions"><div class="cat-conditions-titre" style="color:' + COULEUR_ORANGE + ';">PAIEMENT ET CONDITIONS</div><ul>'
+      + conditions.map(function(c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '')
+    // 8. Contact.
+    + '<div class="fi-bloc fi-contact">'
+    + '<div><strong>Une question ?</strong> Écrivez-nous sur WhatsApp : <strong>+224 620 83 60 81</strong></div>'
+    + '<div>Centre YOUMMA, Djoumayah, Dubréka · du lundi au samedi, 8h00–18h30</div>'
     + '</div>'
-    + '</body></html>';
+    // 9. Pied de page.
+    + '<div class="fi-pied">' + esc(FICHE_PIED_LEGAL) + '</div>'
+    + '</div></body></html>';
 }
 
-async function genererCatalogueFormations() {
-  const { data: formations } = await sb.from('yc_formations').select('*').eq('statut', 'actif').order('intitule');
-  const liste = formations || [];
-  const listeAvecDuree = await Promise.all(liste.map(async function(f) {
-    const { data: apps } = await sb.from('yc_apprenants').select('duree_mois').eq('formation_id', f.id);
-    const avecDuree = (apps || []).find(function(a) { return a.duree_mois; });
-    return Object.assign({}, f, { dureeAffichee: avecDuree ? avecDuree.duree_mois : null });
-  }));
-  const win = window.open('', '_blank');
-  if (!win) { showToast('Le navigateur a bloqué l\'ouverture du catalogue.', 'error'); return; }
-  const html = construireHtmlCatalogueFormations(listeAvecDuree);
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+/* Prépare la fiche, puis c'est le clic sur « Voir / Imprimer » qui ouvre l'aperçu. */
+async function genererFicheInformation() {
+  showToast('Préparation de la fiche d\'information…');
+  let formations;
+  try {
+    const { data, error } = await sb.from('yc_formations').select('*').eq('statut', 'actif').order('intitule');
+    if (error) throw new Error(error.message);
+    const liste = data || [];
+    const ids = liste.map(function(f) { return f.id; });
+    let apprenants = [];
+    for (let debut = 0; ids.length; debut += 1000) {
+      const r = await sb.from('yc_apprenants').select('formation_id,duree_mois,statut_apprenant').in('formation_id', ids).range(debut, debut + 999);
+      if (r.error) throw new Error(r.error.message);
+      apprenants = apprenants.concat(r.data || []);
+      if (!r.data || r.data.length < 1000) break;
+    }
+    formations = liste.map(function(f) {
+      const siens = apprenants.filter(function(a) { return a.formation_id === f.id; });
+      const avecDuree = siens.find(function(a) { return a.duree_mois; });
+      return Object.assign({}, f, {
+        dureeAffichee: f.duree_mois || (avecDuree ? avecDuree.duree_mois : null),
+        etat: etatInscriptionsFormation(f, compterInscritsSession(siens)),
+      });
+    });
+  } catch (e) {
+    showToast('Fiche impossible à préparer : ' + e.message, 'error');
+    return;
+  }
+  const html = construireHtmlFicheInformation(formations);
+  proposerApercu('Fiche d\'information prête', 'Ouvrez l\'aperçu pour l\'imprimer ou l\'enregistrer en PDF (A4).', 'Voir / Imprimer', function() {
+    const win = window.open('', '_blank');
+    if (!win) { showToast('Le navigateur a bloqué l\'ouverture de la fiche.', 'error'); return; }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  });
+}
+
+/* Paramètres → Fiche d'information. */
+function remplirParamsFiche() {
+  document.getElementById('paramFicheBandeau').value = PARAMS.fiche_bandeau || '';
+  document.getElementById('paramFicheCommentaire').value = PARAMS.fiche_commentaire || '';
+  document.getElementById('paramFicheConditions').value = PARAMS.fiche_conditions || '';
+  document.getElementById('paramFicheSeuil').value = PARAMS.fiche_seuil_dernieres_places != null && PARAMS.fiche_seuil_dernieres_places !== '' ? PARAMS.fiche_seuil_dernieres_places : 3;
+  document.getElementById('paramFicheErreur').classList.add('hidden');
+}
+
+async function saveParametresFiche() {
+  const errEl = document.getElementById('paramFicheErreur');
+  if (!session || session.role !== 'gerant') { errEl.textContent = 'Réservé au gérant.'; errEl.classList.remove('hidden'); return; }
+  const seuil = Math.round(Number(document.getElementById('paramFicheSeuil').value));
+  if (isNaN(seuil) || seuil < 0) { errEl.textContent = 'Le seuil doit être un nombre positif ou nul.'; errEl.classList.remove('hidden'); return; }
+  const rows = [
+    { cle: 'fiche_bandeau', valeur: document.getElementById('paramFicheBandeau').value.trim() },
+    { cle: 'fiche_commentaire', valeur: document.getElementById('paramFicheCommentaire').value.trim() },
+    { cle: 'fiche_conditions', valeur: document.getElementById('paramFicheConditions').value.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean).join('\n') },
+    { cle: 'fiche_seuil_dernieres_places', valeur: String(seuil) },
+  ];
+  const { error } = await sb.from('yc_parametres').upsert(rows, { onConflict: 'cle' });
+  if (error) { errEl.textContent = 'Erreur : ' + error.message; errEl.classList.remove('hidden'); return; }
+  rows.forEach(function(r) { PARAMS[r.cle] = r.valeur; });
+  errEl.classList.add('hidden');
+  showToast('Fiche d\'information : textes enregistrés ✅');
 }
 
 /* ── PAGE : PARAMÈTRES ── */
@@ -4892,6 +5028,7 @@ function setParamTab(tab) {
   document.querySelectorAll('.param-panel').forEach(function(p) { p.classList.remove('active'); });
   document.getElementById('paramPanel-' + tab).classList.add('active');
   if (tab === 'documents') regenererApercu();
+  if (tab === 'fiche') remplirParamsFiche();
 }
 
 function remplirFormulaireParametres() {
@@ -5384,7 +5521,8 @@ async function loadFormations() {
       atteste: rows.filter(function(a) { return a.statut_apprenant === 'atteste'; }).length,
       total: rows.length,
     };
-    return Object.assign({}, f, { nbApprenants: rows.length, ca: ca, suiviCounts: suiviCounts });
+    const inscritsSession = compterInscritsSession(rows);
+    return Object.assign({}, f, { nbApprenants: rows.length, ca: ca, suiviCounts: suiviCounts, inscritsSession: inscritsSession, etat: etatInscriptionsFormation(f, inscritsSession) });
   }));
   formationsCache = withStats;
   const sousTitreEl = document.getElementById('formationsSousTitre');
@@ -5486,22 +5624,46 @@ function renderFormationCard(f) {
     + '<span><i class="ti ti-clock"></i> ' + (f.nb_seances || 0) + ' séances</span>'
     + '<span><i class="ti ti-coin"></i> ' + fmtMontant(f.ca) + ' GNF</span>'
     + '</div>'
+    + '<div class="formation-tarifs">' + (Number(f.prix_total) > 0 ? 'Groupe : ' + fmtMontant(f.prix_total) + ' GNF' : 'Pas de session en groupe')
+      + (f.individuel_actif ? ' · Individuel : ' + (f.a_partir_de ? 'à partir de ' : '') + fmtMontant(f.tarif_individuel || 0) + ' GNF' : '') + '</div>'
+    + '<div class="formation-inscriptions">Inscriptions : <span class="insc-pastille insc-' + f.etat.code + '">' + esc(f.etat.libelle) + '</span>'
+      + (f.nb_places_max != null ? '<small>' + f.inscritsSession + ' / ' + f.nb_places_max + ' places</small>' : '<small>places non limitées</small>') + '</div>'
     + '<div class="formation-progress-wrap"><div class="formation-progress-bar"><div class="formation-progress-fill" style="width:' + pct + '%;"></div></div><span class="formation-progress-pct">' + pct + '%</span></div>'
     + '<button class="formation-btn-voir" onclick="openFormationDetails(\'' + f.id + '\')">Voir les apprenants <i class="ti ti-chevron-right"></i></button>'
     + '</div>'
     + '</div>';
 }
 
+/* Formulaire formation : bloc « En groupe » + bloc « Accompagnement
+   personnalisé ». Compatible avec les formations existantes (tarif groupe =
+   prix_total, places = nb_places_max). */
+function majBlocIndividuel() {
+  document.getElementById('fBlocIndividuel').classList.toggle('hidden', !document.getElementById('fIndivActif').checked);
+}
+
+function remplirFormulaireFormation(f) {
+  document.getElementById('fIntitule').value = f ? (f.intitule || '') : '';
+  document.getElementById('fNbSeances').value = f ? (f.nb_seances || '') : '';
+  document.getElementById('fPrixTotal').value = f && Number(f.prix_total) > 0 ? f.prix_total : '';
+  document.getElementById('fDureeMois').value = f && f.duree_mois ? f.duree_mois : '';
+  document.getElementById('fDateDebut').value = f ? (f.date_debut || '') : '';
+  document.getElementById('fJours').value = f ? (f.jours_formation || '').split(',').map(function(j) { return j.trim(); }).filter(Boolean).join(', ') : '';
+  document.getElementById('fHeureDebut').value = f && f.heure_debut ? formaterHeure(f.heure_debut) : '';
+  document.getElementById('fHeureFin').value = f && f.heure_fin ? formaterHeure(f.heure_fin) : '';
+  document.getElementById('fNbPlacesMax').value = f && f.nb_places_max != null ? f.nb_places_max : '';
+  document.getElementById('fIndivActif').checked = !!(f && f.individuel_actif);
+  document.getElementById('fTarifIndiv').value = f && f.tarif_individuel != null ? f.tarif_individuel : '';
+  document.getElementById('fHeuresIndiv').value = f && f.heures_individuel ? f.heures_individuel : '';
+  document.getElementById('fAPartirDe').checked = !!(f && f.a_partir_de);
+  document.getElementById('fErreur').classList.add('hidden');
+  majBlocIndividuel();
+}
+
 function openModalFormation() {
   formationEnEdition = null;
   document.getElementById('fModalTitre').textContent = 'Nouvelle formation';
   document.getElementById('fBtnSubmit').textContent = 'Créer';
-  document.getElementById('fIntitule').value = '';
-  document.getElementById('fNbSeances').value = '';
-  document.getElementById('fPrixTotal').value = '';
-  document.getElementById('fNbPlacesMax').value = '';
-  document.getElementById('fDateDebut').value = '';
-  document.getElementById('fErreur').classList.add('hidden');
+  remplirFormulaireFormation(null);
   openModal('modalFormation');
 }
 
@@ -5511,48 +5673,78 @@ function openModalModifierFormation(id) {
   formationEnEdition = f;
   document.getElementById('fModalTitre').textContent = 'Modifier la formation';
   document.getElementById('fBtnSubmit').textContent = 'Enregistrer les modifications';
-  document.getElementById('fIntitule').value = f.intitule || '';
-  document.getElementById('fNbSeances').value = f.nb_seances || '';
-  document.getElementById('fPrixTotal').value = f.prix_total || '';
-  document.getElementById('fNbPlacesMax').value = f.nb_places_max != null ? f.nb_places_max : '';
-  document.getElementById('fDateDebut').value = f.date_debut || '';
-  document.getElementById('fErreur').classList.add('hidden');
+  remplirFormulaireFormation(f);
   openModal('modalFormation');
   fermerMenusTaches();
 }
 
 async function creerFormation() {
+  const errEl = document.getElementById('fErreur');
+  const afficherErreur = function(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  const entierOuNull = function(id) { const v = document.getElementById(id).value.trim(); return v === '' ? null : Math.round(Number(v)); };
   const intitule = document.getElementById('fIntitule').value.trim();
   const nbSeances = Number(document.getElementById('fNbSeances').value || 0);
   const prixTotal = Number(document.getElementById('fPrixTotal').value || 0);
-  const nbPlacesMaxBrut = document.getElementById('fNbPlacesMax').value.trim();
-  const nbPlacesMax = nbPlacesMaxBrut ? Number(nbPlacesMaxBrut) : null;
-  const dateDebut = document.getElementById('fDateDebut').value;
-  const errEl = document.getElementById('fErreur');
-  if (!intitule || !nbSeances || !prixTotal || !dateDebut) {
-    errEl.textContent = 'Tous les champs sont requis.';
-    errEl.classList.remove('hidden');
-    return;
-  }
+  const indivActif = document.getElementById('fIndivActif').checked;
+  const tarifIndiv = entierOuNull('fTarifIndiv');
+  const heureDebut = document.getElementById('fHeureDebut').value;
+  const heureFin = document.getElementById('fHeureFin').value;
+  const jours = document.getElementById('fJours').value.split(',').map(function(j) { return j.trim(); }).filter(Boolean).join(',');
+  if (!intitule) { afficherErreur('L\'intitulé est requis.'); return; }
+  if (!nbSeances || nbSeances < 1) { afficherErreur('Le nombre de séances est requis.'); return; }
+  if (!(prixTotal > 0) && !indivActif) { afficherErreur('Indiquez un tarif groupe, ou proposez la formation en accompagnement personnalisé.'); return; }
+  if (indivActif && !(tarifIndiv > 0)) { afficherErreur('Indiquez le tarif individuel (GNF).'); return; }
+  if ((heureDebut && !heureFin) || (!heureDebut && heureFin)) { afficherErreur('Indiquez l\'heure de début et l\'heure de fin, ou aucune des deux.'); return; }
+  errEl.classList.add('hidden');
 
-  if (formationEnEdition) {
-    const { error } = await sb.from('yc_formations').update({
-      intitule: intitule, nb_seances: nbSeances, prix_total: prixTotal, date_debut: dateDebut, nb_places_max: nbPlacesMax,
-    }).eq('id', formationEnEdition.id);
-    if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
-    closeModal('modalFormation');
-    showToast('Formation modifiée ✅');
-    formationEnEdition = null;
+  const champs = {
+    intitule: intitule, nb_seances: nbSeances,
+    prix_total: prixTotal > 0 ? prixTotal : 0,            // 0 = pas de tarif groupe (individuel seulement)
+    date_debut: document.getElementById('fDateDebut').value || null,
+    nb_places_max: entierOuNull('fNbPlacesMax'),
+    duree_mois: entierOuNull('fDureeMois'),
+    jours_formation: jours || null,
+    heure_debut: heureDebut || null,
+    heure_fin: heureFin || null,
+    individuel_actif: indivActif,
+    tarif_individuel: indivActif ? tarifIndiv : (tarifIndiv || null),
+    heures_individuel: entierOuNull('fHeuresIndiv'),
+    a_partir_de: document.getElementById('fAPartirDe').checked,
+  };
+  const btn = document.getElementById('fBtnSubmit');
+  btn.disabled = true;
+  try {
+    if (formationEnEdition) {
+      const { error } = await sb.from('yc_formations').update(champs).eq('id', formationEnEdition.id);
+      if (error) { afficherErreur('Erreur : ' + error.message); return; }
+      closeModal('modalFormation');
+      showToast('Formation modifiée ✅');
+      formationEnEdition = null;
+    } else {
+      const { error } = await sb.from('yc_formations').insert(Object.assign({ statut: 'actif' }, champs));
+      if (error) { afficherErreur('Erreur : ' + error.message); return; }
+      closeModal('modalFormation');
+      showToast('Formation créée ✅');
+    }
     loadFormations();
-    return;
+  } finally {
+    btn.disabled = false;
   }
+}
 
-  const payload = { intitule: intitule, nb_seances: nbSeances, prix_total: prixTotal, date_debut: dateDebut, nb_places_max: nbPlacesMax, statut: 'actif' };
-  const { error } = await sb.from('yc_formations').insert(payload);
-  if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
-  closeModal('modalFormation');
-  showToast('Formation créée ✅');
-  loadFormations();
+/* Inscriptions : places restantes = places − apprenants en cours de session
+   (inscrits, en cours, en évaluation ; les attestés ont terminé). */
+const STATUTS_APPRENANT_EN_SESSION = ['inscrit', 'en_cours', 'evaluation'];
+function compterInscritsSession(apprenants) {
+  return (apprenants || []).filter(function(a) { return STATUTS_APPRENANT_EN_SESSION.indexOf(a.statut_apprenant || 'inscrit') !== -1; }).length;
+}
+function etatInscriptionsFormation(f, inscrits) {
+  const seuil = Math.max(0, Math.round(Number(PARAMS.fiche_seuil_dernieres_places != null && PARAMS.fiche_seuil_dernieres_places !== '' ? PARAMS.fiche_seuil_dernieres_places : 3)));
+  if (f.nb_places_max === null || f.nb_places_max === undefined || f.nb_places_max === '') return { code: 'ouvertes', libelle: 'Ouvertes', restantes: null };
+  const restantes = Number(f.nb_places_max) - inscrits;
+  if (restantes <= 0) return { code: 'complet', libelle: 'Complet', restantes: 0 };
+  if (restantes <= seuil) return { code: 'dernieres', libelle: 'Dernières places', restantes: restantes };
+  return { code: 'ouvertes', libelle: 'Ouvertes', restantes: restantes };
 }
 
 async function supprimerFormation(id) {
