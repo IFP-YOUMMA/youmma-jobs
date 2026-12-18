@@ -905,6 +905,67 @@ button.suivi-pastille{cursor:pointer;}
   .form-row-2{grid-template-columns:1fr;}
 }
 
+/* ---- Prospection terrain (agents) ---- */
+.prospection-cta{width:100%;justify-content:center;padding:14px 16px;font-size:15px;margin-bottom:12px;}
+.prospection-relances{display:flex;align-items:center;gap:8px;width:100%;border:1.5px solid #FED7AA;background:#FFF7ED;color:#9A3412;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:12px;text-align:left;font-family:inherit;}
+.prospection-relances.actif{background:var(--orange);border-color:var(--orange);color:#fff;}
+.prospection-relances.vide{background:var(--bg-page);border-color:var(--border);color:var(--text-muted);cursor:default;font-weight:500;}
+.prospection-relances small{margin-left:auto;font-weight:500;font-size:12px;}
+#prospectsFiltres{flex-wrap:wrap;}
+#prospectsFiltres .tf-segment{flex:1 1 auto;}
+.prospects-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.prospect-carte{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(31,31,85,.04);}
+.prospect-carte:hover{border-color:#FED7AA;}
+.prospect-carte.mien{border-left:3px solid var(--orange);}
+.prospect-haut{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.prospect-nom{font-weight:600;font-size:15px;color:var(--text);min-width:0;overflow-wrap:anywhere;}
+.prospect-cat{font-size:11.5px;font-weight:500;color:var(--text-muted);margin-left:4px;}
+.prospect-statut{font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;white-space:nowrap;flex-shrink:0;}
+.st-rappeler{background:#FEF3C7;color:#92400E;}
+.st-interesse{background:#DBEAFE;color:#1E40AF;}
+.st-devis{background:#EDE9FE;color:#5B21B6;}
+.st-converti{background:var(--green-bg);color:var(--green);}
+.st-pas{background:#F3F4F6;color:#6B7280;}
+.prospect-infos{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--text-muted);}
+.prospect-infos span{display:inline-flex;align-items:center;gap:4px;}
+.prospect-infos .retard{color:var(--red);font-weight:600;}
+.prospect-actions{display:flex;gap:8px;}
+.prospect-actions a{flex:1;justify-content:center;min-height:42px;}
+.btn-appel{background:var(--indigo-dark,#1F1F55);color:#fff;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;}
+.puces{display:flex;flex-wrap:wrap;gap:8px;}
+.puce{position:relative;cursor:pointer;}
+.puce input{position:absolute;opacity:0;pointer-events:none;}
+.puce span{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1.5px solid var(--border);border-radius:20px;font-size:14px;color:var(--text);background:#fff;user-select:none;}
+.puce input:checked + span{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600;}
+.puce input:focus-visible + span{outline:2px solid var(--blue,#2563EB);outline-offset:2px;}
+.puce input:disabled + span{opacity:.55;cursor:default;}
+.prs-aide{font-size:12.5px;margin-top:5px;display:block;}
+.prs-aide.ok{color:var(--green);}
+.prs-aide.invalide{color:#C2410C;}
+.prs-aide.doublon{color:var(--red);font-weight:600;}
+.prs-raccourcis{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.prs-raccourcis button{background:var(--bg-page);border:1px solid var(--border);border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--text);min-height:36px;}
+.prs-auteur{background:var(--bg-page);border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--text-muted);margin-bottom:12px;}
+.prs-accord{display:flex;gap:10px;align-items:center;font-size:14px;padding:12px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;margin-top:4px;}
+.prs-accord input{width:22px;height:22px;flex-shrink:0;accent-color:var(--green);}
+#modalProspect .form-row input,#modalProspect .form-row textarea{font-size:16px;}
+@media (max-width:600px){
+  #modalProspect.modal-overlay{padding:0;}
+  #modalProspect .modal-card{max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;}
+  #modalProspect .modal-footer{border-radius:0;}
+  .prospects-liste{grid-template-columns:1fr;}
+}
+/* Onglet Prospects (gérant) : détail par agent. */
+.gp-agent-row{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:10px;align-items:center;padding:9px 4px;border-top:1px solid #EEEFF4;font-size:13px;text-align:right;}
+.gp-agent-row > :first-child{text-align:left;}
+.gp-agent-row.gp-entete{border-top:none;font-size:11px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.03em;}
+.gp-agent-nom{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.agent-badge.role-prospect{background:#FEF3C7;color:#92400E;}
+.contact-avatar.prospect{background:#D97706;}
+@media (max-width:600px){
+  .gp-agent-row{grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:6px;font-size:12px;}
+  .gp-agent-row.gp-entete{font-size:9.5px;letter-spacing:0;}
+}
 /* ════════ ADAPTATION MOBILE (petits écrans uniquement ; ordinateur inchangé) ════════ */
 /* Confirmation « Voir / Imprimer » après un enregistrement (toutes tailles). */
 .apercu-pret{text-align:center;padding:6px 0 4px;}
@@ -969,6 +1030,12 @@ button.suivi-pastille{cursor:pointer;}
 @media (max-width:600px){
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not(#loginPinInput),
   select,textarea{font-size:16px !important;}
+}
+/* Bandeau d'Aujourd'hui : boutons en grille (Nouvelle tâche sur toute la largeur), 44 px, libellés complets. */
+@media (max-width:600px){
+  .aj-banner-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;flex:1 1 100%;}
+  .aj-banner-actions .aj-btn{min-height:44px;justify-content:center;text-align:center;white-space:normal;line-height:1.2;}
+  .aj-banner-actions .aj-btn.primary{grid-column:1 / -1;}
 }
 /* Lot 3 — boutons des cartes de tâche : 40 px de haut minimum. */
 @media (max-width:600px){
@@ -1074,6 +1141,7 @@ button.suivi-pastille{cursor:pointer;}
       <button class="nav-item" data-nav="documents" onclick="navigate('documents')"><i class="ti ti-file-invoice"></i> Devis &amp; factures</button>
       <button class="nav-item" data-nav="formations" onclick="navigate('formations')"><i class="ti ti-school"></i> Formations</button>
       <button class="nav-item" data-nav="tarifs" onclick="navigate('tarifs')"><i class="ti ti-tags"></i> Tarifs</button>
+      <button class="nav-item agent-only" data-nav="prospection" onclick="navigate('prospection')"><i class="ti ti-map-pin"></i> Prospection</button>
       <button class="nav-item restricted" data-nav="rapports" onclick="navigate('rapports')"><i class="ti ti-chart-bar"></i> Rapports</button>
       <button class="nav-item gerant-only" data-nav="agents" onclick="navigate('agents')"><i class="ti ti-users"></i> Agents</button>
       <button class="nav-item gerant-only" data-nav="contacts" onclick="navigate('contacts')"><i class="ti ti-address-book"></i> Contacts &amp; Campagnes</button>
@@ -1373,6 +1441,27 @@ button.suivi-pastille{cursor:pointer;}
         <div id="tarifsPubListe"></div>
       </section>
 
+      <!-- PAGE : PROSPECTION (agents) -->
+      <section id="page-prospection" class="page">
+        <div class="taches-header">
+          <div class="taches-header-left">
+            <div class="taches-header-icon"><i class="ti ti-map-pin"></i></div>
+            <div>
+              <h2>Prospection</h2>
+              <div class="taches-header-sub" id="prospectionSousTitre">—</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary prospection-cta" onclick="ouvrirNouveauProspect()"><i class="ti ti-user-plus"></i> Nouveau prospect</button>
+        <div id="prospectionRelances"></div>
+        <div class="doc-search-wrap" style="margin:0 0 10px;">
+          <i class="ti ti-search"></i>
+          <input type="search" id="prospectsRecherche" placeholder="Rechercher par nom ou numéro (3 chiffres min.)…" oninput="renderProspects('page')">
+        </div>
+        <div class="tf-bar" id="prospectsFiltres"></div>
+        <div id="prospectsListe"></div>
+      </section>
+
       <!-- PAGE : CONTACTS & CAMPAGNES (gérant) -->
       <section id="page-contacts" class="page">
         <div class="taches-header">
@@ -1391,6 +1480,7 @@ button.suivi-pastille{cursor:pointer;}
         </div>
         <div class="param-tabs">
           <button class="param-tab active" data-contacts-tab="contacts" onclick="setContactsTab('contacts')">Contacts</button>
+          <button class="param-tab" data-contacts-tab="prospects" onclick="setContactsTab('prospects')">Prospects</button>
           <button class="param-tab" data-contacts-tab="meilleurs" onclick="setContactsTab('meilleurs')">Meilleurs clients</button>
           <button class="param-tab" data-contacts-tab="campagnes" onclick="setContactsTab('campagnes')">Campagnes</button>
         </div>
@@ -1405,6 +1495,23 @@ button.suivi-pastille{cursor:pointer;}
           </div>
           <div class="tf-bar" id="contactsFiltres"></div>
           <div id="contactsListe"></div>
+        </div>
+        <div id="contactsPanel-prospects" class="hidden">
+          <div class="agents-stats" id="gpIndicateurs"></div>
+          <div id="gpRelances"></div>
+          <div class="contacts-outils">
+            <div class="doc-search-wrap">
+              <i class="ti ti-search"></i>
+              <input type="search" id="gpRecherche" placeholder="Rechercher par nom ou numéro (3 chiffres min.)…" oninput="renderProspects('onglet')">
+            </div>
+            <button class="btn btn-ghost" onclick="exporterProspectsCSV()"><i class="ti ti-download"></i> Exporter en CSV</button>
+          </div>
+          <div class="tf-bar" id="gpFiltres"></div>
+          <div id="gpListe"></div>
+          <div class="camp-carte" style="margin-top:14px;">
+            <h3><i class="ti ti-users"></i> Prospects et conversion par agent</h3>
+            <div id="gpParAgent"></div>
+          </div>
         </div>
         <div id="contactsPanel-meilleurs" class="hidden">
           <div class="mc-outils">
@@ -1443,6 +1550,8 @@ button.suivi-pastille{cursor:pointer;}
                     <option value="gros">Gros clients</option>
                     <option value="moyen">Moyens</option>
                     <option value="petit">Petits</option>
+                    <option value="prospects">Prospects</option>
+                    <option value="prospects_interesses">Prospects intéressés</option>
                   </select>
                   <div id="campBlocClassement" class="hidden">
                     <select id="campPeriode" onchange="majDestinatairesCampagne()" aria-label="Période du classement">
@@ -1671,6 +1780,7 @@ button.suivi-pastille{cursor:pointer;}
     <button class="bottom-nav-item" data-nav="caisse" onclick="navigate('caisse')"><i class="ti ti-cash"></i><small>Caisse</small></button>
     <button class="bottom-nav-item" data-nav="tarifs" onclick="navigate('tarifs')"><i class="ti ti-tags"></i><small>Tarifs</small></button>
     <button class="bottom-nav-item" data-nav="formations" onclick="navigate('formations')"><i class="ti ti-school"></i><small>Form.</small></button>
+    <button class="bottom-nav-item agent-only" data-nav="prospection" onclick="navigate('prospection')"><i class="ti ti-map-pin"></i><small>Prosp.</small></button>
   </nav>
 
 </div>
@@ -2061,6 +2171,51 @@ button.suivi-pastille{cursor:pointer;}
   </div>
 </div>
 
+<!-- Prospection : fiche prospect (création / modification / lecture seule) -->
+<div id="modalProspect" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header"><h3 id="prsTitre">Nouveau prospect</h3><button class="modal-close" onclick="closeModal('modalProspect')">×</button></div>
+    <div class="modal-body">
+      <div id="prsAuteur" class="prs-auteur hidden"></div>
+      <div class="form-row"><label>Nom ou entreprise *</label><input type="text" id="prsNom" autocomplete="off" placeholder="Ex. Fatou Camara, École Le Savoir…"></div>
+      <div class="form-row"><label>Téléphone *</label><input type="tel" id="prsTel" inputmode="tel" autocomplete="off" placeholder="621 23 45 67" oninput="verifierTelephoneProspect()">
+        <small id="prsTelAide" class="prs-aide"></small></div>
+      <div class="form-row"><label>Catégorie</label>
+        <div class="puces">
+          <label class="puce"><input type="radio" name="prsCategorie" value="personne"><span>Personne</span></label>
+          <label class="puce"><input type="radio" name="prsCategorie" value="ecole"><span>École</span></label>
+          <label class="puce"><input type="radio" name="prsCategorie" value="entreprise"><span>Entreprise</span></label>
+          <label class="puce"><input type="radio" name="prsCategorie" value="autre"><span>Autre</span></label>
+        </div>
+        <small class="prs-aide" style="color:var(--text-light);">« Personne » = un particulier : il deviendra « Client » dès sa première commande.</small>
+      </div>
+      <div class="form-row"><label>Zone ou quartier</label><input type="text" id="prsZone" placeholder="Ex. Dubréka centre, Kagbélen…"></div>
+      <div class="form-row"><label>Besoin repéré</label><textarea id="prsBesoin" rows="2" placeholder="Ex. cartes de visite, site web, formation bureautique…"></textarea></div>
+      <div class="form-row"><label>Statut</label>
+        <div class="puces">
+          <label class="puce"><input type="radio" name="prsStatut" value="a_rappeler"><span>À rappeler</span></label>
+          <label class="puce"><input type="radio" name="prsStatut" value="interesse"><span>Intéressé</span></label>
+          <label class="puce"><input type="radio" name="prsStatut" value="devis_envoye"><span>Devis envoyé</span></label>
+          <label class="puce"><input type="radio" name="prsStatut" value="converti"><span>Converti</span></label>
+          <label class="puce"><input type="radio" name="prsStatut" value="pas_interesse"><span>Pas intéressé</span></label>
+        </div>
+      </div>
+      <div class="form-row"><label>Prochaine relance</label><input type="date" id="prsRelance">
+        <div class="prs-raccourcis" id="prsRaccourcis">
+          <button type="button" onclick="fixerRelanceProspect(1)">Demain</button>
+          <button type="button" onclick="fixerRelanceProspect(3)">Dans 3 jours</button>
+          <button type="button" onclick="fixerRelanceProspect(7)">Dans 1 semaine</button>
+          <button type="button" onclick="fixerRelanceProspect(0, true)">Aucune</button>
+        </div>
+      </div>
+      <div class="form-row"><label>Note</label><textarea id="prsNotes" rows="2"></textarea></div>
+      <label class="prs-accord"><input type="checkbox" id="prsAccord"> <span>Accepte de recevoir nos messages sur WhatsApp</span></label>
+      <div id="prsErreur" class="form-error hidden"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalProspect')">Fermer</button><button class="btn btn-primary" id="prsBtnSubmit" onclick="saveProspect()">Enregistrer</button></div>
+  </div>
+</div>
+
 <!-- Contacts : ajout / modification -->
 <div id="modalContact" class="modal-overlay">
   <div class="modal-card">
@@ -2071,7 +2226,7 @@ button.suivi-pastille{cursor:pointer;}
         <small id="cTelAide" class="contact-tel-aide"></small></div>
       <div class="form-row"><label>Type</label><select id="cType">
         <option value="client">Client</option><option value="apprenant">Apprenant</option><option value="ecole">École</option>
-        <option value="entreprise">Entreprise</option><option value="autre">Autre</option>
+        <option value="entreprise">Entreprise</option><option value="autre">Autre</option><option value="prospect">Prospect</option>
       </select></div>
       <div class="form-row"><label>Notes</label><textarea id="cNotes" rows="3"></textarea></div>
       <label class="contact-npc" style="margin-top:4px;"><input type="checkbox" id="cNePlus"> Ne plus contacter (exclu de toutes les campagnes)</label>
@@ -2385,17 +2540,19 @@ function applyRoleVisibility() {
   const estGerantOuComptable = session.role === 'gerant' || session.role === 'comptable';
   document.querySelectorAll('.restricted').forEach(function(el) { el.style.display = estGerantOuComptable ? '' : 'none'; });
   document.querySelectorAll('.gerant-only').forEach(function(el) { el.style.display = session.role === 'gerant' ? '' : 'none'; });
+  document.querySelectorAll('.agent-only').forEach(function(el) { el.style.display = session.role === 'agent' ? '' : 'none'; });
 }
 
 /* ── NAVIGATION ── */
 const PAGE_LOADERS = {
   aujourdhui: loadAujourdhuiWrap, taches: loadTaches, caisse: loadCaisse, documents: loadDocuments,
   formations: loadFormations, tarifs: loadTarifsPublic, rapports: loadRapports, agents: loadAgents,
-  contacts: loadContacts,
+  contacts: loadContacts, prospection: loadProspection,
   parametres: loadParametresPage,
 };
 function navigate(page) {
   if ((page === 'parametres' || page === 'agents' || page === 'contacts') && session.role !== 'gerant') page = 'aujourdhui';
+  if (page === 'prospection' && session.role !== 'agent') page = 'aujourdhui';
   // Page inexistante (ex. ancienne page Orange Money « om ») : retour à Aujourd'hui.
   if (!document.getElementById('page-' + page)) page = 'aujourdhui';
   document.getElementById('sidebar').classList.remove('open');
@@ -6025,11 +6182,438 @@ async function utiliserTarifDansTache(id) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
+   PROSPECTION TERRAIN (agents ; le gérant passera par l'onglet « Prospects »)
+   Un prospect = une ligne de yc_contacts avec type = 'prospect'.
+   Cette page ne lit QUE les prospects (type = 'prospect') et les anciens
+   prospects devenus clients (source = 'prospection') : jamais les autres
+   contacts. Seule exception, l'anti-doublon : une recherche ciblée sur UN
+   numéro, qui renvoie seulement le nom et le type du contact déjà enregistré.
+   ══════════════════════════════════════════════════════════════════════════ */
+const PROSPECT_STATUTS = {
+  a_rappeler: { libelle: 'À rappeler', classe: 'st-rappeler' },
+  interesse: { libelle: 'Intéressé', classe: 'st-interesse' },
+  devis_envoye: { libelle: 'Devis envoyé', classe: 'st-devis' },
+  converti: { libelle: 'Converti', classe: 'st-converti' },
+  pas_interesse: { libelle: 'Pas intéressé', classe: 'st-pas' },
+};
+const FILTRES_PROSPECTS = [
+  { id: 'tous', libelle: 'Tous' },
+  { id: 'a_rappeler', libelle: 'À rappeler' },
+  { id: 'interesse', libelle: 'Intéressés' },
+  { id: 'devis_envoye', libelle: 'Devis envoyés' },
+  { id: 'converti', libelle: 'Convertis' },
+  { id: 'pas_interesse', libelle: 'Pas intéressés' },
+];
+const PROSPECT_CATEGORIES = { personne: 'Personne', ecole: 'École', entreprise: 'Entreprise', autre: 'Autre' };
+const LIBELLES_TYPE_CONTACT = { prospect: 'Prospect', client: 'Client', apprenant: 'Apprenant', ecole: 'École', entreprise: 'Entreprise', autre: 'Autre' };
+const COLONNES_PROSPECT = 'id,nom,telephone,telephone_norm,type,source,prospect_statut,prospect_categorie,zone,besoin,relance_le,notes,accord_whatsapp,ne_plus_contacter,prospecte_par,prospecte_par_id,prospecte_le';
+let prospectsCache = [];
+let prospectEnEdition = null;
+let _prospectVerifJeton = 0;
+
+function peutUtiliserProspection() { return !!session && (session.role === 'agent' || session.role === 'gerant'); }
+function estMonProspect(p) { return !!session && !!p && String(p.prospecte_par_id || '') === String(session.id); }
+/* Seul l'agent qui a créé le prospect (tant qu'il est encore prospect) ou le gérant peut le modifier. */
+function peutModifierProspect(p) {
+  if (!session || !p) return false;
+  if (session.role === 'gerant') return true;
+  return session.role === 'agent' && p.type === 'prospect' && estMonProspect(p);
+}
+/* Un ancien prospect devenu client compte comme « converti ». */
+function statutProspect(p) { return p.type !== 'prospect' ? 'converti' : (p.prospect_statut || 'a_rappeler'); }
+function estRelanceDuJour(p) {
+  const st = statutProspect(p);
+  return !!p.relance_le && p.relance_le <= today() && st !== 'converti' && st !== 'pas_interesse';
+}
+
+/* Revérifie en base que le compte connecté est toujours actif avec un rôle autorisé. */
+async function verifierCompteProspection() {
+  if (!peutUtiliserProspection()) return 'Page réservée aux agents.';
+  const { data, error } = await sb.from('yc_agents').select('id,role,actif').eq('id', session.id).maybeSingle();
+  if (error) return 'Vérification de votre compte impossible : ' + error.message;
+  if (!data || data.actif === false || (data.role !== 'agent' && data.role !== 'gerant')) return 'Votre compte n\'a plus accès à la prospection. Reconnectez-vous.';
+  return null;
+}
+
+async function chargerProspects() {
+  let tous = [];
+  for (let debut = 0; ; debut += 1000) {
+    const { data, error } = await sb.from('yc_contacts').select(COLONNES_PROSPECT)
+      .or('type.eq.prospect,source.eq.prospection')
+      .order('prospecte_le', { ascending: false, nullsFirst: false })
+      .range(debut, debut + 999);
+    if (error) throw new Error(error.message);
+    tous = tous.concat(data || []);
+    if (!data || data.length < 1000) break;
+  }
+  return tous;
+}
+
+async function loadProspection() {
+  const liste = document.getElementById('prospectsListe');
+  if (!peutUtiliserProspection()) { liste.innerHTML = '<div class="empty">Page réservée aux agents.</div>'; return; }
+  if (!prospectsCache.length) liste.innerHTML = '<div class="empty"><i class="ti ti-loader-2"></i> Chargement des prospects…</div>';
+  try {
+    prospectsCache = await chargerProspects();
+  } catch (e) {
+    liste.innerHTML = '<div class="empty">Impossible de charger les prospects : ' + esc(e.message) + '</div>';
+    return;
+  }
+  renderProspection();
+}
+
+/* Deux affichages de la même liste : la page « Prospection » (agents) et
+   l'onglet « Prospects » de Contacts & Campagnes (gérant). Chacun garde son
+   propre filtre, sa recherche et son bandeau de relances. */
+const PROSPECTS_VUES = {
+  page: { sousTitre: 'prospectionSousTitre', relances: 'prospectionRelances', recherche: 'prospectsRecherche', filtres: 'prospectsFiltres', liste: 'prospectsListe', filtre: 'tous', relancesSeules: false },
+  onglet: { sousTitre: null, relances: 'gpRelances', recherche: 'gpRecherche', filtres: 'gpFiltres', liste: 'gpListe', filtre: 'tous', relancesSeules: false },
+};
+
+function vueProspectsVisible(nom) {
+  const el = document.getElementById(PROSPECTS_VUES[nom].liste);
+  return !!el && el.offsetParent !== null;
+}
+
+/* Recharge les prospects et rafraîchit les affichages ouverts. */
+async function rafraichirProspects() {
+  prospectsCache = await chargerProspects();
+  if (vueProspectsVisible('page')) renderProspects('page');
+  if (vueProspectsVisible('onglet')) renderProspects('onglet');
+}
+
+function basculerRelancesProspects(nom) {
+  const v = PROSPECTS_VUES[nom || 'page'];
+  v.relancesSeules = !v.relancesSeules;
+  renderProspects(nom || 'page');
+}
+
+function setProspectsFiltre(nom, id) {
+  PROSPECTS_VUES[nom].filtre = id;
+  renderProspects(nom);
+}
+
+function renderProspection() { renderProspects('page'); }
+
+function renderProspects(nom) {
+  const v = PROSPECTS_VUES[nom];
+  const liste = document.getElementById(v.liste);
+  const agent = !!session && session.role === 'agent';
+  if (v.sousTitre) {
+    const miens = prospectsCache.filter(estMonProspect).length;
+    document.getElementById(v.sousTitre).textContent = prospectsCache.length + ' prospect' + (prospectsCache.length > 1 ? 's' : '')
+      + (agent ? ' · dont ' + miens + ' à vous' : '');
+  }
+  if (nom === 'onglet') renderStatsProspects();
+
+  // Relances du jour : celles de l'agent (toutes pour le gérant).
+  const estRelanceVue = function(p) { return estRelanceDuJour(p) && (!agent || estMonProspect(p)); };
+  const relances = prospectsCache.filter(estRelanceVue);
+  if (!relances.length) v.relancesSeules = false;
+  document.getElementById(v.relances).innerHTML = relances.length
+    ? '<button class="prospection-relances' + (v.relancesSeules ? ' actif' : '') + '" onclick="basculerRelancesProspects(\'' + nom + '\')">'
+      + '<i class="ti ti-bell-ringing"></i> Relances du jour : ' + relances.length
+      + '<small>' + (v.relancesSeules ? 'Afficher tout' : 'Voir la liste') + '</small></button>'
+    : '<div class="prospection-relances vide"><i class="ti ti-bell"></i> Aucune relance aujourd\'hui' + (agent ? ' pour vos prospects' : '') + '.</div>';
+
+  document.getElementById(v.filtres).innerHTML = FILTRES_PROSPECTS.map(function(f) {
+    const n = f.id === 'tous' ? prospectsCache.length : prospectsCache.filter(function(p) { return statutProspect(p) === f.id; }).length;
+    return '<button class="tf-segment' + (v.filtre === f.id ? ' active' : '') + '" onclick="setProspectsFiltre(\'' + nom + '\', \'' + f.id + '\')">' + esc(f.libelle) + ' (' + n + ')</button>';
+  }).join('');
+
+  if (!prospectsCache.length) {
+    liste.innerHTML = '<div class="empty"><i class="ti ti-map-pin" style="font-size:24px;display:block;margin-bottom:6px;"></i>Aucun prospect pour le moment.'
+      + (nom === 'page' ? '<br>Touchez « Nouveau prospect » pour enregistrer le premier.' : '<br>Les agents les saisissent depuis leur page « Prospection ».') + '</div>';
+    return;
+  }
+  const q = document.getElementById(v.recherche).value.trim();
+  const qNom = normaliserRecherche(q);
+  const qChiffres = q.replace(/\D/g, '');
+  const visibles = prospectsCache.filter(function(p) {
+    if (v.relancesSeules && !estRelanceVue(p)) return false;
+    if (v.filtre !== 'tous' && statutProspect(p) !== v.filtre) return false;
+    if (!q) return true;
+    if (normaliserRecherche(p.nom).indexOf(qNom) !== -1) return true;
+    return qChiffres.length >= 3 && String(p.telephone_norm || '').indexOf(qChiffres) !== -1;
+  });
+  if (!visibles.length) {
+    liste.innerHTML = '<div class="empty">Aucun prospect ne correspond à cette recherche ou à ce filtre.</div>';
+    return;
+  }
+  // Relances d'abord (la plus ancienne en tête), puis les plus récents.
+  visibles.sort(function(a, b) {
+    const ra = estRelanceDuJour(a), rb = estRelanceDuJour(b);
+    if (ra !== rb) return ra ? -1 : 1;
+    if (ra && rb) return String(a.relance_le).localeCompare(String(b.relance_le));
+    return String(b.prospecte_le || '').localeCompare(String(a.prospecte_le || ''));
+  });
+  liste.innerHTML = '<div class="prospects-liste">' + visibles.map(renderCarteProspect).join('') + '</div>';
+}
+
+/* ── Onglet « Prospects » (gérant) : indicateurs, détail par agent, export ── */
+async function chargerOngletProspects() {
+  const liste = document.getElementById('gpListe');
+  if (!estGerant()) { liste.innerHTML = '<div class="empty">Onglet réservé au gérant.</div>'; return; }
+  if (!prospectsCache.length) liste.innerHTML = '<div class="empty"><i class="ti ti-loader-2"></i> Chargement des prospects…</div>';
+  try {
+    prospectsCache = await chargerProspects();
+  } catch (e) {
+    liste.innerHTML = '<div class="empty">Impossible de charger les prospects : ' + esc(e.message) + '</div>';
+    return;
+  }
+  renderProspects('onglet');
+}
+
+function tauxConversion(convertis, total) { return total ? Math.round(convertis * 100 / total) + ' %' : '—'; }
+
+function renderStatsProspects() {
+  const total = prospectsCache.length;
+  const convertis = prospectsCache.filter(function(p) { return statutProspect(p) === 'converti'; }).length;
+  const relances = prospectsCache.filter(estRelanceDuJour).length;
+  const carteStat = function(icone, couleur, libelle, valeur) {
+    return '<div class="kpi-card"><div class="kpi-icon ' + couleur + '"><i class="ti ' + icone + '"></i></div><div><div class="kpi-label">' + libelle + '</div><div class="kpi-value">' + valeur + '</div></div></div>';
+  };
+  document.getElementById('gpIndicateurs').innerHTML = carteStat('ti-map-pin', 'orange', 'Prospects', total)
+    + carteStat('ti-circle-check', 'green', 'Convertis', convertis)
+    + carteStat('ti-percentage', 'blue', 'Taux de conversion', tauxConversion(convertis, total))
+    + carteStat('ti-bell-ringing', 'amber', 'Relances du jour', relances);
+  const parAgent = {};
+  prospectsCache.forEach(function(p) {
+    const cle = p.prospecte_par || '—';
+    const a = parAgent[cle] || (parAgent[cle] = { nom: cle, total: 0, convertis: 0, relances: 0 });
+    a.total++;
+    if (statutProspect(p) === 'converti') a.convertis++;
+    if (estRelanceDuJour(p)) a.relances++;
+  });
+  const lignes = Object.keys(parAgent).map(function(k) { return parAgent[k]; })
+    .sort(function(a, b) { return (b.total - a.total) || a.nom.localeCompare(b.nom, 'fr'); });
+  document.getElementById('gpParAgent').innerHTML = lignes.length
+    ? '<div class="gp-agent-row gp-entete"><div>Agent</div><div>Prospects</div><div>Convertis</div><div>Taux</div><div>Relances dues</div></div>'
+      + lignes.map(function(a) {
+        return '<div class="gp-agent-row"><div class="gp-agent-nom">' + esc(a.nom) + '</div><div>' + a.total + '</div><div>' + a.convertis + '</div>'
+          + '<div><strong>' + tauxConversion(a.convertis, a.total) + '</strong></div><div' + (a.relances ? ' style="color:var(--red);font-weight:600;"' : '') + '>' + a.relances + '</div></div>';
+      }).join('')
+    : '<div class="empty" style="padding:12px;">Aucun prospect.</div>';
+}
+
+function exporterProspectsCSV() {
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
+  if (!prospectsCache.length) { showToast('Aucun prospect à exporter.', 'error'); return; }
+  const cellule = function(v) { const s = String(v == null ? '' : v); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lignes = [['nom', 'telephone', 'categorie', 'statut', 'zone', 'besoin', 'prochaine_relance', 'agent', 'prospecte_le', 'accord_whatsapp', 'type_actuel', 'note'].join(';')];
+  prospectsCache.forEach(function(p) {
+    lignes.push([
+      p.nom, p.telephone_norm || p.telephone || '', PROSPECT_CATEGORIES[p.prospect_categorie] || '',
+      (PROSPECT_STATUTS[statutProspect(p)] || {}).libelle || '', p.zone || '', p.besoin || '',
+      p.relance_le ? new Date(p.relance_le + 'T00:00:00').toLocaleDateString('fr-FR') : '', p.prospecte_par || '',
+      p.prospecte_le ? new Date(p.prospecte_le).toLocaleDateString('fr-FR') : '', p.accord_whatsapp ? 'oui' : 'non',
+      LIBELLES_TYPE_CONTACT[p.type] || p.type || '', p.notes || '',
+    ].map(cellule).join(';'));
+  });
+  const blob = new Blob(['\uFEFF' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(blob);
+  lien.download = 'prospects-' + today() + '.csv';
+  document.body.appendChild(lien);
+  lien.click();
+  setTimeout(function() { URL.revokeObjectURL(lien.href); lien.remove(); }, 1000);
+}
+
+function renderCarteProspect(p) {
+  const st = PROSPECT_STATUTS[statutProspect(p)] || PROSPECT_STATUTS.a_rappeler;
+  const cat = PROSPECT_CATEGORIES[p.prospect_categorie] || '';
+  const infos = [];
+  if (p.zone) infos.push('<span><i class="ti ti-map-pin"></i>' + esc(p.zone) + '</span>');
+  if (p.relance_le) {
+    const retard = estRelanceDuJour(p);
+    infos.push('<span class="' + (retard ? 'retard' : '') + '"><i class="ti ti-calendar"></i>Relance ' + esc(new Date(p.relance_le + 'T00:00:00').toLocaleDateString('fr-FR')) + '</span>');
+  }
+  infos.push('<span><i class="ti ti-user"></i>' + esc(p.prospecte_par || '—') + (estMonProspect(p) ? ' (vous)' : '') + '</span>');
+  const actions = p.telephone_norm
+    ? '<div class="prospect-actions">'
+      + '<a class="btn-appel" href="tel:+' + esc(p.telephone_norm) + '" onclick="event.stopPropagation()"><i class="ti ti-phone"></i> Appeler</a>'
+      + '<a class="btn-whatsapp" href="https://wa.me/' + encodeURIComponent(p.telephone_norm) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i class="ti ti-brand-whatsapp"></i> WhatsApp</a>'
+      + '</div>'
+    : '';
+  return '<div class="prospect-carte' + (estMonProspect(p) ? ' mien' : '') + '" onclick="ouvrirFicheProspect(\'' + p.id + '\')">'
+    + '<div class="prospect-haut"><div class="prospect-nom">' + esc(p.nom) + (cat ? '<span class="prospect-cat">· ' + esc(cat) + '</span>' : '') + '</div>'
+    + '<span class="prospect-statut ' + st.classe + '">' + esc(st.libelle) + '</span></div>'
+    + '<div class="prospect-infos">' + infos.join('') + '</div>'
+    + actions
+    + '</div>';
+}
+
+/* ── Fiche prospect ── */
+function choisirPuce(nom, valeur) {
+  document.querySelectorAll('input[name="' + nom + '"]').forEach(function(r) { r.checked = r.value === valeur; });
+}
+function valeurPuce(nom, defaut) {
+  const r = document.querySelector('input[name="' + nom + '"]:checked');
+  return r ? r.value : defaut;
+}
+
+function fixerRelanceProspect(jours, aucune) {
+  const champ = document.getElementById('prsRelance');
+  if (champ.disabled) return;
+  if (aucune) { champ.value = ''; return; }
+  const d = new Date();
+  d.setDate(d.getDate() + jours);
+  champ.value = d.toISOString().slice(0, 10);
+}
+
+function remplirFicheProspect(p, modifiable, identiteModifiable) {
+  document.getElementById('prsNom').value = p ? p.nom : '';
+  document.getElementById('prsTel').value = p ? (p.telephone || '') : '';
+  choisirPuce('prsCategorie', (p && p.prospect_categorie) || 'personne');
+  document.getElementById('prsZone').value = p ? (p.zone || '') : '';
+  document.getElementById('prsBesoin').value = p ? (p.besoin || '') : '';
+  choisirPuce('prsStatut', p ? statutProspect(p) : 'a_rappeler');
+  document.getElementById('prsRelance').value = p && p.relance_le ? p.relance_le : '';
+  document.getElementById('prsNotes').value = p ? (p.notes || '') : '';
+  document.getElementById('prsAccord').checked = !!(p && p.accord_whatsapp);
+  document.getElementById('prsNom').disabled = !identiteModifiable;
+  document.getElementById('prsTel').disabled = !identiteModifiable;
+  ['prsZone', 'prsBesoin', 'prsRelance', 'prsNotes', 'prsAccord'].forEach(function(id) { document.getElementById(id).disabled = !modifiable; });
+  document.querySelectorAll('input[name="prsCategorie"], input[name="prsStatut"]').forEach(function(r) { r.disabled = !modifiable; });
+  document.getElementById('prsRaccourcis').classList.toggle('hidden', !modifiable);
+  document.getElementById('prsBtnSubmit').classList.toggle('hidden', !modifiable);
+  document.getElementById('prsErreur').classList.add('hidden');
+  const aide = document.getElementById('prsTelAide');
+  aide.className = 'prs-aide';
+  aide.textContent = '';
+}
+
+function ouvrirNouveauProspect() {
+  if (!peutUtiliserProspection()) { showToast('Page réservée aux agents.', 'error'); return; }
+  prospectEnEdition = null;
+  document.getElementById('prsTitre').textContent = 'Nouveau prospect';
+  document.getElementById('prsAuteur').classList.add('hidden');
+  remplirFicheProspect(null, true, true);
+  openModal('modalProspect');
+  setTimeout(function() { document.getElementById('prsNom').focus(); }, 50);
+}
+
+function ouvrirFicheProspect(id) {
+  const p = prospectsCache.find(function(x) { return x.id === id; });
+  if (!p) return;
+  prospectEnEdition = p;
+  const modifiable = peutModifierProspect(p);
+  document.getElementById('prsTitre').textContent = modifiable ? 'Fiche prospect' : 'Fiche prospect (lecture seule)';
+  const auteur = document.getElementById('prsAuteur');
+  auteur.textContent = 'Créé par ' + (p.prospecte_par || '—') + (p.prospecte_le ? ' le ' + new Date(p.prospecte_le).toLocaleDateString('fr-FR') : '')
+    + (p.type !== 'prospect' ? ' · devenu ' + (LIBELLES_TYPE_CONTACT[p.type] || p.type).toLowerCase() : '')
+    + (modifiable ? '' : ' — seul cet agent (ou le gérant) peut modifier cette fiche.');
+  auteur.classList.remove('hidden');
+  // Nom et téléphone : modifiables par le gérant seulement (anti-doublon).
+  remplirFicheProspect(p, modifiable, modifiable && session.role === 'gerant');
+  openModal('modalProspect');
+}
+
+/* Contrôle immédiat du téléphone : format puis doublon (toutes catégories de contacts). */
+async function chercherDoublonTelephone(norm, idExclu) {
+  let req = sb.from('yc_contacts').select('id,nom,type').eq('telephone_norm', norm).limit(1);
+  if (idExclu) req = req.neq('id', idExclu);
+  const { data, error } = await req;
+  if (error) throw new Error(error.message);
+  return data && data.length ? data[0] : null;
+}
+
+function messageDoublon(c) {
+  return 'Ce numéro est déjà enregistré : ' + c.nom + ' (' + (LIBELLES_TYPE_CONTACT[c.type] || c.type) + ')';
+}
+
+async function verifierTelephoneProspect() {
+  const aide = document.getElementById('prsTelAide');
+  const tel = normaliserTelephoneContact(document.getElementById('prsTel').value);
+  const jeton = ++_prospectVerifJeton;
+  if (tel.vide) { aide.className = 'prs-aide'; aide.textContent = ''; return; }
+  if (!tel.valide) {
+    aide.className = 'prs-aide invalide';
+    aide.textContent = '⚠ Numéro invalide : 9 chiffres commençant par 6 (ex. 621 23 45 67).';
+    return;
+  }
+  aide.className = 'prs-aide ok';
+  aide.textContent = '✓ ' + afficherTelephoneContact(tel.norm) + ' — vérification…';
+  await new Promise(function(r) { setTimeout(r, 350); });
+  if (jeton !== _prospectVerifJeton) return; // l'agent tape encore
+  try {
+    const doublon = await chercherDoublonTelephone(tel.norm, prospectEnEdition ? prospectEnEdition.id : null);
+    if (jeton !== _prospectVerifJeton) return;
+    if (doublon) { aide.className = 'prs-aide doublon'; aide.textContent = '✕ ' + messageDoublon(doublon); }
+    else { aide.className = 'prs-aide ok'; aide.textContent = '✓ ' + afficherTelephoneContact(tel.norm) + ' — numéro libre'; }
+  } catch (e) {
+    if (jeton === _prospectVerifJeton) { aide.className = 'prs-aide invalide'; aide.textContent = 'Vérification impossible pour le moment (elle sera refaite à l\'enregistrement).'; }
+  }
+}
+
+async function saveProspect() {
+  const errEl = document.getElementById('prsErreur');
+  const afficherErreur = function(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  const refus = await verifierCompteProspection();
+  if (refus) { afficherErreur(refus); return; }
+  const p = prospectEnEdition;
+  if (p && !peutModifierProspect(p)) { afficherErreur('Seul l\'agent qui a créé ce prospect, ou le gérant, peut le modifier.'); return; }
+  const relance = document.getElementById('prsRelance').value || null;
+  const champsSuivi = {
+    prospect_categorie: valeurPuce('prsCategorie', 'personne'),
+    prospect_statut: valeurPuce('prsStatut', 'a_rappeler'),
+    zone: document.getElementById('prsZone').value.trim() || null,
+    besoin: document.getElementById('prsBesoin').value.trim() || null,
+    relance_le: relance,
+    notes: document.getElementById('prsNotes').value.trim() || null,
+    accord_whatsapp: document.getElementById('prsAccord').checked,
+    mis_a_jour: new Date().toISOString(),
+  };
+  const identiteModifiable = !p || session.role === 'gerant';
+  let payload = champsSuivi;
+  if (identiteModifiable) {
+    const nom = document.getElementById('prsNom').value.trim();
+    const telSaisi = document.getElementById('prsTel').value.trim();
+    const tel = normaliserTelephoneContact(telSaisi);
+    if (!nom) { afficherErreur('Le nom (ou l\'entreprise) est obligatoire.'); return; }
+    if (tel.vide) { afficherErreur('Le téléphone est obligatoire.'); return; }
+    if (!tel.valide) { afficherErreur('Numéro invalide : 9 chiffres commençant par 6 (ex. 621 23 45 67).'); return; }
+    try {
+      const doublon = await chercherDoublonTelephone(tel.norm, p ? p.id : null);
+      if (doublon) { afficherErreur(messageDoublon(doublon)); return; }
+    } catch (e) { afficherErreur('Vérification du numéro impossible : ' + e.message); return; }
+    payload = Object.assign({ nom: nom, telephone: telSaisi, telephone_norm: tel.norm }, champsSuivi);
+  }
+  const btn = document.getElementById('prsBtnSubmit');
+  btn.disabled = true;
+  try {
+    let res;
+    if (!p) {
+      res = await sb.from('yc_contacts').insert(Object.assign({
+        type: 'prospect', source: 'prospection',
+        prospecte_par: session.nom, prospecte_par_id: session.id, prospecte_le: new Date().toISOString(),
+      }, payload)).select('id');
+    } else {
+      let req = sb.from('yc_contacts').update(payload).eq('id', p.id);
+      // Garde-fou : un agent ne modifie que SES prospects, tant qu'ils sont prospects.
+      if (session.role !== 'gerant') req = req.eq('prospecte_par_id', session.id).eq('type', 'prospect');
+      res = await req.select('id');
+    }
+    if (res.error && res.error.code === '23505') { afficherErreur('Ce numéro est déjà enregistré pour un autre contact.'); return; }
+    const echec = verifierLigneModifiee(res);
+    if (echec) { afficherErreur('Prospect non enregistré : ' + echec); return; }
+    closeModal('modalProspect');
+    showToast(p ? 'Prospect mis à jour ✅' : 'Prospect enregistré ✅');
+    prospectEnEdition = null;
+    await rafraichirProspects();
+  } catch (e) {
+    afficherErreur('Erreur : ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
    CONTACTS & CAMPAGNES (réservé au gérant)
    Tables : yc_contacts, yc_campagnes, yc_campagnes_envois. Aucune
    suppression : « désactiver » un contact = cocher « Ne plus contacter ».
    ══════════════════════════════════════════════════════════════════════════ */
-const CONTACT_TYPES = { client: 'Client', apprenant: 'Apprenant', ecole: 'École', entreprise: 'Entreprise', autre: 'Autre' };
+const CONTACT_TYPES = { client: 'Client', apprenant: 'Apprenant', ecole: 'École', entreprise: 'Entreprise', autre: 'Autre', prospect: 'Prospect' };
 const JOURS_SANS_COMMANDE = 90;
 let contactsCache = [];
 let contactsActivite = {};          // id contact → { dernier, derniereTache, nbTaches }
@@ -6157,9 +6741,10 @@ async function loadContacts() {
 
 function setContactsTab(tab) {
   document.querySelectorAll('[data-contacts-tab]').forEach(function(b) { b.classList.toggle('active', b.dataset.contactsTab === tab); });
-  ['contacts', 'meilleurs', 'campagnes'].forEach(function(t) {
+  ['contacts', 'prospects', 'meilleurs', 'campagnes'].forEach(function(t) {
     document.getElementById('contactsPanel-' + t).classList.toggle('hidden', t !== tab);
   });
+  if (tab === 'prospects') chargerOngletProspects();
   if (tab === 'meilleurs') afficherMeilleursClients();
   if (tab === 'campagnes') ouvrirOngletCampagnes();
 }
@@ -6300,7 +6885,7 @@ function renderMeilleursClients() {
   if (mcErreur) { cont.innerHTML = '<div class="empty">Impossible de calculer le classement : ' + esc(mcErreur) + '</div>'; return; }
   if (mcTaches === null) return;
   const periode = document.getElementById('mcPeriode').value;
-  const clients = construireClassementClients(mcTaches, contactsCache, periode, mcTri);
+  const clients = construireClassementClients(mcTaches, contactsCache.filter(function(c) { return c.type !== 'prospect'; }), periode, mcTri);
   mcDernierClassement = clients;
   if (!clients.length) {
     cont.innerHTML = '<div class="empty"><i class="ti ti-chart-bar-off" style="font-size:24px;display:block;margin-bottom:6px;"></i>'
@@ -6375,6 +6960,7 @@ const CAMP_LIGNE_STOP = 'Pour ne plus recevoir nos messages, répondez STOP.';
 const CAMP_SEGMENTS = {
   tous: 'Tous', clients: 'Clients', apprenants: 'Apprenants', ecoles: 'Écoles et entreprises',
   inactifs: 'Sans commande depuis 3 mois', gros: 'Gros clients', moyen: 'Moyens', petit: 'Petits',
+  prospects: 'Prospects', prospects_interesses: 'Prospects intéressés',
 };
 const CIVILITES_CONTACT = ['m', 'mr', 'mme', 'mlle', 'dr', 'me', 'pr', 'monsieur', 'madame', 'mademoiselle', 'docteur'];
 let campSelectionManuelle = {};   // id contact → true
@@ -6410,6 +6996,8 @@ function changerModeCampagne() {
 function raisonExclusionContact(c) {
   if (c.ne_plus_contacter) return 'ne plus contacter';
   if (!c.telephone_norm) return 'sans numéro valide';
+  if (c.type === 'prospect' && !c.accord_whatsapp) return 'prospect sans accord WhatsApp';
+  if (c.type === 'prospect' && c.prospect_statut === 'pas_interesse') return 'prospect pas intéressé';
   return '';
 }
 
@@ -6427,7 +7015,7 @@ async function contactsVisesCampagne() {
       if (!mcChargement) mcChargement = chargerToutesLignes('yc_taches', 'client_nom,client_telephone,montant,date_creation,statut');
       try { mcTaches = await mcChargement; } finally { mcChargement = null; }
     }
-    const clients = construireClassementClients(mcTaches, contactsCache, periode, tri).filter(function(c) { return c.segment === segment; });
+    const clients = construireClassementClients(mcTaches, contactsCache.filter(function(c) { return c.type !== 'prospect'; }), periode, tri).filter(function(c) { return c.segment === segment; });
     const vus = {}, contacts = [];
     let sansContact = 0;
     clients.forEach(function(cl) {
@@ -6438,7 +7026,12 @@ async function contactsVisesCampagne() {
       libelle: CAMP_SEGMENTS[segment] + ' (' + MC_PERIODES[periode] + ', ' + (tri === 'ca' ? 'par chiffre d\'affaires' : 'par fréquence') + ')' };
   }
   const filtre = FILTRES_CONTACTS.find(function(f) { return f.id === segment; }) || FILTRES_CONTACTS[0];
-  return { contacts: contactsCache.filter(filtre.test), sansContact: 0, libelle: CAMP_SEGMENTS[segment] || 'Tous' };
+  if (segment === 'prospects' || segment === 'prospects_interesses') {
+    const prospects = contactsCache.filter(function(c) { return c.type === 'prospect' && (segment === 'prospects' || c.prospect_statut === 'interesse'); });
+    return { contacts: prospects, sansContact: 0, libelle: CAMP_SEGMENTS[segment] };
+  }
+  // Segments existants : jamais de prospects non convertis.
+  return { contacts: contactsCache.filter(function(c) { return c.type !== 'prospect' && filtre.test(c); }), sansContact: 0, libelle: CAMP_SEGMENTS[segment] || 'Tous' };
 }
 
 async function majDestinatairesCampagne() {
@@ -6455,15 +7048,13 @@ async function majDestinatairesCampagne() {
     return;
   }
   if (jeton !== campCalculJeton) return; // un calcul plus récent a été lancé
-  const npc = vise.contacts.filter(function(c) { return c.ne_plus_contacter; }).length;
-  const invalides = vise.contacts.filter(function(c) { return !c.ne_plus_contacter && !c.telephone_norm; }).length;
+  const raisons = {};
+  vise.contacts.forEach(function(c) { const r = raisonExclusionContact(c); if (r) raisons[r] = (raisons[r] || 0) + 1; });
   campDestinataires = vise.contacts.filter(function(c) { return !raisonExclusionContact(c); })
     .sort(function(a, b) { return String(a.nom || '').localeCompare(String(b.nom || ''), 'fr'); });
   campDestinataires.libelleSegment = vise.libelle;
-  const exclus = npc + invalides;
-  const details = [];
-  if (npc) details.push(npc + ' « ne plus contacter »');
-  if (invalides) details.push(invalides + ' sans numéro valide');
+  const exclus = Object.keys(raisons).reduce(function(t, r) { return t + raisons[r]; }, 0);
+  const details = Object.keys(raisons).map(function(r) { return raisons[r] + ' ' + r; });
   resume.innerHTML = '<strong>' + campDestinataires.length + ' destinataire' + (campDestinataires.length > 1 ? 's' : '') + '</strong> · ' + esc(vise.libelle)
     + '<br>' + (exclus ? exclus + ' exclu' + (exclus > 1 ? 's' : '') + ' automatiquement : ' + details.join(', ') : 'Aucun contact exclu.')
     + (vise.sansContact ? '<br>' + vise.sansContact + ' client' + (vise.sansContact > 1 ? 's' : '') + ' du segment sans contact enregistré (lancez « Mettre à jour depuis l\'activité »).' : '')
@@ -6867,10 +7458,34 @@ async function synchroniserContacts(manuel) {
       if (!r.error && r.data && r.data.length) completes++;
     }
 
+    // Conversion des prospects : un prospect qui a désormais une tâche, un
+    // document ou une inscription (rapprochement par NUMÉRO uniquement) devient
+    // client / école / entreprise / autre selon sa catégorie, ou apprenant si
+    // c'est une formation. Seule écriture faite sur un contact saisi à la main :
+    // type et prospect_statut. Jamais ne_plus_contacter ni accord_whatsapp.
+    const TYPE_APRES_CONVERSION = { personne: 'client', ecole: 'ecole', entreprise: 'entreprise', autre: 'autre' };
+    const conversions = {};
+    activite.forEach(function(a) {
+      const tel = normaliserTelephoneContact(a.tel);
+      if (!tel.valide) return; // jamais par le nom seul
+      const c = index.parNorm[tel.norm];
+      if (!c || !c.id || c.type !== 'prospect') return;
+      const cible = a.origine === 'apprenant' ? 'apprenant' : (TYPE_APRES_CONVERSION[c.prospect_categorie] || 'client');
+      if (!conversions[c.id] || cible === 'apprenant') conversions[c.id] = cible;
+    });
+    let convertis = 0;
+    for (const id of Object.keys(conversions)) {
+      const r = await sb.from('yc_contacts').update({ type: conversions[id], prospect_statut: 'converti', mis_a_jour: new Date().toISOString() })
+        .eq('id', id).eq('type', 'prospect').select('id');
+      if (r.error) echecs++;
+      else if (r.data && r.data.length) convertis++;
+    }
+
     contactsActiviteBrute = activite;
     await rafraichirContacts();
     const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     const details = [crees + ' créé' + (crees > 1 ? 's' : '')];
+    if (convertis) details.push(convertis + ' prospect' + (convertis > 1 ? 's' : '') + ' converti' + (convertis > 1 ? 's' : ''));
     if (completes) details.push(completes + ' numéro' + (completes > 1 ? 's' : '') + ' complété' + (completes > 1 ? 's' : ''));
     if (echecs) details.push(echecs + ' échec' + (echecs > 1 ? 's' : ''));
     afficherStatutSyncContacts('<i class="ti ti-circle-check"></i> Mis à jour à ' + heure + ' · ' + details.join(' · '), echecs > 0);
@@ -6913,6 +7528,7 @@ const FILTRES_CONTACTS = [
   { id: 'apprenants', libelle: 'Apprenants', test: function(c) { return c.type === 'apprenant'; } },
   { id: 'ecoles', libelle: 'Écoles et entreprises', test: function(c) { return c.type === 'ecole' || c.type === 'entreprise'; } },
   { id: 'inactifs', libelle: 'Sans commande depuis 3 mois', test: contactSansCommande },
+  { id: 'prospects', libelle: 'Prospects', test: function(c) { return c.type === 'prospect'; } },
   { id: 'npc', libelle: 'Ne plus contacter', test: function(c) { return c.ne_plus_contacter === true; } },
 ];
 
@@ -6977,7 +7593,7 @@ function renderContactRow(c) {
   return '<div class="contact-row' + (c.ne_plus_contacter ? ' npc' : '') + '">'
     + '<div class="contact-avatar ' + type + '">' + esc(initiales(c.nom)) + '</div>'
     + '<div class="contact-id"><div class="contact-nom">' + esc(c.nom) + (source ? '<span class="contact-source">' + source + '</span>' : '') + '</div>' + telHtml + '</div>'
-    + '<div class="contact-type"><span class="agent-badge ' + (type === 'client' ? 'role-agent' : (type === 'apprenant' ? 'role-comptable' : 'role-gerant')) + '">' + esc(CONTACT_TYPES[type]) + '</span></div>'
+    + '<div class="contact-type"><span class="agent-badge ' + (type === 'client' ? 'role-agent' : (type === 'apprenant' ? 'role-comptable' : (type === 'prospect' ? 'role-prospect' : 'role-gerant'))) + '">' + esc(CONTACT_TYPES[type]) + '</span></div>'
     + '<div class="contact-passage">Dernier passage<strong>' + passage + '</strong></div>'
     + '<label class="contact-npc"><input type="checkbox"' + (c.ne_plus_contacter ? ' checked' : '') + ' onchange="basculerNePlusContacter(\'' + c.id + '\', this)"> Ne plus contacter</label>'
     + '<button class="tache-menu-btn" title="Modifier" onclick="openModalContact(\'' + c.id + '\')"><i class="ti ti-pencil"></i></button>'
@@ -7044,7 +7660,8 @@ async function saveContact() {
     type: document.getElementById('cType').value,
     notes: document.getElementById('cNotes').value.trim() || null,
     ne_plus_contacter: document.getElementById('cNePlus').checked,
-    source: contactEnEdition && contactEnEdition.source === 'import' ? 'import' : 'manuel',
+    // L'origine « import » ou « prospection » est conservée lors d'une modification.
+    source: contactEnEdition && (contactEnEdition.source === 'import' || contactEnEdition.source === 'prospection') ? contactEnEdition.source : 'manuel',
     mis_a_jour: new Date().toISOString(),
   };
   const btn = document.getElementById('cBtnSubmit');
