@@ -753,6 +753,75 @@ button.suivi-pastille{cursor:pointer;}
 .mc-libelle-mobile{display:none;}
 .mc-note{font-size:11.5px;color:var(--text-light);margin:10px 2px 0;}
 .campagne-preselection{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF7ED;border:1px solid #FED7AA;border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;font-size:13px;color:#9A3412;}
+/* Campagnes WhatsApp */
+.camp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.camp-carte{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;min-width:0;}
+.camp-grid .camp-carte{margin-bottom:0;}
+.camp-carte h3{font-size:14.5px;font-weight:600;color:var(--text);margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+.camp-num{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.camp-mode{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;}
+.camp-mode label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+#campBlocSegment select,#campBlocClassement select{padding:9px 10px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;background:#fff;}
+#campBlocSegment{display:flex;flex-direction:column;gap:8px;}
+#campBlocClassement{display:flex;gap:8px;flex-wrap:wrap;}
+#campBlocClassement.hidden{display:none;}
+.camp-manuel-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
+.camp-manuel-actions .btn{font-size:12px;padding:5px 10px;}
+.camp-liste-manuelle{max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:8px;}
+.camp-choix{display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid #EEEFF4;font-size:12.5px;cursor:pointer;}
+.camp-choix:first-child{border-top:none;}
+.camp-choix.exclu{color:var(--text-light);cursor:not-allowed;}
+.camp-choix small{margin-left:auto;color:var(--text-light);white-space:nowrap;}
+.camp-resume{margin-top:12px;font-size:12.5px;color:var(--text-muted);background:var(--bg-page);border-radius:8px;padding:9px 11px;line-height:1.5;}
+.camp-resume strong{color:var(--text);font-size:14px;}
+.camp-variables{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--text-muted);}
+.camp-variables button{background:#FFF1E6;border:1px solid #FED7AA;color:var(--orange);border-radius:7px;padding:2px 8px;font-size:12px;font-weight:600;cursor:pointer;}
+.camp-variables small{flex-basis:100%;color:var(--text-light);font-size:11px;}
+.camp-apercu-tete{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px;font-size:12px;color:var(--text-muted);}
+.camp-apercu-tete select{padding:5px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;max-width:100%;}
+.camp-bulle{background:#E7FFDB;border-radius:10px 10px 10px 2px;padding:10px 12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;color:#111;min-height:44px;box-shadow:0 1px 1px rgba(0,0,0,.06);}
+.camp-compteur{font-size:11px;color:var(--text-light);margin-top:4px;text-align:right;}
+.camp-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.camp-avertissement{display:flex;align-items:center;gap:6px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:600;}
+.camp-hist-row{display:grid;grid-template-columns:minmax(0,1.6fr) 100px minmax(0,1.2fr) 110px 120px;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid #EEEFF4;font-size:12.5px;}
+.camp-hist-row:first-child{border-top:none;}
+.camp-hist-titre{font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.camp-hist-row .btn{font-size:12px;padding:5px 10px;justify-self:end;}
+.camp-statut{font-size:11px;font-weight:600;padding:2px 8px;border-radius:9px;white-space:nowrap;justify-self:start;}
+.camp-statut.terminee{background:var(--green-bg);color:var(--green);}
+.camp-statut.en-cours{background:#FFF1E6;color:var(--orange);}
+.camp-envoi-tete{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.camp-envoi-tete h3{margin:0;font-size:16px;}
+.camp-progression{height:10px;background:#EEEFF4;border-radius:6px;overflow:hidden;margin:8px 0 4px;display:flex;}
+.camp-progression .envoye{background:var(--green);}
+.camp-progression .ignore{background:#9CA3AF;}
+.camp-progression-texte{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted);}
+.camp-progression-texte strong{color:var(--text);font-size:15px;}
+.camp-dest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid #EEEFF4;}
+.camp-dest:first-child{border-top:none;}
+.camp-dest-nom{font-weight:600;font-size:13px;color:var(--text);}
+.camp-dest-tel{font-size:12px;color:var(--text-muted);}
+.camp-dest-msg{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.camp-dest-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;}
+.btn-whatsapp{background:#25D366;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;}
+.btn-whatsapp:hover{background:#1EBE5A;}
+.camp-dest-fait{font-size:12px;font-weight:600;white-space:nowrap;}
+.camp-dest-fait.envoye{color:var(--green);}
+.camp-dest-fait.ignore{color:#6B7280;}
+.camp-attente{font-size:12.5px;color:#9A3412;background:#FFF7ED;border:1px dashed #FED7AA;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+@media (max-width:900px){ .camp-grid{grid-template-columns:1fr;} }
+@media (max-width:700px){
+  .camp-hist-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"titre statut" "infos infos" "progr action";row-gap:4px;}
+  .camp-hist-row > .camp-hist-titre{grid-area:titre;}
+  .camp-hist-row > .camp-statut{grid-area:statut;justify-self:end;}
+  .camp-hist-row > .camp-hist-date,.camp-hist-row > .camp-hist-segment{grid-area:infos;}
+  .camp-hist-row > .camp-hist-date{display:none;}
+  .camp-hist-row > .camp-hist-progr{grid-area:progr;}
+  .camp-hist-row > .btn{grid-area:action;}
+  .camp-dest{grid-template-columns:minmax(0,1fr);}
+  .camp-dest-actions{justify-content:flex-start;}
+  .camp-actions .btn{width:100%;justify-content:center;}
+}
 @media (max-width:900px){ .mc-segments{grid-template-columns:1fr;} }
 @media (max-width:760px){
   .mc-row.mc-entete{display:none;}
@@ -1275,8 +1344,81 @@ button.suivi-pastille{cursor:pointer;}
           <div id="mcContenu"></div>
         </div>
         <div id="contactsPanel-campagnes" class="hidden">
-          <div id="campagnesPreselection"></div>
-          <div class="contacts-bientot"><i class="ti ti-brand-whatsapp"></i>Campagnes WhatsApp : disponibles à l'étape suivante.</div>
+          <!-- Préparation d'une campagne + historique -->
+          <div id="campVue-composer">
+            <div id="campagnesPreselection"></div>
+            <div class="camp-grid">
+              <div class="camp-carte">
+                <h3><span class="camp-num">1</span> Destinataires</h3>
+                <div class="camp-mode">
+                  <label><input type="radio" name="campMode" value="segment" checked onchange="changerModeCampagne()"> Un segment</label>
+                  <label><input type="radio" name="campMode" value="manuel" onchange="changerModeCampagne()"> Sélection manuelle</label>
+                </div>
+                <div id="campBlocSegment">
+                  <select id="campSegment" onchange="majDestinatairesCampagne()" aria-label="Segment">
+                    <option value="tous">Tous</option>
+                    <option value="clients">Clients</option>
+                    <option value="apprenants">Apprenants</option>
+                    <option value="ecoles">Écoles et entreprises</option>
+                    <option value="inactifs">Sans commande depuis 3 mois</option>
+                    <option value="gros">Gros clients</option>
+                    <option value="moyen">Moyens</option>
+                    <option value="petit">Petits</option>
+                  </select>
+                  <div id="campBlocClassement" class="hidden">
+                    <select id="campPeriode" onchange="majDestinatairesCampagne()" aria-label="Période du classement">
+                      <option value="12m">12 derniers mois</option>
+                      <option value="annee">Année en cours</option>
+                      <option value="3m">3 derniers mois</option>
+                      <option value="tout">Toute la période</option>
+                    </select>
+                    <select id="campTri" onchange="majDestinatairesCampagne()" aria-label="Classement">
+                      <option value="ca">par chiffre d'affaires</option>
+                      <option value="frequence">par fréquence</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="campBlocManuel" class="hidden">
+                  <div class="doc-search-wrap" style="margin-top:0;">
+                    <i class="ti ti-search"></i>
+                    <input type="text" id="campRechercheManuelle" placeholder="Rechercher un contact…" oninput="renderSelectionManuelle()">
+                  </div>
+                  <div class="camp-manuel-actions">
+                    <button type="button" class="btn btn-ghost" onclick="cocherSelectionManuelle(true)">Tout cocher (affichés)</button>
+                    <button type="button" class="btn btn-ghost" onclick="cocherSelectionManuelle(false)">Tout décocher</button>
+                  </div>
+                  <div id="campListeManuelle" class="camp-liste-manuelle"></div>
+                </div>
+                <div id="campResumeDestinataires" class="camp-resume"></div>
+              </div>
+              <div class="camp-carte">
+                <h3><span class="camp-num">2</span> Message</h3>
+                <div class="form-row"><label>Titre (pour l'historique)</label><input type="text" id="campTitre" placeholder="Ex. Promotion rentrée scolaire"></div>
+                <div class="form-row"><label>Message *</label>
+                  <textarea id="campMessage" rows="6" oninput="majApercuCampagne()" placeholder="Bonjour {prénom}, …"></textarea>
+                  <div class="camp-variables">Insérer :
+                    <button type="button" onclick="insererVariableCampagne('{prénom}')">{prénom}</button>
+                    <button type="button" onclick="insererVariableCampagne('{nom}')">{nom}</button>
+                    <small>{prénom} = premier mot du nom (nom complet pour une école ou une entreprise) · {nom} = nom complet</small>
+                  </div>
+                </div>
+                <label class="contact-npc"><input type="checkbox" id="campStop" checked onchange="majApercuCampagne()"> Ajouter à la fin « Pour ne plus recevoir nos messages, répondez STOP. »</label>
+                <div class="camp-apercu-tete">Aperçu pour <select id="campApercuContact" onchange="majApercuCampagne()"></select></div>
+                <div id="campApercu" class="camp-bulle"></div>
+                <div id="campCompteur" class="camp-compteur"></div>
+              </div>
+            </div>
+            <div class="camp-actions">
+              <div class="camp-avertissement"><i class="ti ti-alert-triangle"></i> Maximum conseillé : 30 messages par jour pour protéger votre numéro WhatsApp.</div>
+              <button class="btn btn-primary" id="campBtnPreparer" onclick="preparerCampagne()"><i class="ti ti-send"></i> Préparer la campagne</button>
+            </div>
+            <div class="camp-carte">
+              <h3><i class="ti ti-history"></i> Historique des campagnes</h3>
+              <div id="campHistorique"></div>
+            </div>
+          </div>
+          <!-- Écran d'envoi d'une campagne (construit à l'ouverture) -->
+          <div id="campVue-envoi" class="hidden"></div>
         </div>
       </section>
 
@@ -5884,7 +6026,7 @@ function setContactsTab(tab) {
     document.getElementById('contactsPanel-' + t).classList.toggle('hidden', t !== tab);
   });
   if (tab === 'meilleurs') afficherMeilleursClients();
-  if (tab === 'campagnes') renderPreselectionCampagne();
+  if (tab === 'campagnes') ouvrirOngletCampagnes();
 }
 
 /* ── MEILLEURS CLIENTS ──
@@ -6088,14 +6230,414 @@ function envoyerCampagneSegment(segment) {
   setContactsTab('campagnes');
 }
 
+/* ══ CAMPAGNES WHATSAPP (un par un) ══
+   Aucun envoi automatique, aucun SMS : le gérant ouvre WhatsApp lui-même pour
+   chaque destinataire (lien wa.me). Exclusion automatique des contacts
+   « Ne plus contacter » et sans numéro valide. */
+const CAMP_LIMITE_JOUR = 30;
+const CAMP_LIGNE_STOP = 'Pour ne plus recevoir nos messages, répondez STOP.';
+const CAMP_SEGMENTS = {
+  tous: 'Tous', clients: 'Clients', apprenants: 'Apprenants', ecoles: 'Écoles et entreprises',
+  inactifs: 'Sans commande depuis 3 mois', gros: 'Gros clients', moyen: 'Moyens', petit: 'Petits',
+};
+const CIVILITES_CONTACT = ['m', 'mr', 'mme', 'mlle', 'dr', 'me', 'pr', 'monsieur', 'madame', 'mademoiselle', 'docteur'];
+let campSelectionManuelle = {};   // id contact → true
+let campDestinataires = [];       // contacts éligibles calculés
+let campCalculJeton = 0;
+let campEnvoiCourant = null;      // { campagne, envois: [...] }
+
+function ouvrirOngletCampagnes() {
+  document.getElementById('campVue-envoi').classList.add('hidden');
+  document.getElementById('campVue-composer').classList.remove('hidden');
+  const p = contactsSegmentPreselection;
+  if (p) {
+    document.querySelector('input[name="campMode"][value="segment"]').checked = true;
+    document.getElementById('campSegment').value = p.segment;
+    document.getElementById('campPeriode').value = p.periode;
+    document.getElementById('campTri').value = p.tri;
+  }
+  renderPreselectionCampagne();
+  changerModeCampagne();
+  chargerHistoriqueCampagnes();
+}
+
+function modeCampagne() { return document.querySelector('input[name="campMode"]:checked').value; }
+
+function changerModeCampagne() {
+  const manuel = modeCampagne() === 'manuel';
+  document.getElementById('campBlocSegment').classList.toggle('hidden', manuel);
+  document.getElementById('campBlocManuel').classList.toggle('hidden', !manuel);
+  if (manuel) renderSelectionManuelle();
+  majDestinatairesCampagne();
+}
+
+function raisonExclusionContact(c) {
+  if (c.ne_plus_contacter) return 'ne plus contacter';
+  if (!c.telephone_norm) return 'sans numéro valide';
+  return '';
+}
+
+/* Contacts visés par le segment ou la sélection, avant exclusions. */
+async function contactsVisesCampagne() {
+  if (modeCampagne() === 'manuel') {
+    return { contacts: contactsCache.filter(function(c) { return campSelectionManuelle[c.id]; }), sansContact: 0,
+      libelle: 'Sélection manuelle' };
+  }
+  const segment = document.getElementById('campSegment').value;
+  if (MC_SEGMENTS[segment]) {
+    const periode = document.getElementById('campPeriode').value;
+    const tri = document.getElementById('campTri').value;
+    if (mcTaches === null) {
+      if (!mcChargement) mcChargement = chargerToutesLignes('yc_taches', 'client_nom,client_telephone,montant,date_creation,statut');
+      try { mcTaches = await mcChargement; } finally { mcChargement = null; }
+    }
+    const clients = construireClassementClients(mcTaches, contactsCache, periode, tri).filter(function(c) { return c.segment === segment; });
+    const vus = {}, contacts = [];
+    let sansContact = 0;
+    clients.forEach(function(cl) {
+      if (!cl.contacts.length) { sansContact++; return; }
+      cl.contacts.forEach(function(ct) { if (!vus[ct.id]) { vus[ct.id] = true; contacts.push(ct); } });
+    });
+    return { contacts: contacts, sansContact: sansContact,
+      libelle: CAMP_SEGMENTS[segment] + ' (' + MC_PERIODES[periode] + ', ' + (tri === 'ca' ? 'par chiffre d\'affaires' : 'par fréquence') + ')' };
+  }
+  const filtre = FILTRES_CONTACTS.find(function(f) { return f.id === segment; }) || FILTRES_CONTACTS[0];
+  return { contacts: contactsCache.filter(filtre.test), sansContact: 0, libelle: CAMP_SEGMENTS[segment] || 'Tous' };
+}
+
+async function majDestinatairesCampagne() {
+  const segment = document.getElementById('campSegment').value;
+  document.getElementById('campBlocClassement').classList.toggle('hidden', modeCampagne() === 'manuel' || !MC_SEGMENTS[segment]);
+  const resume = document.getElementById('campResumeDestinataires');
+  const jeton = ++campCalculJeton;
+  resume.innerHTML = '<i class="ti ti-loader-2"></i> Calcul des destinataires…';
+  let vise;
+  try {
+    vise = await contactsVisesCampagne();
+  } catch (e) {
+    if (jeton === campCalculJeton) resume.innerHTML = '<span style="color:var(--red);">Calcul impossible : ' + esc(e.message) + '</span>';
+    return;
+  }
+  if (jeton !== campCalculJeton) return; // un calcul plus récent a été lancé
+  const npc = vise.contacts.filter(function(c) { return c.ne_plus_contacter; }).length;
+  const invalides = vise.contacts.filter(function(c) { return !c.ne_plus_contacter && !c.telephone_norm; }).length;
+  campDestinataires = vise.contacts.filter(function(c) { return !raisonExclusionContact(c); })
+    .sort(function(a, b) { return String(a.nom || '').localeCompare(String(b.nom || ''), 'fr'); });
+  campDestinataires.libelleSegment = vise.libelle;
+  const exclus = npc + invalides;
+  const details = [];
+  if (npc) details.push(npc + ' « ne plus contacter »');
+  if (invalides) details.push(invalides + ' sans numéro valide');
+  resume.innerHTML = '<strong>' + campDestinataires.length + ' destinataire' + (campDestinataires.length > 1 ? 's' : '') + '</strong> · ' + esc(vise.libelle)
+    + '<br>' + (exclus ? exclus + ' exclu' + (exclus > 1 ? 's' : '') + ' automatiquement : ' + details.join(', ') : 'Aucun contact exclu.')
+    + (vise.sansContact ? '<br>' + vise.sansContact + ' client' + (vise.sansContact > 1 ? 's' : '') + ' du segment sans contact enregistré (lancez « Mettre à jour depuis l\'activité »).' : '')
+    + (campDestinataires.length > CAMP_LIMITE_JOUR ? '<br><span style="color:#9A3412;">Plus de ' + CAMP_LIMITE_JOUR + ' destinataires : l\'envoi sera réparti sur ' + Math.ceil(campDestinataires.length / CAMP_LIMITE_JOUR) + ' jours (30 par jour).</span>' : '');
+  // Liste « Aperçu pour » : les destinataires réels.
+  const select = document.getElementById('campApercuContact');
+  const choixActuel = select.value;
+  select.innerHTML = campDestinataires.length
+    ? campDestinataires.slice(0, 100).map(function(c) { return '<option value="' + esc(c.id) + '">' + esc(c.nom) + '</option>'; }).join('')
+    : '<option value="">(aucun destinataire)</option>';
+  if (campDestinataires.some(function(c) { return c.id === choixActuel; })) select.value = choixActuel;
+  majApercuCampagne();
+}
+
+function renderSelectionManuelle() {
+  const q = normaliserRecherche(document.getElementById('campRechercheManuelle').value.trim());
+  const liste = contactsCache.filter(function(c) { return !q || normaliserRecherche(c.nom).indexOf(q) !== -1 || String(c.telephone_norm || '').indexOf(q.replace(/\D/g, '') || '§') !== -1; });
+  const cont = document.getElementById('campListeManuelle');
+  if (!contactsCache.length) { cont.innerHTML = '<div class="empty" style="padding:14px;">Aucun contact.</div>'; return; }
+  if (!liste.length) { cont.innerHTML = '<div class="empty" style="padding:14px;">Aucun contact ne correspond.</div>'; return; }
+  cont.innerHTML = liste.slice(0, 300).map(function(c) {
+    const raison = raisonExclusionContact(c);
+    return '<label class="camp-choix' + (raison ? ' exclu' : '') + '">'
+      + '<input type="checkbox"' + (raison ? ' disabled' : '') + (campSelectionManuelle[c.id] && !raison ? ' checked' : '')
+      + ' onchange="basculerSelectionManuelle(\'' + c.id + '\', this.checked)">'
+      + esc(c.nom) + '<small>' + (raison ? esc(raison) : esc(afficherTelephoneContact(c.telephone_norm))) + '</small></label>';
+  }).join('') + (liste.length > 300 ? '<div class="empty" style="padding:10px;">300 premiers résultats affichés : affinez la recherche.</div>' : '');
+}
+
+function basculerSelectionManuelle(id, coche) {
+  if (coche) campSelectionManuelle[id] = true; else delete campSelectionManuelle[id];
+  majDestinatairesCampagne();
+}
+
+function cocherSelectionManuelle(coche) {
+  if (!coche) { campSelectionManuelle = {}; }
+  else {
+    const q = normaliserRecherche(document.getElementById('campRechercheManuelle').value.trim());
+    contactsCache.forEach(function(c) {
+      if (raisonExclusionContact(c)) return;
+      if (!q || normaliserRecherche(c.nom).indexOf(q) !== -1) campSelectionManuelle[c.id] = true;
+    });
+  }
+  renderSelectionManuelle();
+  majDestinatairesCampagne();
+}
+
+/* {prénom} : premier mot du nom (sans civilité) pour une personne, nom
+   complet pour une école ou une entreprise. Un nom tout en majuscules est
+   remis en forme (MAMADOU → Mamadou). */
+function prenomContact(c) {
+  const nom = String(c && c.nom || '').trim();
+  if (!nom) return '';
+  if (c.type === 'ecole' || c.type === 'entreprise') return nom;
+  const mots = nom.split(/\s+/);
+  let i = 0;
+  while (i < mots.length - 1 && CIVILITES_CONTACT.indexOf(cleNomContact(mots[i])) !== -1) i++;
+  const mot = mots[i];
+  return mot === mot.toUpperCase() ? mot.charAt(0) + mot.slice(1).toLowerCase() : mot;
+}
+
+function modeleCampagne() {
+  const texte = document.getElementById('campMessage').value.trim();
+  if (!texte) return '';
+  return document.getElementById('campStop').checked ? texte + '\n\n' + CAMP_LIGNE_STOP : texte;
+}
+
+function messagePourContact(modele, c) {
+  return String(modele || '').replace(/\{pr[ée]nom\}/gi, prenomContact(c)).replace(/\{nom\}/gi, String(c && c.nom || '').trim());
+}
+
+function majApercuCampagne() {
+  const apercu = document.getElementById('campApercu');
+  const modele = modeleCampagne();
+  const id = document.getElementById('campApercuContact').value;
+  const contact = campDestinataires.find(function(c) { return c.id === id; }) || campDestinataires[0] || { nom: 'Fatou Camara', type: 'client' };
+  if (!modele) { apercu.textContent = 'Votre message apparaîtra ici, personnalisé pour le contact choisi.'; apercu.style.color = 'var(--text-light)'; }
+  else { apercu.textContent = messagePourContact(modele, contact); apercu.style.color = ''; }
+  document.getElementById('campCompteur').textContent = (modele ? messagePourContact(modele, contact).length : 0) + ' caractères';
+}
+
+function insererVariableCampagne(variable) {
+  const zone = document.getElementById('campMessage');
+  const debut = zone.selectionStart != null ? zone.selectionStart : zone.value.length;
+  const fin = zone.selectionEnd != null ? zone.selectionEnd : zone.value.length;
+  zone.value = zone.value.slice(0, debut) + variable + zone.value.slice(fin);
+  zone.focus();
+  zone.selectionStart = zone.selectionEnd = debut + variable.length;
+  majApercuCampagne();
+}
+
+async function preparerCampagne() {
+  const refus = await verifierGerantActif();
+  if (refus) { showToast(refus, 'error'); return; }
+  const modele = modeleCampagne();
+  if (!modele) { showToast('Écrivez le message de la campagne.', 'error'); document.getElementById('campMessage').focus(); return; }
+  await majDestinatairesCampagne();
+  const destinataires = campDestinataires.slice();
+  if (!destinataires.length) { showToast('Aucun destinataire valide pour cette campagne.', 'error'); return; }
+  const jours = Math.ceil(destinataires.length / CAMP_LIMITE_JOUR);
+  if (!confirm('Préparer la campagne pour ' + destinataires.length + ' destinataire' + (destinataires.length > 1 ? 's' : '') + ' ?'
+    + (jours > 1 ? '\n\nL\'envoi sera réparti sur ' + jours + ' jours (30 messages maximum conseillés par jour).' : '')
+    + '\n\nAucun message ne part automatiquement : vous ouvrirez WhatsApp vous-même pour chaque contact.')) return;
+  const btn = document.getElementById('campBtnPreparer');
+  btn.disabled = true;
+  try {
+    const titre = document.getElementById('campTitre').value.trim() || ('Campagne du ' + new Date().toLocaleDateString('fr-FR'));
+    const { data: campagne, error } = await sb.from('yc_campagnes').insert({
+      titre: titre, message: modele, canal: 'whatsapp', segment: campDestinataires.libelleSegment || '',
+      nb_destinataires: destinataires.length, cree_par: session.nom,
+    }).select().single();
+    if (error) throw new Error('campagne non créée : ' + error.message);
+    let inseres = 0, erreur = null;
+    for (let i = 0; i < destinataires.length; i += 200) {
+      const lot = destinataires.slice(i, i + 200).map(function(c) { return { campagne_id: campagne.id, contact_id: c.id, statut: 'a_envoyer' }; });
+      const r = await sb.from('yc_campagnes_envois').insert(lot);
+      if (r.error) { erreur = r.error.message; break; }
+      inseres += lot.length;
+    }
+    if (erreur) {
+      // On ne supprime rien : la campagne garde les destinataires déjà enregistrés.
+      await sb.from('yc_campagnes').update({ nb_destinataires: inseres }).eq('id', campagne.id);
+      showToast('Campagne créée avec seulement ' + inseres + ' destinataire(s) sur ' + destinataires.length + ' : ' + erreur, 'error');
+    } else {
+      showToast('Campagne préparée : ' + inseres + ' destinataire' + (inseres > 1 ? 's' : '') + ' ✅');
+    }
+    document.getElementById('campMessage').value = '';
+    document.getElementById('campTitre').value = '';
+    contactsSegmentPreselection = null;
+    renderPreselectionCampagne();
+    majApercuCampagne();
+    await ouvrirEnvoiCampagne(campagne.id);
+  } catch (e) {
+    showToast('Erreur : ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* Envois d'une ou plusieurs campagnes (au-delà de la limite de 1000 de l'API). */
+async function chargerEnvoisCampagnes(ids, colonnes) {
+  let tous = [];
+  for (let debut = 0; ; debut += 1000) {
+    const { data, error } = await sb.from('yc_campagnes_envois').select(colonnes).in('campagne_id', ids).range(debut, debut + 999);
+    if (error) throw new Error(error.message);
+    tous = tous.concat(data || []);
+    if (!data || data.length < 1000) break;
+  }
+  return tous;
+}
+
+async function chargerHistoriqueCampagnes() {
+  const cont = document.getElementById('campHistorique');
+  cont.innerHTML = '<div class="empty" style="padding:12px;"><i class="ti ti-loader-2"></i> Chargement…</div>';
+  try {
+    const { data: campagnes, error } = await sb.from('yc_campagnes').select('*').order('cree_le', { ascending: false }).limit(50);
+    if (error) throw new Error(error.message);
+    if (!campagnes || !campagnes.length) { cont.innerHTML = '<div class="empty" style="padding:12px;">Aucune campagne pour le moment.</div>'; return; }
+    const envois = await chargerEnvoisCampagnes(campagnes.map(function(c) { return c.id; }), 'campagne_id,statut');
+    const stats = {};
+    envois.forEach(function(e) {
+      const s = stats[e.campagne_id] || (stats[e.campagne_id] = { total: 0, envoye: 0, ignore: 0, a_envoyer: 0 });
+      s.total++; s[e.statut]++;
+    });
+    cont.innerHTML = campagnes.map(function(c) {
+      const s = stats[c.id] || { total: 0, envoye: 0, ignore: 0, a_envoyer: 0 };
+      const terminee = s.total > 0 && s.a_envoyer === 0;
+      return '<div class="camp-hist-row">'
+        + '<div class="camp-hist-titre" title="' + esc(c.titre || '') + '">' + esc(c.titre || 'Sans titre') + '</div>'
+        + '<div class="camp-hist-date">' + (c.cree_le ? new Date(c.cree_le).toLocaleDateString('fr-FR') : '—') + '</div>'
+        + '<div class="camp-hist-segment" style="color:var(--text-muted);">' + esc(c.segment || '—') + '</div>'
+        + '<div class="camp-hist-progr"><strong>' + s.envoye + '</strong> / ' + s.total + ' envoyés' + (s.ignore ? ' · ' + s.ignore + ' ignoré' + (s.ignore > 1 ? 's' : '') : '') + '</div>'
+        + (terminee
+          ? '<span class="camp-statut terminee">Terminée</span>'
+          : '<button class="btn btn-ghost" onclick="ouvrirEnvoiCampagne(\'' + c.id + '\')"><i class="ti ti-player-play"></i> Reprendre</button>')
+        + '</div>';
+    }).join('');
+  } catch (e) {
+    cont.innerHTML = '<div class="empty" style="padding:12px;">Historique indisponible : ' + esc(e.message) + '</div>';
+  }
+}
+
+async function ouvrirEnvoiCampagne(id) {
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
+  const vue = document.getElementById('campVue-envoi');
+  document.getElementById('campVue-composer').classList.add('hidden');
+  vue.classList.remove('hidden');
+  vue.innerHTML = '<div class="empty"><i class="ti ti-loader-2"></i> Chargement de la campagne…</div>';
+  try {
+    const { data: campagne, error } = await sb.from('yc_campagnes').select('*').eq('id', id).single();
+    if (error) throw new Error(error.message);
+    const envois = await chargerEnvoisCampagnes([id], '*');
+    campEnvoiCourant = { campagne: campagne, envois: envois };
+    await renderEnvoiCampagne();
+  } catch (e) {
+    vue.innerHTML = '<div class="empty">Impossible d\'ouvrir la campagne : ' + esc(e.message) + '<br><button class="btn btn-ghost" style="margin-top:10px;" onclick="ouvrirOngletCampagnes()">← Retour</button></div>';
+  }
+}
+
+/* Nombre de messages déjà marqués envoyés aujourd'hui (toutes campagnes). */
+async function compterEnvoisDuJour() {
+  const debut = new Date();
+  debut.setHours(0, 0, 0, 0);
+  const { count, error } = await sb.from('yc_campagnes_envois').select('id', { count: 'exact', head: true }).eq('statut', 'envoye').gte('envoye_le', debut.toISOString());
+  if (error) throw new Error(error.message);
+  return count || 0;
+}
+
+function lienWhatsApp(norm, message) {
+  return 'https://wa.me/' + encodeURIComponent(norm) + '?text=' + encodeURIComponent(message);
+}
+
+async function renderEnvoiCampagne() {
+  const vue = document.getElementById('campVue-envoi');
+  const ec = campEnvoiCourant;
+  if (!ec) return;
+  // Compteur indisponible : on bloque l'envoi plutôt que de risquer de dépasser la limite.
+  let envoyesAujourdhui = null;
+  try { envoyesAujourdhui = await compterEnvoisDuJour(); } catch (e) { envoyesAujourdhui = null; }
+  const compteurOk = envoyesAujourdhui !== null;
+  const parId = {};
+  contactsCache.forEach(function(c) { parId[c.id] = c; });
+  const lignes = ec.envois.map(function(e) { return { envoi: e, contact: parId[e.contact_id] || null }; })
+    .sort(function(a, b) { return String(a.contact ? a.contact.nom : '').localeCompare(String(b.contact ? b.contact.nom : ''), 'fr'); });
+  const total = lignes.length;
+  const nbEnvoye = lignes.filter(function(l) { return l.envoi.statut === 'envoye'; }).length;
+  const nbIgnore = lignes.filter(function(l) { return l.envoi.statut === 'ignore'; }).length;
+  const enAttente = lignes.filter(function(l) { return l.envoi.statut === 'a_envoyer'; });
+  // Limite stricte : 30 messages par jour, toutes campagnes confondues (non contournable).
+  const quota = compteurOk ? Math.max(0, CAMP_LIMITE_JOUR - envoyesAujourdhui) : 0;
+  const aTraiter = enAttente.slice(0, quota);
+  const reportes = enAttente.length - aTraiter.length;
+  const pctEnv = total ? (nbEnvoye * 100 / total) : 0, pctIgn = total ? (nbIgnore * 100 / total) : 0;
+
+  let html = '<div class="camp-envoi-tete"><button class="btn btn-ghost" onclick="ouvrirOngletCampagnes()"><i class="ti ti-arrow-left"></i> Retour</button>'
+    + '<h3>' + esc(ec.campagne.titre || 'Campagne') + '</h3>'
+    + '<span style="font-size:12px;color:var(--text-muted);">' + esc(ec.campagne.segment || '') + ' · préparée le ' + (ec.campagne.cree_le ? new Date(ec.campagne.cree_le).toLocaleDateString('fr-FR') : '—') + '</span></div>';
+  html += '<div class="camp-avertissement" style="margin-bottom:12px;"><i class="ti ti-alert-triangle"></i> Maximum conseillé : 30 messages par jour pour protéger votre numéro WhatsApp. Déjà envoyés aujourd\'hui (toutes campagnes) : ' + (compteurOk ? envoyesAujourdhui : '?') + '.</div>';
+  html += '<div class="camp-carte"><div class="camp-progression-texte"><span><strong>' + nbEnvoye + ' / ' + total + '</strong> envoyés</span>'
+    + '<span>' + nbIgnore + ' ignoré' + (nbIgnore > 1 ? 's' : '') + '</span><span>' + enAttente.length + ' en attente</span></div>'
+    + '<div class="camp-progression"><div class="envoye" style="width:' + pctEnv + '%;"></div><div class="ignore" style="width:' + pctIgn + '%;"></div></div></div>';
+
+  html += '<div class="camp-carte"><h3><i class="ti ti-brand-whatsapp" style="color:#25D366;"></i> À envoyer</h3>';
+  if (!enAttente.length) {
+    html += '<div class="empty" style="padding:12px;">Campagne terminée : tous les destinataires ont été traités. 🎉</div>';
+  } else if (!compteurOk) {
+    html += '<div class="camp-attente"><i class="ti ti-wifi-off"></i> Impossible de vérifier le nombre de messages déjà envoyés aujourd\'hui : l\'envoi est suspendu pour respecter la limite de 30.'
+      + '<button class="btn btn-ghost" onclick="renderEnvoiCampagne()">Réessayer</button></div>';
+  } else if (!aTraiter.length) {
+    html += '<div class="camp-attente"><i class="ti ti-clock"></i> Limite de 30 messages du jour atteinte. Les ' + enAttente.length + ' destinataires restants vous attendent : reprenez cette campagne demain depuis l\'historique.</div>';
+  } else {
+    html += aTraiter.map(function(l) {
+      const c = l.contact;
+      const raison = !c ? 'contact introuvable' : raisonExclusionContact(c);
+      const message = c ? messagePourContact(ec.campagne.message, c) : '';
+      return '<div class="camp-dest">'
+        + '<div><div class="camp-dest-nom">' + esc(c ? c.nom : 'Contact supprimé') + '</div><div class="camp-dest-tel">' + (c && c.telephone_norm ? esc(afficherTelephoneContact(c.telephone_norm)) : '—') + '</div></div>'
+        + '<div class="camp-dest-msg" title="' + esc(message) + '">' + (raison ? '<em style="color:#C2410C;">Exclu depuis la préparation : ' + esc(raison) + '</em>' : esc(message.replace(/\s+/g, ' '))) + '</div>'
+        + '<div class="camp-dest-actions">'
+        + (raison ? '' : '<a class="btn-whatsapp" href="' + esc(lienWhatsApp(c.telephone_norm, message)) + '" target="_blank" rel="noopener" onclick="marquerEnvoiCampagne(\'' + l.envoi.id + '\', \'envoye\')"><i class="ti ti-brand-whatsapp"></i> Ouvrir WhatsApp</a>')
+        + '<button class="btn btn-ghost" onclick="marquerEnvoiCampagne(\'' + l.envoi.id + '\', \'ignore\')">Ignorer</button>'
+        + '</div></div>';
+    }).join('');
+    if (reportes > 0) {
+      html += '<div class="camp-attente"><i class="ti ti-calendar-time"></i> ' + reportes + ' autre' + (reportes > 1 ? 's' : '') + ' destinataire' + (reportes > 1 ? 's' : '')
+        + ' en attente pour respecter la limite de 30 messages par jour : reprenez cette campagne demain depuis l\'historique.</div>';
+    }
+  }
+  html += '</div>';
+
+  const traites = lignes.filter(function(l) { return l.envoi.statut !== 'a_envoyer'; });
+  if (traites.length) {
+    html += '<div class="camp-carte"><h3><i class="ti ti-checks"></i> Déjà traités (' + traites.length + ')</h3>'
+      + traites.map(function(l) {
+        const env = l.envoi.statut === 'envoye';
+        return '<div class="camp-dest"><div><div class="camp-dest-nom">' + esc(l.contact ? l.contact.nom : 'Contact supprimé') + '</div>'
+          + '<div class="camp-dest-tel">' + (l.contact && l.contact.telephone_norm ? esc(afficherTelephoneContact(l.contact.telephone_norm)) : '—') + '</div></div><div></div>'
+          + '<div class="camp-dest-actions"><span class="camp-dest-fait ' + (env ? 'envoye' : 'ignore') + '">'
+          + (env ? '✓ Envoyé' + (l.envoi.envoye_le ? ' le ' + new Date(l.envoi.envoye_le).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') : 'Ignoré')
+          + '</span></div></div>';
+      }).join('') + '</div>';
+  }
+  vue.innerHTML = html;
+}
+
+/* Clic sur « Ouvrir WhatsApp » (le lien s'ouvre normalement) ou « Ignorer ». */
+async function marquerEnvoiCampagne(envoiId, statut) {
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
+  const ec = campEnvoiCourant;
+  const envoi = ec && ec.envois.find(function(e) { return e.id === envoiId; });
+  if (!envoi || envoi.statut !== 'a_envoyer') return;
+  const maintenant = new Date().toISOString();
+  const res = await sb.from('yc_campagnes_envois')
+    .update({ statut: statut, envoye_le: statut === 'envoye' ? maintenant : null })
+    .eq('id', envoiId).eq('statut', 'a_envoyer').select('id');
+  const echec = verifierLigneModifiee(res);
+  if (echec) { showToast('Statut non enregistré : ' + echec, 'error'); return; }
+  envoi.statut = statut;
+  envoi.envoye_le = statut === 'envoye' ? maintenant : null;
+  await renderEnvoiCampagne();
+}
+
 function renderPreselectionCampagne() {
   const el = document.getElementById('campagnesPreselection');
   const p = contactsSegmentPreselection;
   if (!p) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="campagne-preselection"><i class="ti ti-target-arrow"></i> Segment présélectionné : <strong>'
-    + esc(MC_SEGMENTS[p.segment].libelle) + '</strong> (' + esc(MC_PERIODES[p.periode]) + ', ' + (p.tri === 'ca' ? 'par chiffre d\'affaires' : 'par fréquence') + ') — '
-    + p.contactIds.length + ' contact' + (p.contactIds.length > 1 ? 's' : '') + ' enregistré' + (p.contactIds.length > 1 ? 's' : '')
-    + '<button class="btn btn-ghost" style="margin-left:auto;" onclick="contactsSegmentPreselection = null; renderPreselectionCampagne()">Retirer</button></div>';
+  el.innerHTML = '<div class="campagne-preselection"><i class="ti ti-target-arrow"></i> Segment présélectionné depuis « Meilleurs clients » : <strong>'
+    + esc(MC_SEGMENTS[p.segment].libelle) + '</strong> (' + esc(MC_PERIODES[p.periode]) + ', ' + (p.tri === 'ca' ? 'par chiffre d\'affaires' : 'par fréquence') + ').'
+    + ' Le nombre de destinataires, après exclusions, est indiqué ci-dessous.'
+    + '<button class="btn btn-ghost" style="margin-left:auto;" onclick="contactsSegmentPreselection = null; renderPreselectionCampagne()">Masquer</button></div>';
 }
 
 /* Export CSV (séparateur « ; », BOM UTF-8 pour Excel). */
@@ -6215,6 +6757,12 @@ async function rafraichirContacts() {
   renderContacts();
   // Le classement affiché profite des contacts à jour (contacts rattachés).
   if (mcTaches !== null && !document.getElementById('contactsPanel-meilleurs').classList.contains('hidden')) renderMeilleursClients();
+  // L'onglet Campagnes, s'il est ouvert, recalcule ses destinataires.
+  if (!document.getElementById('contactsPanel-campagnes').classList.contains('hidden')
+    && !document.getElementById('campVue-composer').classList.contains('hidden')) {
+    if (modeCampagne() === 'manuel') renderSelectionManuelle();
+    majDestinatairesCampagne();
+  }
 }
 
 function contactSansCommande(c) {
