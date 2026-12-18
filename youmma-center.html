@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>YOUMMA CENTER · Gestion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -904,6 +904,85 @@ button.suivi-pastille{cursor:pointer;}
   .rap-kpi-grid{grid-template-columns:repeat(2,1fr);}
   .form-row-2{grid-template-columns:1fr;}
 }
+
+/* ════════ ADAPTATION MOBILE (petits écrans uniquement ; ordinateur inchangé) ════════ */
+/* Confirmation « Voir / Imprimer » après un enregistrement (toutes tailles). */
+.apercu-pret{text-align:center;padding:6px 0 4px;}
+.apercu-pret > i{font-size:40px;color:var(--green);display:block;margin-bottom:6px;}
+.apercu-pret p{font-size:13.5px;color:var(--text-muted);margin:0 0 16px;}
+.apercu-pret-btn{width:100%;justify-content:center;padding:14px 16px;font-size:15px;}
+/* Libellés Quantité / Prix : masqués sur ordinateur, affichés sous 480 px. */
+.libelle-champ-mobile{display:none;}
+
+/* Lot 1 — fenêtres : pied fixe en bas, hauteur adaptée au clavier (dvh). */
+@media (max-width:600px){
+  .modal-overlay{padding:8px;}
+  .modal-card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);}
+  .modal-footer{position:sticky;bottom:0;z-index:5;background:#fff;box-shadow:0 -6px 14px rgba(31,31,85,.08);
+    padding-bottom:calc(14px + env(safe-area-inset-bottom));border-radius:0 0 16px 16px;}
+}
+/* Lot 1 — libellé visible au-dessus des champs Quantité et Prix. */
+@media (max-width:480px){
+  .libelle-champ-mobile{display:block;font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:3px;text-align:left;}
+}
+/* Lot 2 — Devis & factures : une carte par document, actions en dessous (40 px). */
+@media (max-width:600px){
+  .doc-table-head{display:none;}
+  .doc-table-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"num montant" "client statut" "type date" "actions actions";row-gap:6px;padding:12px;}
+  .doc-table-row > :nth-child(1){grid-area:num;}
+  .doc-table-row > :nth-child(2){grid-area:type;}
+  .doc-table-row > :nth-child(3){grid-area:date;display:block;text-align:right;font-size:12px;color:var(--text-muted);}
+  .doc-table-row > :nth-child(4){grid-area:client;min-width:0;overflow-wrap:anywhere;}
+  .doc-table-row > :nth-child(5){grid-area:montant;text-align:right;white-space:nowrap;}
+  .doc-table-row > :nth-child(6){display:none;}
+  .doc-table-row > :nth-child(7){grid-area:statut;justify-self:end;}
+  .doc-table-row > :nth-child(8){grid-area:actions;}
+  .doc-actions-col{justify-content:flex-start;flex-wrap:wrap;gap:8px;border-top:1px dashed var(--border);padding-top:8px;}
+  .doc-icon-btn{width:40px;height:40px;}
+}
+/* Lot 2 — Aujourd'hui : liste « Priorités » sans débordement, titre sur plusieurs lignes. */
+@media (max-width:600px){
+  .priority-card{padding:14px;}
+  .priority-card-head{display:none;}
+  .priority-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"prio delai" "titre titre" "montant montant";row-gap:4px;padding:10px 12px;}
+  .priority-row > :nth-child(1){grid-area:prio;}
+  .priority-row > :nth-child(2){grid-area:titre;min-width:0;}
+  .priority-row > :nth-child(4){grid-area:montant;text-align:left;}
+  .priority-row > :nth-child(5){grid-area:delai;text-align:right;}
+  .priority-task-title,.priority-task-client{white-space:normal;overflow-wrap:anywhere;}
+}
+/* Lot 2 — cartes d'indicateurs : le montant reste dans la carte. */
+@media (max-width:600px){
+  .kpi-card > div:last-child{min-width:0;}
+  .kpi-value{font-size:clamp(16px,4.8vw,22px);overflow-wrap:anywhere;line-height:1.2;}
+}
+@media (max-width:400px){
+  .kpi-card{padding:12px;gap:8px;}
+  .kpi-icon{display:none;}
+}
+/* Lot 2 — bouton « × » des fenêtres : zone tactile de 44 × 44 px. */
+@media (max-width:600px){
+  .modal-close{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;margin:-10px -12px -10px 0;}
+}
+/* Lot 3 — champs en 16 px minimum (pas de zoom automatique sur iPhone).
+   Le champ PIN garde ses grands chiffres ; cases à cocher et fichiers exclus. */
+@media (max-width:600px){
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not(#loginPinInput),
+  select,textarea{font-size:16px !important;}
+}
+/* Lot 3 — boutons des cartes de tâche : 40 px de haut minimum. */
+@media (max-width:600px){
+  .tache-btn{min-height:40px;}
+  .tache-menu-btn{width:40px;height:40px;}
+}
+/* Lot 3 — bandeau d'Aujourd'hui plus compact. */
+@media (max-width:600px){
+  .aj-banner{padding:16px;margin-bottom:14px;gap:12px;}
+  .aj-banner-title{font-size:18px;}
+  .aj-banner-avatar{width:40px;height:40px;font-size:14px;}
+  .aj-banner-watermark{font-size:80px;}
+  .aj-btn{padding:9px 12px;}
+}
 </style>
 </head>
 <body>
@@ -949,7 +1028,7 @@ button.suivi-pastille{cursor:pointer;}
       </div>
       <div id="loginAgentRole"
         style="font-size:13px;color:#9CA3AF;margin-bottom:20px;"></div>
-      <input id="loginPinInput" type="password" maxlength="4"
+      <input id="loginPinInput" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off"
         placeholder="● ● ● ●"
         style="width:100%;box-sizing:border-box;padding:14px;
         border:2px solid #E5E7EB;border-radius:12px;font-size:24px;
@@ -2018,6 +2097,21 @@ button.suivi-pastille{cursor:pointer;}
   </div>
 </div>
 
+<!-- Après enregistrement : bouton qui ouvre l'aperçu (clic direct de l'utilisateur) -->
+<div id="modalApercuPret" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header"><h3 id="apTitre">Enregistré</h3><button class="modal-close" onclick="closeModal('modalApercuPret')">×</button></div>
+    <div class="modal-body">
+      <div class="apercu-pret">
+        <i class="ti ti-circle-check"></i>
+        <p id="apMessage"></p>
+        <button class="btn btn-primary apercu-pret-btn" onclick="lancerApercuPret()"><i class="ti ti-printer"></i> <span id="apBoutonTexte">Voir / Imprimer</span></button>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalApercuPret')">Fermer</button></div>
+  </div>
+</div>
+
 <div id="modalImportCSV" class="modal-overlay">
   <div class="modal-card modal-card-lg">
     <div class="modal-header"><h3>Importer des articles (CSV)</h3><button class="modal-close" onclick="closeModal('modalImportCSV')">×</button></div>
@@ -2846,8 +2940,8 @@ function renderLignesTache() {
     }
     return '<div class="tache-ligne-row">'
       + celluleService
-      + '<input type="number" min="1" step="1" value="' + (l.quantite != null ? l.quantite : 1) + '" oninput="modifierQteLigneTache(' + i + ',this.value)">'
-      + '<div class="tache-ligne-prix-wrap"><input type="number" min="0" value="' + (l.prix_unitaire != null ? l.prix_unitaire : 0) + '" oninput="modifierPrixLigneTache(' + i + ',this.value)">' + badgeGrille + '</div>'
+      + '<div class="tache-ligne-qte-wrap"><label class="libelle-champ-mobile">Quantité</label><input type="number" min="1" step="1" placeholder="Quantité" value="' + (l.quantite != null ? l.quantite : 1) + '" oninput="modifierQteLigneTache(' + i + ',this.value)"></div>'
+      + '<div class="tache-ligne-prix-wrap"><label class="libelle-champ-mobile">Prix unitaire (GNF)</label><input type="number" min="0" placeholder="Prix unitaire (GNF)" value="' + (l.prix_unitaire != null ? l.prix_unitaire : 0) + '" oninput="modifierPrixLigneTache(' + i + ',this.value)">' + badgeGrille + '</div>'
       + '<div class="tache-ligne-total">' + fmtMontant(total) + '</div>'
       + '<button type="button" class="tache-ligne-del" onclick="supprimerLigneTache(' + i + ')"><i class="ti ti-trash"></i></button>'
       + '</div>';
@@ -3600,9 +3694,9 @@ function renderDocLignes() {
       : '<input type="text" value="' + esc(l.prestation) + '" placeholder="Désignation de la prestation" oninput="modifierLignePrestation(' + i + ',this.value)" style="width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;">';
     return '<div class="doc-line-row">'
       + '<div>' + premiereColonne + '</div>'
-      + '<div><input type="number" min="0" value="' + (l.qte != null ? l.qte : 1) + '" oninput="modifierLigneQte(' + i + ',this.value)" style="width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;text-align:right;">'
+      + '<div><label class="libelle-champ-mobile">Quantité</label><input type="number" min="0" placeholder="Quantité" value="' + (l.qte != null ? l.qte : 1) + '" oninput="modifierLigneQte(' + i + ',this.value)" style="width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;text-align:right;">'
       + (l.unite ? '<div style="font-size:9px;color:var(--text-muted);text-align:right;">' + esc(l.unite) + '</div>' : '') + '</div>'
-      + '<input type="number" min="0" value="' + (l.prix != null ? l.prix : 0) + '" oninput="modifierLignePrix(' + i + ',this.value)">'
+      + '<div><label class="libelle-champ-mobile">Prix unitaire (GNF)</label><input type="number" min="0" placeholder="Prix unitaire (GNF)" value="' + (l.prix != null ? l.prix : 0) + '" oninput="modifierLignePrix(' + i + ',this.value)"></div>'
       + '<div class="doc-line-total">' + fmtMontant(total) + '</div>'
       + '<button class="doc-line-del" onclick="supprimerLigne(' + i + ')"><i class="ti ti-trash"></i></button>'
       + '</div>';
@@ -3825,7 +3919,9 @@ async function saveDocument() {
     loadTaches();
     updateSidebarBadge();
     rafraichirVuesArgent();
-    printDocument(docId);
+    const libelleDoc = libelleCourtType(docType) + ' ' + numero;
+    proposerApercu(libelleDoc + ' enregistrée', 'Le document est enregistré. Ouvrez l\'aperçu pour l\'imprimer ou l\'enregistrer en PDF.',
+      'Voir / Imprimer', function() { printDocument(docId); });
   } catch (e) {
     errEl.textContent = 'Erreur: ' + e.message;
     errEl.classList.remove('hidden');
@@ -3948,12 +4044,35 @@ async function annulerDocument(id) {
 /* ── APERÇU IMPRIMABLE ── */
 async function printDocument(id) {
   let doc = docsCache.find(function(d) { return d.id === id; });
-  if (!doc) {
-    const { data } = await sb.from('yc_documents').select('*').eq('id', id).single();
-    doc = data;
-  }
-  if (!doc) { showToast('Document introuvable.', 'error'); return; }
-  genererFenetreImpression(doc, false);
+  if (doc) { genererFenetreImpression(doc, false); return; }
+  // Document pas encore chargé : on ouvre la fenêtre TOUT DE SUITE (dans le
+  // clic), puis on la remplit après la lecture en base. Sinon, le navigateur
+  // d'un téléphone peut bloquer une fenêtre ouverte après un échange réseau.
+  const win = window.open('', '_blank');
+  if (!win) { showToast('Le navigateur a bloqué l\'ouverture de la fenêtre d\'aperçu.', 'error'); return; }
+  win.document.write('<p style="font-family:system-ui,sans-serif;padding:24px;color:#555;">Chargement du document…</p>');
+  const { data } = await sb.from('yc_documents').select('*').eq('id', id).single();
+  doc = data;
+  if (!doc) { win.close(); showToast('Document introuvable.', 'error'); return; }
+  genererFenetreImpression(doc, false, win);
+}
+
+/* Après un enregistrement : confirmation avec un grand bouton « Voir /
+   Imprimer ». C'est ce clic qui ouvre l'aperçu (fenêtre ouverte directement
+   par l'utilisateur, jamais bloquée par le navigateur). */
+let _actionApercuPret = null;
+function proposerApercu(titre, message, libelleBouton, action) {
+  _actionApercuPret = action;
+  document.getElementById('apTitre').textContent = titre;
+  document.getElementById('apMessage').textContent = message;
+  document.getElementById('apBoutonTexte').textContent = libelleBouton || 'Voir / Imprimer';
+  openModal('modalApercuPret');
+}
+function lancerApercuPret() {
+  const action = _actionApercuPret;
+  _actionApercuPret = null;
+  closeModal('modalApercuPret');
+  if (action) action();
 }
 
 function apercuDocumentBrouillon() {
@@ -4197,7 +4316,7 @@ function construireHtmlDocument(doc, brouillon, paramsSource, avecBarreImpressio
     ? '<div class="watermark">BROUILLON</div>'
     : (facturePayee ? '<div class="watermark" style="color:rgba(100,100,130,.1);">ACQUITTÉE</div>' : '');
 
-  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(libelle) + ' ' + esc(doc.numero) + ' — ' + esc(enseigne) + '</title>'
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8">' + (avecBarreImpression ? META_APERCU_MOBILE : '') + '<title>' + esc(libelle) + ' ' + esc(doc.numero) + ' — ' + esc(enseigne) + '</title>'
     + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
     + '<link rel="preconnect" href="https://fonts.googleapis.com">'
     + '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'
@@ -4239,15 +4358,24 @@ function construireHtmlDocument(doc, brouillon, paramsSource, avecBarreImpressio
     + '</body></html>';
 }
 
+/* Aperçu sur téléphone : la feuille (A4 / A5) est ramenée à la largeur de l'écran
+   avec la propriété zoom, À L'ÉCRAN SEULEMENT ; l'impression et le PDF restent
+   au format réel (@media print : zoom 1). Sans effet sur un écran d'ordinateur. */
+const META_APERCU_MOBILE = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+const SCRIPT_APERCU_MOBILE = '<script>(function(){function ajuster(){var w=document.documentElement.clientWidth;'
+  + 'document.querySelectorAll(".feuille").forEach(function(f){f.style.zoom="";var l=f.offsetWidth;if(l&&w<l+24){f.style.zoom=((w-16)/l).toFixed(3);}});}'
+  + 'document.addEventListener("DOMContentLoaded",ajuster);window.addEventListener("load",ajuster);window.addEventListener("resize",ajuster);})();<\/script>';
 const BARRE_IMPRESSION_STYLE = '.barre-impression{position:sticky;top:0;background:#1F1F55;color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;font-family:Inter,system-ui,sans-serif;z-index:999;}'
   + '.barre-impression button{background:#E85D04;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;}'
   + '.barre-impression span{font-size:11.5px;color:#C6C6E0;}'
-  + '@media print{.barre-impression{display:none;}}';
+  + '@media screen and (max-width:700px){.barre-impression{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;}'
+  + '.barre-impression button{width:100%;padding:14px 16px;font-size:16px;border-radius:10px;}.barre-impression span{text-align:center;font-size:11px;}}'
+  + '@media print{.barre-impression{display:none;}.feuille{zoom:1!important;}}';
 const BARRE_IMPRESSION_HTML = '<div class="barre-impression"><button onclick="window.print()">Imprimer / PDF</button>'
-  + '<span>Astuce : décochez « En-têtes et pieds de page » dans les options d\'impression.</span></div>';
+  + '<span>Astuce : décochez « En-têtes et pieds de page » dans les options d\'impression.</span></div>' + SCRIPT_APERCU_MOBILE;
 
-function genererFenetreImpression(doc, brouillon) {
-  const win = window.open('', '_blank');
+function genererFenetreImpression(doc, brouillon, fenetreExistante) {
+  const win = fenetreExistante || window.open('', '_blank');
   if (!win) { showToast('Le navigateur a bloqué l\'ouverture de la fenêtre d\'aperçu.', 'error'); return; }
   const html = construireHtmlDocument(doc, brouillon, null, true);
   win.document.open();
@@ -4349,7 +4477,7 @@ const STYLE_IMPRESSION_RECU = '@page{size:A5;margin:15mm;}'
 
 function construireBarreImpressionRecu() {
   return '<div class="barre-impression"><button onclick="window.print()">Imprimer / PDF</button>'
-    + '<span>Astuce : décochez « En-têtes et pieds de page » dans les options d\'impression.</span></div>';
+    + '<span>Astuce : décochez « En-têtes et pieds de page » dans les options d\'impression.</span></div>' + SCRIPT_APERCU_MOBILE;
 }
 
 function calculerProchainNumeroRec() {
@@ -4405,7 +4533,7 @@ function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePai
     ? '<div class="rec-versement-row"><span>2ème tranche due le</span><span style="color:' + COULEUR_AMBER + ';font-weight:600;">' + (apprenant.tranche2_date ? new Date(apprenant.tranche2_date + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—') + '</span></div>'
     : '';
 
-  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ' + esc(numero) + ' — IFP YOUMMA</title>'
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8">' + META_APERCU_MOBILE + '<title>Reçu ' + esc(numero) + ' — IFP YOUMMA</title>'
     + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
     + '<link rel="preconnect" href="https://fonts.googleapis.com">'
     + '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'
@@ -4535,12 +4663,12 @@ function construireHtmlCatalogueFormations(formations) {
     + '<li>TVA non applicable — IFP YOUMMA est un organisme de formation professionnelle.</li>'
     + '</ul></div>';
 
-  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Catalogue des formations — IFP YOUMMA</title>'
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8">' + META_APERCU_MOBILE + '<title>Catalogue des formations — IFP YOUMMA</title>'
     + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
     + '<link rel="preconnect" href="https://fonts.googleapis.com">'
     + '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'
     + '<style>' + STYLE_IMPRESSION_CATALOGUE + BARRE_IMPRESSION_STYLE + '</style></head><body>'
-    + '<div class="barre-impression"><button onclick="window.print()">Imprimer / PDF</button><span>Astuce : décochez « En-têtes et pieds de page » dans les options d\'impression.</span></div>'
+    + '<div class="barre-impression"><button onclick="window.print()">Imprimer / PDF</button><span>Astuce : décochez « En-têtes et pieds de page » dans les options d\'impression.</span></div>' + SCRIPT_APERCU_MOBILE
     + '<div class="feuille">'
     + '<div class="cat-entete">'
     + logoHtml
@@ -5514,7 +5642,9 @@ async function inscrireApprenant() {
   rafraichirVuesArgent();
   chargerApprenants();
   loadFormations();
-  imprimerRecuVersement(data, formationCourante, calc.t1, modePaiementT1, true, { nom: session.nom, role: session.role });
+  const formationRecu = formationCourante, auteurRecu = { nom: session.nom, role: session.role };
+  proposerApercu('Apprenant inscrit', 'L\'inscription et le versement sont enregistrés. Ouvrez le reçu pour l\'imprimer ou l\'enregistrer en PDF.',
+    'Voir / Imprimer le reçu', function() { imprimerRecuVersement(data, formationRecu, calc.t1, modePaiementT1, true, auteurRecu); });
 }
 
 function openModalPaiement(id) {
@@ -5558,10 +5688,15 @@ async function enregistrerPaiementApprenant() {
   chargerApprenants();
   loadFormations();
   const apprenantMisAJour = Object.assign({}, a, payload);
-  imprimerRecuVersement(apprenantMisAJour, formationDuPaiement, montant, modePaiement, false, { nom: session.nom, role: session.role });
+  const auteurRecu = { nom: session.nom, role: session.role };
+  proposerApercu('Versement enregistré', 'Le versement est enregistré. Ouvrez le reçu pour l\'imprimer ou l\'enregistrer en PDF.',
+    'Voir / Imprimer le reçu', function() { imprimerRecuVersement(apprenantMisAJour, formationDuPaiement, montant, modePaiement, false, auteurRecu); });
 }
 
 async function reimprimerRecu(id) {
+  // Données déjà chargées : ouverture immédiate, dans le clic (pas de blocage sur téléphone).
+  const enCache = apprenantsCourants.find(function(x) { return x.id === id; });
+  if (enCache) { imprimerRecuVersement(enCache, formationCourante, enCache.montant_paye, null, false); return; }
   const { data: a } = await sb.from('yc_apprenants').select('*').eq('id', id).single();
   if (!a) return;
   imprimerRecuVersement(a, formationCourante, a.montant_paye, null, false);
