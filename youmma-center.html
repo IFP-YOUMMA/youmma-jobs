@@ -6031,9 +6031,9 @@ function setContactsTab(tab) {
 
 /* ── MEILLEURS CLIENTS ──
    Classement calculé à partir des tâches (montant total), regroupées par
-   client : même numéro normalisé OU même nom normalisé. Pour ce classement
-   uniquement, deux contacts du même nom comptent comme un seul client
-   (ex. une école avec deux numéros). yc_contacts n'est pas modifié. */
+   client selon le NOM normalisé (le numéro ne sert de clé que si le nom est
+   vide). Le téléphone rattache seulement les contacts, il ne fusionne jamais
+   deux noms différents. yc_contacts n'est pas modifié. */
 const MC_PERIODES = { '12m': '12 derniers mois', annee: 'Année en cours', '3m': '3 derniers mois', tout: 'Toute la période' };
 const MC_SEGMENTS = {
   gros: { libelle: 'Gros clients', classe: 'seg-gros', part: '20 % du haut du classement' },
@@ -6080,66 +6080,67 @@ function debutPeriodeMeilleursClients(periode) {
   return d;
 }
 
-/* Regroupement par union de tâches et de contacts partageant un numéro
-   normalisé valide ou un nom normalisé. Les contacts servent de « pont »
-   (un contact relie ses tâches par numéro et ses tâches par nom). */
+/* Regroupement par NOM : la clé d'un client est son nom normalisé
+   (minuscules, sans accents, espaces réduits). Le téléphone ne fusionne
+   jamais deux noms différents : il sert uniquement à rattacher des contacts
+   (« Contacts rattachés »). Si le nom est vide, le numéro normalisé sert de
+   clé de secours. yc_contacts n'est pas modifié. */
 function construireClassementClients(taches, contacts, periode, tri) {
   const debut = debutPeriodeMeilleursClients(periode);
-  const noeuds = [];
+  const groupes = {};
   (taches || []).forEach(function(t) {
     if (t.statut === 'annule') return; // aucune tâche annulée en base aujourd'hui (elles sont supprimées)
-    const cle = cleNomContact(t.client_nom);
-    if (!cle) return;
     const d = t.date_creation ? new Date(t.date_creation) : null;
-    noeuds.push({ genre: 'tache', cle: cle, norm: normaliserTelephoneContact(t.client_telephone).norm, nom: String(t.client_nom).trim(),
-      montant: Number(t.montant || 0), date: d && !isNaN(d.getTime()) ? d : null });
+    const date = d && !isNaN(d.getTime()) ? d : null;
+    if (debut && (!date || date < debut)) return; // hors période
+    const norm = normaliserTelephoneContact(t.client_telephone).norm;
+    const cleNom = cleNomContact(t.client_nom);
+    const cle = cleNom ? 'nom:' + cleNom : (norm ? 'tel:' + norm : null);
+    if (!cle) return;
+    const g = groupes[cle] || (groupes[cle] = { cle: cle, cleNom: cleNom, taches: [], norms: {} });
+    g.taches.push({ nom: String(t.client_nom || '').trim(), montant: Number(t.montant || 0), date: date });
+    if (norm) g.norms[norm] = true;
   });
+
+  // Contacts rattachés : même nom normalisé, ou numéro présent dans les tâches du client.
+  const contactsParNom = {}, contactsParNorm = {};
   (contacts || []).forEach(function(c) {
-    const cle = cleNomContact(c.nom);
-    if (!cle && !c.telephone_norm) return;
-    noeuds.push({ genre: 'contact', cle: cle, norm: c.telephone_norm || null, contact: c });
-  });
-  const parent = noeuds.map(function(_, i) { return i; });
-  const racine = function(i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
-  const unir = function(a, b) { a = racine(a); b = racine(b); if (a !== b) parent[b] = a; };
-  const premierNorm = {}, premierNom = {};
-  noeuds.forEach(function(n, i) {
-    if (n.norm) { if (premierNorm[n.norm] == null) premierNorm[n.norm] = i; else unir(premierNorm[n.norm], i); }
-    if (n.cle) { if (premierNom[n.cle] == null) premierNom[n.cle] = i; else unir(premierNom[n.cle], i); }
+    const cn = cleNomContact(c.nom);
+    if (cn) (contactsParNom[cn] = contactsParNom[cn] || []).push(c);
+    if (c.telephone_norm) (contactsParNorm[c.telephone_norm] = contactsParNorm[c.telephone_norm] || []).push(c);
   });
 
-  const groupes = {};
-  noeuds.forEach(function(n, i) {
-    const r = racine(i);
-    const g = groupes[r] || (groupes[r] = { taches: [], contacts: [], normsTaches: {} });
-    if (n.genre === 'contact') g.contacts.push(n.contact);
-    else {
-      if (debut && (!n.date || n.date < debut)) return; // hors période
-      g.taches.push(n);
-      if (n.norm) g.normsTaches[n.norm] = true;
-    }
-  });
+  const clients = Object.keys(groupes).map(function(k) {
+    const g = groupes[k];
+    const rattaches = [], vus = {};
+    const ajouter = function(c) { if (!vus[c.id]) { vus[c.id] = true; rattaches.push(c); } };
+    if (g.cleNom) (contactsParNom[g.cleNom] || []).forEach(ajouter);
+    Object.keys(g.norms).forEach(function(n) { (contactsParNorm[n] || []).forEach(ajouter); });
 
-  const clients = Object.keys(groupes).map(function(k) { return groupes[k]; }).filter(function(g) { return g.taches.length; }).map(function(g) {
-    // Nom affiché : celui qui revient le plus souvent dans les tâches (le plus récent en cas d'égalité).
-    const freq = {};
-    let nomAffiche = '', meilleur = -1, dernier = null, ca = 0;
+    let ca = 0, dernier = null;
     g.taches.forEach(function(t) {
       ca += t.montant;
       if (t.date && (!dernier || t.date > dernier)) dernier = t.date;
     });
+    // Nom affiché : celui qui revient le plus souvent (le plus récent en cas d'égalité).
+    const freq = {};
+    let nomAffiche = '', meilleur = -1;
     g.taches.slice().sort(function(a, b) { return (a.date ? a.date.getTime() : 0) - (b.date ? b.date.getTime() : 0); }).forEach(function(t) {
-      freq[t.nom] = (freq[t.nom] || 0) + 1;
-      if (freq[t.nom] >= meilleur) { meilleur = freq[t.nom]; nomAffiche = t.nom; }
+      const nom = t.nom || afficherTelephoneContact(k.slice(4));
+      freq[nom] = (freq[nom] || 0) + 1;
+      if (freq[nom] >= meilleur) { meilleur = freq[nom]; nomAffiche = nom; }
     });
-    const typesSpeciaux = g.contacts.map(function(c) { return c.type; }).filter(function(t) { return t && t !== 'client'; });
+    // Type : d'abord celui des contacts du même nom, sinon celui des contacts rattachés par numéro.
+    const memeNom = g.cleNom ? (contactsParNom[g.cleNom] || []) : [];
+    const typesDe = function(liste) { return liste.map(function(c) { return c.type; }).filter(function(t) { return t && t !== 'client'; }); };
+    const types = typesDe(memeNom).length ? typesDe(memeNom) : typesDe(rattaches);
     const normsContacts = {};
-    g.contacts.forEach(function(c) { if (c.telephone_norm) normsContacts[c.telephone_norm] = true; });
+    rattaches.forEach(function(c) { if (c.telephone_norm) normsContacts[c.telephone_norm] = true; });
     return {
       nom: nomAffiche,
-      type: typesSpeciaux.indexOf('ecole') !== -1 ? 'ecole' : (typesSpeciaux.indexOf('entreprise') !== -1 ? 'entreprise' : (typesSpeciaux[0] || 'client')),
-      contacts: g.contacts,
-      autresNumeros: Object.keys(g.normsTaches).filter(function(n) { return !normsContacts[n]; }),
+      type: types.indexOf('ecole') !== -1 ? 'ecole' : (types.indexOf('entreprise') !== -1 ? 'entreprise' : (types[0] || 'client')),
+      contacts: rattaches,
+      autresNumeros: Object.keys(g.norms).filter(function(n) { return !normsContacts[n]; }),
       passages: g.taches.length,
       ca: ca,
       dernier: dernier,
@@ -6196,7 +6197,7 @@ function renderMeilleursClients() {
   html += '<div class="mc-liste"><div class="mc-row mc-entete"><div>Rang</div><div>Client</div><div>Contacts rattachés</div><div style="text-align:right;">Passages</div><div style="text-align:right;">Chiffre d\'affaires</div><div style="text-align:right;">Dernier passage</div></div>'
     + clients.map(renderLigneMeilleurClient).join('') + '</div>';
   html += '<p class="mc-note">Classement ' + (mcTri === 'ca' ? 'par chiffre d\'affaires' : 'par fréquence') + ' sur « ' + esc(MC_PERIODES[periode]) + ' ». Les segments suivent ce classement. '
-    + 'Chiffre d\'affaires = montant total des tâches (pas seulement l\'acompte), selon leur date de création. Deux contacts portant le même nom comptent ici comme un seul client.</p>';
+    + 'Chiffre d\'affaires = montant total des tâches (pas seulement l\'acompte), selon leur date de création. Clients regroupés par nom : le téléphone sert seulement à rattacher les contacts.</p>';
   cont.innerHTML = html;
 }
 
