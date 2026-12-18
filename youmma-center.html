@@ -1060,6 +1060,10 @@ button.suivi-pastille{cursor:pointer;}
   .aj-banner-watermark{font-size:80px;}
   .aj-btn{padding:9px 12px;}
 }
+/* Fiche de formation : boutons de la ligne apprenant utilisables au doigt. */
+@media (max-width:600px){
+  .apprenant-actions .btn{min-height:44px;}
+}
 </style>
 </head>
 <body>
@@ -1790,6 +1794,16 @@ button.suivi-pastille{cursor:pointer;}
             <div id="paramFicheErreur" class="form-error hidden"></div>
             <button class="btn btn-primary" onclick="saveParametresFiche()"><i class="ti ti-device-floppy"></i> Enregistrer</button>
           </div>
+          <div class="card" style="margin-top:16px;">
+            <h3 style="margin:0 0 6px;font-size:15px;">Fiche de formation (apprenant)</h3>
+            <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">Textes imprimés sur la « Fiche de formation » remise à l'apprenant après son inscription (Formations → apprenant → Fiche de formation). Un champ vide reprend le texte par défaut.</p>
+            <div class="form-row"><label>Mot de bienvenue</label><textarea id="paramFfBienvenue" rows="2"></textarea></div>
+            <div class="form-row"><label>Ce que nous vous garantissons</label><textarea id="paramFfGaranties" rows="3"></textarea></div>
+            <div class="form-row"><label>Ce que nous vous demandons</label><textarea id="paramFfDemandes" rows="3"></textarea></div>
+            <div class="form-row"><label>Report et remboursement</label><textarea id="paramFfReport" rows="2"></textarea></div>
+            <div id="paramFfErreur" class="form-error hidden"></div>
+            <button class="btn btn-primary" onclick="saveParametresFicheFormation()"><i class="ti ti-device-floppy"></i> Enregistrer</button>
+          </div>
         </div>
       </section>
 
@@ -1978,6 +1992,9 @@ button.suivi-pastille{cursor:pointer;}
         <div class="form-row"><label>Téléphone *</label><input type="tel" id="iTel"></div>
       </div>
       <div class="inscrire-section-titre">Formation</div>
+      <div class="form-row hidden" id="iBlocFormule"><label>Formule</label>
+        <select id="iFormule" onchange="majFormuleInscription()"><option value="groupe">En groupe</option><option value="individuel">Accompagnement personnalisé</option></select>
+      </div>
       <div class="form-row-2">
         <div class="form-row"><label>Durée totale (mois) *</label><input type="number" id="iDureeMois" min="0" step="0.5" oninput="majCalculsInscription()"></div>
         <div class="form-row"><label>Fréquence (séances/semaine) *</label><input type="number" id="iFrequenceSemaine" min="0" oninput="majCalculsInscription()"></div>
@@ -4981,6 +4998,11 @@ function remplirParamsFiche() {
   document.getElementById('paramFicheConditions').value = PARAMS.fiche_conditions || '';
   document.getElementById('paramFicheSeuil').value = PARAMS.fiche_seuil_dernieres_places != null && PARAMS.fiche_seuil_dernieres_places !== '' ? PARAMS.fiche_seuil_dernieres_places : 3;
   document.getElementById('paramFicheErreur').classList.add('hidden');
+  document.getElementById('paramFfBienvenue').value = texteFicheFormation('fiche_formation_bienvenue');
+  document.getElementById('paramFfGaranties').value = texteFicheFormation('fiche_formation_garanties');
+  document.getElementById('paramFfDemandes').value = texteFicheFormation('fiche_formation_demandes');
+  document.getElementById('paramFfReport').value = texteFicheFormation('fiche_formation_report');
+  document.getElementById('paramFfErreur').classList.add('hidden');
 }
 
 async function saveParametresFiche() {
@@ -4999,6 +5021,244 @@ async function saveParametresFiche() {
   rows.forEach(function(r) { PARAMS[r.cle] = r.valeur; });
   errEl.classList.add('hidden');
   showToast('Fiche d\'information : textes enregistrés ✅');
+}
+
+/* ── FICHE DE FORMATION (remise à l'apprenant après l'inscription) ──
+   Ce n'est pas un reçu : aucun numéro de reçu n'est attribué ni affiché.
+   Statuts de paiement calculés d'après montant_total, montant_paye et
+   tranche1_date. Même en-tête IFP YOUMMA que la Fiche d'information. */
+const FICHE_FORMATION_DEFAUTS = {
+  fiche_formation_bienvenue: 'Bienvenue à l\'IFP YOUMMA, votre place est réservée.',
+  fiche_formation_garanties: 'Un formateur qualifié, des séances aux horaires indiqués, une évaluation finale et une attestation IFP YOUMMA.',
+  fiche_formation_demandes: 'Présence d\'au moins 95 %, ponctualité, respect du règlement et paiement du solde à l\'échéance.',
+  fiche_formation_report: 'Report possible avant le début de la formation. Aucun remboursement après le démarrage, sauf cas de force majeure.',
+};
+const FICHE_FORMATION_PIED = 'YOUMMA SARLU · Siège social : Quartier Lambanyi, Commune de Ratoma, Conakry · TVA non applicable · IFP YOUMMA est un organisme de formation professionnelle';
+const FICHE_FORMATION_LIEU = 'Centre YOUMMA, Djoumayah, Dubréka';
+
+function texteFicheFormation(cle) {
+  const v = PARAMS[cle];
+  return (v != null && String(v).trim() !== '') ? String(v) : FICHE_FORMATION_DEFAUTS[cle];
+}
+
+/* Une page A4 : marges réduites, blocs jamais coupés. */
+const STYLE_FICHE_FORMATION = STYLE_FICHE_INFORMATION
+  + '@page{size:A4;margin:11mm 13mm;}'
+  + 'body{font-size:10.5px;}'
+  + '.ff-entete-droite{font-size:10px;color:#333;text-align:right;margin-top:6px;line-height:1.6;}'
+  + '.ff-titre{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;}'
+  + '.ff-titre h1{margin:0;font-size:19px;letter-spacing:.03em;}'
+  + '.ff-titre-droite{text-align:right;font-size:10.5px;line-height:1.6;}'
+  + '.ff-bienvenue{margin:8px 0 12px;padding:7px 12px;background:#FFF7ED;border-left:3px solid #E85D04;font-size:11px;font-style:italic;}'
+  + '.ff-bloc{break-inside:avoid;page-break-inside:avoid;margin-bottom:11px;}'
+  + '.ff-h2{font-size:11.5px;font-weight:700;letter-spacing:.03em;margin:0 0 5px;padding-bottom:3px;border-bottom:1px solid #E3E4EC;}'
+  + '.ff-grille{display:grid;grid-template-columns:repeat(2,1fr);gap:3px 18px;}'
+  + '.ff-grille div{line-height:1.5;}'
+  + '.ff-lib{color:#6B6B8A;}'
+  + '.ff-badge{display:inline-block;color:#fff;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:1px;font-family:Inter,system-ui,sans-serif;}'
+  + '.ff-table{width:100%;border-collapse:collapse;}'
+  + '.ff-table th{color:#fff;font-size:10px;font-weight:600;text-align:left;padding:6px 9px;}'
+  + '.ff-table td{padding:6px 9px;border-bottom:1px solid #E3E4EC;}'
+  + '.ff-table .ff-total td{font-weight:700;border-bottom:none;background:#F4F4F8;}'
+  + '.ff-ok{color:#1E7D32;font-weight:700;}'
+  + '.ff-partiel{color:#854F0B;font-weight:700;}'
+  + '.ff-due{color:#A32D2D;font-weight:700;}'
+  + '.ff-note{font-size:9.5px;color:#6B6B8A;margin-top:4px;}'
+  + '.ff-engagements{display:grid;grid-template-columns:1fr 1fr;gap:10px;}'
+  + '.ff-engagement{border:1px solid #E3E4EC;border-radius:8px;padding:7px 10px;line-height:1.5;}'
+  + '.ff-engagement b{display:block;margin-bottom:2px;}'
+  + '.ff-report{margin-top:6px;font-size:10px;color:#444;}'
+  + '.ff-aide{border:1px solid #E3E4EC;border-radius:8px;padding:7px 10px;line-height:1.6;}'
+  + '.ff-signatures{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:4px;}'
+  + '.ff-signature{border-top:1px solid #1F1F55;padding-top:4px;margin-top:46px;font-size:10px;}'
+  + '.ff-pied{margin-top:10px;border-top:1px solid #E3E4EC;padding-top:6px;text-align:center;font-size:8.5px;color:#6B6B8A;line-height:1.5;}'
+  + '@media screen and (max-width:600px){.ff-engagements,.ff-grille{grid-template-columns:1fr;}}'
+  + '@media print{.feuille{padding:0;}}';
+
+function dateLongueFicheFormation(d) {
+  if (!d) return null;
+  const dt = (d instanceof Date) ? d : new Date(String(d).length === 10 ? d + 'T00:00:00' : d);
+  if (isNaN(dt.getTime())) return null;
+  return dt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* Avance = 50 % du prix convenu (même arrondi que l'inscription), solde = reste. */
+function paiementFicheFormation(a, f) {
+  const prix = Math.max(0, Number(a.montant_total || 0));
+  const paye = Math.max(0, Number(a.montant_paye || 0));
+  const avance = Math.round(prix * 0.5);
+  const solde = prix - avance;
+  const dateAvance = dateLongueFicheFormation(a.tranche1_date || a.created_at);
+  let etatAvance, etatSolde;
+  if (prix > 0 && paye >= avance) etatAvance = { cls: 'ff-ok', txt: 'Payée' + (a.tranche1_date ? ' · ' + dateLongueFicheFormation(a.tranche1_date) : '') };
+  else if (paye > 0) etatAvance = { cls: 'ff-partiel', txt: 'Partielle' };
+  else etatAvance = { cls: 'ff-due', txt: 'À payer' };
+  if (prix > 0 && paye >= prix) etatSolde = { cls: 'ff-ok', txt: 'Payé' };
+  else if (paye > avance) etatSolde = { cls: 'ff-partiel', txt: 'Partiel' };
+  else etatSolde = { cls: 'ff-due', txt: 'À payer' };
+  // Échéance du solde : début + la moitié de la durée, seulement si les deux sont connus.
+  const duree = Number(a.duree_mois || (f && f.duree_mois) || 0);
+  let dateSolde = null;
+  if (f && f.date_debut && duree > 0) {
+    const d = new Date(f.date_debut + 'T00:00:00');
+    d.setDate(d.getDate() + Math.round(duree * 30 / 2));
+    dateSolde = dateLongueFicheFormation(d);
+  }
+  return { prix: prix, paye: paye, avance: avance, solde: solde, reste: Math.max(0, prix - paye),
+    dateAvance: dateAvance, dateSolde: dateSolde, etatAvance: etatAvance, etatSolde: etatSolde };
+}
+
+function horairesFicheFormation(source) {
+  if (!source) return null;
+  const jours = (source.jours_formation || '').split(',').map(function(j) { return j.trim(); }).filter(Boolean).join(', ');
+  const heures = (source.heure_debut && source.heure_fin) ? formaterHeure(source.heure_debut) + '–' + formaterHeure(source.heure_fin) : '';
+  if (jours && heures) return jours + ' · ' + heures;
+  return jours || heures || null;
+}
+
+function construireHtmlFicheFormation(a, f, agentNom) {
+  const P = PARAMS;
+  const COULEUR_INDIGO = '#2D2D6B';
+  const COULEUR_ORANGE = '#E85D04';
+  const aConfirmer = '<span class="fi-discret">À confirmer</span>';
+  const val = function(v) { return (v != null && String(v).trim() !== '') ? esc(String(v)) : aConfirmer; };
+  const gnf = function(n) { return fmtMontant(n) + ' GNF'; };
+  const logoHtml = P.logo_url
+    ? '<div class="cat-logo"><img src="' + esc(P.logo_url) + '"></div>'
+    : '<div class="cat-logo" style="background:' + COULEUR_ORANGE + ';">YC</div>';
+  const rccm = P.rccm || 'GN.TCC.2025.B.00304';
+  const nif = P.nif || '836306043';
+  const individuel = a.formule === 'individuel';
+  const pay = paiementFicheFormation(a, f);
+  const h2 = function(t) { return '<div class="ff-h2" style="color:' + COULEUR_INDIGO + ';">' + t + '</div>'; };
+  const ligne = function(lib, v) { return '<div><span class="ff-lib">' + lib + ' :</span> ' + v + '</div>'; };
+
+  // 2. Formation choisie.
+  const badge = '<span class="ff-badge" style="background:' + (individuel ? COULEUR_ORANGE : COULEUR_INDIGO) + ';">'
+    + (individuel ? 'Accompagnement personnalisé' : 'En groupe') + '</span>';
+  const horaires = horairesFicheFormation(a) || horairesFicheFormation(f);
+  const duree = Number(a.duree_mois || f.duree_mois || 0);
+  let grilleFormation;
+  if (individuel) {
+    grilleFormation = ligne('Volume', f.heures_individuel ? esc(String(f.heures_individuel)) + ' heures' : aConfirmer)
+      + ligne('Rythme', horaires ? esc(horaires) : 'À convenir')
+      + ligne('Début', f.date_debut ? esc(dateLongueFicheFormation(f.date_debut)) : 'À convenir')
+      + ligne('Lieu', esc(FICHE_FORMATION_LIEU));
+  } else {
+    grilleFormation = ligne('Début', f.date_debut ? esc(dateLongueFicheFormation(f.date_debut)) : aConfirmer)
+      + ligne('Durée', duree > 0 ? esc(String(duree).replace('.', ',')) + ' mois' : aConfirmer)
+      + ligne('Horaires', val(horaires))
+      + ligne('Lieu', esc(FICHE_FORMATION_LIEU));
+  }
+
+  // 3. Paiement.
+  const montantOuAConfirmer = function(n) { return pay.prix > 0 ? gnf(n) : aConfirmer; };
+  const tarif = Number(individuel ? f.tarif_individuel : f.prix_total) || 0;
+  const notes = [];
+  if (tarif > 0 && pay.prix > 0 && tarif !== pay.prix) notes.push('Prix convenu à l\'inscription : ' + gnf(pay.prix) + ' (tarif affiché : ' + gnf(tarif) + ').');
+  notes.push('Versé à ce jour : ' + gnf(pay.paye) + '. Chaque versement fait l\'objet d\'un reçu numéroté, remis séparément.');
+  const tablePaiement = '<table class="ff-table"><thead><tr style="background:' + COULEUR_INDIGO + ';"><th>Échéance</th><th>Montant</th><th>Date</th><th>Statut</th></tr></thead><tbody>'
+    + '<tr><td>Avance à l\'inscription (50 %)</td><td style="white-space:nowrap;">' + montantOuAConfirmer(pay.avance) + '</td><td>' + val(pay.dateAvance) + '</td>'
+    + '<td class="' + pay.etatAvance.cls + '">' + esc(pay.etatAvance.txt) + '</td></tr>'
+    + '<tr><td>Solde, à partir de la mi-parcours</td><td style="white-space:nowrap;">' + montantOuAConfirmer(pay.solde) + '</td><td>' + val(pay.dateSolde) + '</td>'
+    + '<td class="' + pay.etatSolde.cls + '">' + esc(pay.etatSolde.txt) + '</td></tr>'
+    + '<tr class="ff-total"><td>Total de la formation</td><td style="white-space:nowrap;">' + montantOuAConfirmer(pay.prix) + '</td>'
+    + '<td colspan="2" class="' + (pay.reste > 0 ? 'ff-due' : 'ff-ok') + '">Reste à payer : ' + gnf(pay.reste) + '</td></tr>'
+    + '</tbody></table>'
+    + notes.map(function(n) { return '<div class="ff-note">' + esc(n) + '</div>'; }).join('');
+
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8">' + META_APERCU_MOBILE
+    + '<title>Fiche de formation ' + esc(a.numero_dossier || '') + ' — ' + esc(a.nom || '') + ' — IFP YOUMMA</title>'
+    + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
+    + '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    + '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'
+    + '<style>' + STYLE_FICHE_FORMATION + BARRE_IMPRESSION_STYLE + '</style></head><body>'
+    + BARRE_IMPRESSION_HTML
+    + '<div class="feuille">'
+    // 0. En-tête (copie de celui de la Fiche d'information).
+    + '<div class="cat-entete">' + logoHtml
+    + '<div style="flex:1;"><div class="cat-titre-inst"><span style="color:' + COULEUR_INDIGO + ';">IFP</span> <strong style="color:' + COULEUR_ORANGE + ';">YOUMMA</strong></div>'
+    + '<div class="cat-soustitre">Institut de Formation Professionnelle</div>'
+    + '<div class="cat-agence">Agence de YOUMMA SARLU · Dubréka, Guinée</div></div>'
+    + '<div class="ff-entete-droite"><div><strong>YOUMMA SARLU · Dubréka</strong></div><div>RCCM ' + esc(rccm) + ' · NIF ' + esc(nif) + '</div></div>'
+    + '</div>'
+    + '<div class="cat-filet" style="border-color:' + COULEUR_ORANGE + ';margin:10px 0 12px;"></div>'
+    // 1. Titre, dossier, bienvenue.
+    + '<div class="ff-titre"><h1 style="color:' + COULEUR_INDIGO + ';">FICHE DE FORMATION</h1>'
+    + '<div class="ff-titre-droite"><div><strong>Dossier N° ' + val(a.numero_dossier) + '</strong></div><div>Inscrit le ' + val(dateLongueFicheFormation(a.created_at)) + '</div></div></div>'
+    + '<div class="ff-bienvenue" style="color:' + COULEUR_INDIGO + ';">' + esc(texteFicheFormation('fiche_formation_bienvenue')) + '</div>'
+    // 2. Apprenant.
+    + '<div class="ff-bloc">' + h2('1. APPRENANT')
+    + '<div class="ff-grille">' + ligne('Nom et prénom', '<strong>' + val(a.nom) + '</strong>') + ligne('Téléphone', val(a.telephone)) + '</div></div>'
+    // 3. Formation choisie.
+    + '<div class="ff-bloc">' + h2('2. FORMATION CHOISIE')
+    + '<div style="margin-bottom:4px;"><strong style="font-size:12px;">' + val(f.intitule) + '</strong>' + badge + '</div>'
+    + '<div class="ff-grille">' + grilleFormation + '</div></div>'
+    // 4. Paiement.
+    + '<div class="ff-bloc">' + h2('3. PAIEMENT') + tablePaiement + '</div>'
+    // 5. Engagements.
+    + '<div class="ff-bloc">' + h2('4. VOS ENGAGEMENTS ET LES NÔTRES')
+    + '<div class="ff-engagements">'
+    + '<div class="ff-engagement"><b style="color:' + COULEUR_INDIGO + ';">Ce que nous vous garantissons</b>' + esc(texteFicheFormation('fiche_formation_garanties')) + '</div>'
+    + '<div class="ff-engagement"><b style="color:' + COULEUR_ORANGE + ';">Ce que nous vous demandons</b>' + esc(texteFicheFormation('fiche_formation_demandes')) + '</div>'
+    + '</div><div class="ff-report">' + esc(texteFicheFormation('fiche_formation_report')) + '</div></div>'
+    // 6. Besoin d'aide.
+    + '<div class="ff-bloc">' + h2('5. BESOIN D\'AIDE')
+    + '<div class="ff-aide">Une question, une absence à signaler ? WhatsApp <strong>+224 620 83 60 81</strong> · ' + esc(FICHE_FORMATION_LIEU) + ' · lundi au samedi, 8h00–18h30</div></div>'
+    // 7. Signatures.
+    + '<div class="ff-bloc ff-signatures">'
+    + '<div class="ff-signature">L\'apprenant (nom, date et signature)</div>'
+    + '<div class="ff-signature">Pour IFP YOUMMA · établi par ' + val(agentNom) + '</div>'
+    + '</div>'
+    // 8. Pied de page.
+    + '<div class="ff-pied">' + esc(FICHE_FORMATION_PIED) + '</div>'
+    + '</div></body></html>';
+}
+
+/* Bouton « Fiche de formation » de la ligne apprenant : données relues en base
+   (versements à jour), puis c'est le clic sur « Voir / Imprimer » qui ouvre l'aperçu. */
+async function genererFicheFormation(id) {
+  fermerMenusTaches();
+  showToast('Préparation de la fiche de formation…');
+  let a, f;
+  try {
+    const ra = await sb.from('yc_apprenants').select('*').eq('id', id).single();
+    if (ra.error) throw new Error(ra.error.message);
+    a = ra.data;
+    const rf = await sb.from('yc_formations').select('*').eq('id', a.formation_id).single();
+    if (rf.error) throw new Error(rf.error.message);
+    f = rf.data;
+  } catch (e) {
+    showToast('Fiche impossible à préparer : ' + e.message, 'error');
+    return;
+  }
+  // Agent : celui qui a inscrit l'apprenant s'il est connu, sinon l'utilisateur qui imprime.
+  const html = construireHtmlFicheFormation(a, f, a.inscrit_par || (session && session.nom) || '');
+  proposerApercu('Fiche de formation prête', 'Fiche de ' + (a.nom || 'l\'apprenant') + '. Ouvrez l\'aperçu pour l\'imprimer ou l\'enregistrer en PDF (A4).', 'Voir / Imprimer', function() {
+    const win = window.open('', '_blank');
+    if (!win) { showToast('Le navigateur a bloqué l\'ouverture de la fiche.', 'error'); return; }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  });
+}
+
+/* Paramètres → Fiche d'information → Fiche de formation (apprenant). */
+async function saveParametresFicheFormation() {
+  const errEl = document.getElementById('paramFfErreur');
+  if (!session || session.role !== 'gerant') { errEl.textContent = 'Réservé au gérant.'; errEl.classList.remove('hidden'); return; }
+  const rows = [
+    { cle: 'fiche_formation_bienvenue', valeur: document.getElementById('paramFfBienvenue').value.trim() },
+    { cle: 'fiche_formation_garanties', valeur: document.getElementById('paramFfGaranties').value.trim() },
+    { cle: 'fiche_formation_demandes', valeur: document.getElementById('paramFfDemandes').value.trim() },
+    { cle: 'fiche_formation_report', valeur: document.getElementById('paramFfReport').value.trim() },
+  ];
+  const { error } = await sb.from('yc_parametres').upsert(rows, { onConflict: 'cle' });
+  if (error) { errEl.textContent = 'Erreur : ' + error.message; errEl.classList.remove('hidden'); return; }
+  rows.forEach(function(r) { PARAMS[r.cle] = r.valeur; });
+  errEl.classList.add('hidden');
+  remplirParamsFiche();
+  showToast('Fiche de formation : textes enregistrés ✅');
 }
 
 /* ── PAGE : PARAMÈTRES ── */
@@ -5828,6 +6088,7 @@ function renderApprenantRow(a) {
     + '<td><div class="apprenant-actions"><button class="btn btn-sm" onclick="openModalPaiement(\'' + a.id + '\')"><i class="ti ti-cash"></i> Versement</button>'
     + '<button class="btn btn-sm btn-ghost" onclick="marquerPresence(\'' + a.id + '\')"><i class="ti ti-check"></i> Présence</button>'
     + '<button class="btn btn-sm btn-ghost" onclick="reimprimerRecu(\'' + a.id + '\')"><i class="ti ti-receipt"></i> Reçu</button>'
+    + '<button class="btn btn-sm btn-ghost" onclick="genererFicheFormation(\'' + a.id + '\')"><i class="ti ti-file-text"></i> Fiche de formation</button>'
     + '<div class="tache-menu"><button class="tache-menu-btn" onclick="toggleTacheMenu(event,\'' + a.id + '\')"><i class="ti ti-dots-vertical"></i></button><div class="tache-menu-dropdown" id="tacheMenu-' + a.id + '">' + menuItems + '</div></div>'
     + '</div></td>'
     + '</tr>';
@@ -5890,6 +6151,15 @@ function majCalculsInscription() {
   return { nbSeances: nbSeances, t1: t1, t2: t2, dateT2: dateT2 };
 }
 
+/* Formule choisie → prix convenu proposé : tarif groupe ou tarif individuel. */
+function majFormuleInscription() {
+  const f = formationCourante || {};
+  const individuel = document.getElementById('iFormule').value === 'individuel';
+  const prix = individuel ? f.tarif_individuel : f.prix_total;
+  document.getElementById('iMontantTotal').value = Number(prix) > 0 ? prix : '';
+  majCalculsInscription();
+}
+
 function openModalInscrire() {
   apprenantEnEdition = null;
   document.getElementById('iModalTitre').textContent = 'Inscrire un apprenant';
@@ -5902,6 +6172,9 @@ function openModalInscrire() {
   document.getElementById('iFrequenceSemaine').value = '';
   document.getElementById('iHeuresSeance').value = '';
   document.getElementById('iMontantTotal').value = formationCourante.prix_total || '';
+  // Formule : groupe par défaut ; accompagnement personnalisé proposé seulement si la formation l'offre.
+  document.getElementById('iFormule').value = 'groupe';
+  document.getElementById('iBlocFormule').classList.toggle('hidden', !formationCourante.individuel_actif);
   document.getElementById('iModePaiementT1').value = 'cash';
   document.getElementById('iHeureDebut').value = '';
   document.getElementById('iHeureFin').value = '';
@@ -5919,6 +6192,7 @@ function openModalModifierApprenant(id) {
   document.getElementById('iBtnSubmit').textContent = 'Enregistrer les modifications';
   document.getElementById('iSectionPaiementTitre').classList.add('hidden');
   document.getElementById('iSectionPaiement').classList.add('hidden');
+  document.getElementById('iBlocFormule').classList.add('hidden');
   document.getElementById('iNom').value = a.nom || '';
   document.getElementById('iTel').value = a.telephone || '';
   document.getElementById('iDureeMois').value = a.duree_mois || '';
@@ -5977,6 +6251,8 @@ async function inscrireApprenant() {
     tranche1_montant: calc.t1, tranche1_date: today(),
     tranche2_montant: calc.t2, tranche2_date: calc.dateT2.toISOString().slice(0, 10), tranche2_payee: false,
     nb_presences: 0, nb_seances_total: calc.nbSeances, statut_apprenant: 'inscrit', statut: 'actif',
+    formule: (formationCourante.individuel_actif && document.getElementById('iFormule').value === 'individuel') ? 'individuel' : 'groupe',
+    inscrit_par: session.nom || null,
   };
   const { data, error } = await sb.from('yc_apprenants').insert(payload).select().single();
   if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
