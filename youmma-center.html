@@ -680,6 +680,62 @@ button.suivi-pastille{cursor:pointer;}
   #page-tarifs .taches-header-right{width:100%;}
   #page-tarifs .taches-header-right select{flex:1;max-width:none;min-width:0;}
 }
+/* ---- Contacts & Campagnes (gérant) ---- */
+#page-contacts .param-tabs{margin-bottom:16px;}
+.contacts-outils{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.contacts-outils .doc-search-wrap{margin-top:0;flex:1 1 260px;}
+.contacts-sync{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px;}
+.contacts-sync.erreur{color:var(--red);}
+#contactsFiltres{flex-wrap:wrap;}
+#contactsFiltres .tf-segment{flex:1 1 auto;}
+.contacts-liste{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.contact-row{display:grid;grid-template-columns:38px minmax(0,1.6fr) 120px 130px 150px 34px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #EEEFF4;}
+.contact-row:first-child{border-top:none;}
+.contact-row.npc{background:#FAFAFC;}
+.contact-row.npc .contact-nom{color:var(--text-muted);}
+.contact-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;color:#fff;background:var(--indigo-dark,#1F1F55);}
+.contact-avatar.apprenant{background:var(--blue,#2563EB);}
+.contact-avatar.ecole,.contact-avatar.entreprise{background:var(--orange);}
+.contact-avatar.autre{background:#6B7280;}
+.contact-nom{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.contact-source{font-size:10px;font-weight:600;color:var(--text-light);border:1px solid var(--border);border-radius:8px;padding:0 6px;margin-left:6px;vertical-align:middle;}
+.contact-tel{font-size:12.5px;color:var(--text-muted);margin-top:2px;display:flex;align-items:center;gap:4px;}
+.contact-tel.invalide{color:#C2410C;font-weight:600;}
+.contact-passage{font-size:12px;color:var(--text-muted);line-height:1.35;}
+.contact-passage strong{display:block;color:var(--text);font-weight:500;}
+.contact-npc{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;user-select:none;}
+.contact-npc input{width:16px;height:16px;accent-color:var(--red);}
+.contacts-plus{display:flex;justify-content:center;padding:12px;border-top:1px solid #EEEFF4;}
+.contacts-bientot{background:var(--card);border:1px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;color:var(--text-muted);font-size:13px;}
+.contacts-bientot i{font-size:26px;display:block;margin-bottom:8px;color:var(--text-light);}
+.contact-tel-aide{font-size:11.5px;margin-top:4px;display:block;}
+.contact-tel-aide.ok{color:var(--green);}
+.contact-tel-aide.invalide{color:#C2410C;}
+.import-resume{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.import-resume span{font-size:12px;font-weight:600;padding:3px 10px;border-radius:10px;}
+.import-resume .creer{background:var(--green-bg);color:var(--green);}
+.import-resume .doublon{background:#F3F4F6;color:#6B7280;}
+.import-resume .invalide{background:#FFF7ED;color:#C2410C;}
+.import-apercu{max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:8px;}
+.import-apercu table{width:100%;border-collapse:collapse;font-size:12px;}
+.import-apercu th,.import-apercu td{padding:6px 8px;border-bottom:1px solid #EEEFF4;text-align:left;}
+.import-apercu th{background:var(--bg-page);font-weight:600;position:sticky;top:0;}
+.import-statut{font-weight:600;white-space:nowrap;}
+.import-statut.a_creer{color:var(--green);}
+.import-statut.doublon{color:#6B7280;}
+.import-statut.invalide{color:#C2410C;}
+@media (max-width:760px){
+  .contact-row{grid-template-columns:36px minmax(0,1fr) 34px;grid-template-areas:"av id edit" "av type type" "av passage passage" "av npc npc";row-gap:4px;}
+  .contact-row > .contact-avatar{grid-area:av;align-self:start;}
+  .contact-row > .contact-id{grid-area:id;}
+  .contact-row > .contact-type{grid-area:type;}
+  .contact-row > .contact-passage{grid-area:passage;}
+  .contact-row > .contact-npc{grid-area:npc;}
+  .contact-row > .tache-menu-btn{grid-area:edit;}
+  .contact-passage strong{display:inline;margin-left:4px;}
+  #page-contacts .taches-header-right{width:100%;}
+  #page-contacts .taches-header-right .btn{flex:1 1 auto;justify-content:center;}
+}
 /* ---- Nouvelle tâche : livraison estimée après la date promise ---- */
 .tache-date-alerte{display:flex;align-items:flex-start;gap:6px;margin-top:6px;padding:7px 10px;border-radius:8px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:12px;}
 
@@ -830,6 +886,7 @@ button.suivi-pastille{cursor:pointer;}
       <button class="nav-item" data-nav="tarifs" onclick="navigate('tarifs')"><i class="ti ti-tags"></i> Tarifs</button>
       <button class="nav-item restricted" data-nav="rapports" onclick="navigate('rapports')"><i class="ti ti-chart-bar"></i> Rapports</button>
       <button class="nav-item gerant-only" data-nav="agents" onclick="navigate('agents')"><i class="ti ti-users"></i> Agents</button>
+      <button class="nav-item gerant-only" data-nav="contacts" onclick="navigate('contacts')"><i class="ti ti-address-book"></i> Contacts &amp; Campagnes</button>
       <button class="nav-item gerant-only" data-nav="parametres" onclick="navigate('parametres')"><i class="ti ti-settings"></i> Paramètres</button>
     </nav>
     <div class="sidebar-user">
@@ -1124,6 +1181,47 @@ button.suivi-pastille{cursor:pointer;}
         </div>
         <div class="tarifs-note"><i class="ti ti-info-circle"></i> <span id="tarifsPubNote">Liste en lecture seule, pour renseigner les clients. Seul le gérant peut modifier les prix.</span></div>
         <div id="tarifsPubListe"></div>
+      </section>
+
+      <!-- PAGE : CONTACTS & CAMPAGNES (gérant) -->
+      <section id="page-contacts" class="page">
+        <div class="taches-header">
+          <div class="taches-header-left">
+            <div class="taches-header-icon"><i class="ti ti-address-book"></i></div>
+            <div>
+              <h2>Contacts &amp; Campagnes</h2>
+              <div class="taches-header-sub" id="contactsSousTitre">—</div>
+            </div>
+          </div>
+          <div class="taches-header-right">
+            <button class="btn btn-ghost" onclick="synchroniserContacts(true)"><i class="ti ti-refresh"></i> Mettre à jour depuis l'activité</button>
+            <button class="btn btn-ghost" onclick="openModalImportContacts()"><i class="ti ti-file-import"></i> Importer CSV</button>
+            <button class="btn btn-primary" onclick="openModalContact()"><i class="ti ti-user-plus"></i> Ajouter un contact</button>
+          </div>
+        </div>
+        <div class="param-tabs">
+          <button class="param-tab active" data-contacts-tab="contacts" onclick="setContactsTab('contacts')">Contacts</button>
+          <button class="param-tab" data-contacts-tab="meilleurs" onclick="setContactsTab('meilleurs')">Meilleurs clients</button>
+          <button class="param-tab" data-contacts-tab="campagnes" onclick="setContactsTab('campagnes')">Campagnes</button>
+        </div>
+
+        <div id="contactsPanel-contacts">
+          <div class="contacts-outils">
+            <div class="doc-search-wrap">
+              <i class="ti ti-search"></i>
+              <input type="text" id="contactsRecherche" placeholder="Rechercher par nom ou numéro…" oninput="contactsNbAffiches = 200; renderContacts()">
+            </div>
+            <div class="contacts-sync" id="contactsSyncStatut"></div>
+          </div>
+          <div class="tf-bar" id="contactsFiltres"></div>
+          <div id="contactsListe"></div>
+        </div>
+        <div id="contactsPanel-meilleurs" class="hidden">
+          <div class="contacts-bientot"><i class="ti ti-trophy"></i>Classement des meilleurs clients : disponible à l'étape suivante.</div>
+        </div>
+        <div id="contactsPanel-campagnes" class="hidden">
+          <div class="contacts-bientot"><i class="ti ti-brand-whatsapp"></i>Campagnes WhatsApp : disponibles à une prochaine étape.</div>
+        </div>
       </section>
 
       <!-- PAGE 7 : AGENTS -->
@@ -1686,6 +1784,42 @@ button.suivi-pastille{cursor:pointer;}
   </div>
 </div>
 
+<!-- Contacts : ajout / modification -->
+<div id="modalContact" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header"><h3 id="cTitre">Ajouter un contact</h3><button class="modal-close" onclick="closeModal('modalContact')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Nom *</label><input type="text" id="cNom" placeholder="Nom complet, ou nom de l'école / entreprise"></div>
+      <div class="form-row"><label>Téléphone</label><input type="tel" id="cTel" placeholder="621 23 45 67" oninput="majAideTelephoneContact()">
+        <small id="cTelAide" class="contact-tel-aide"></small></div>
+      <div class="form-row"><label>Type</label><select id="cType">
+        <option value="client">Client</option><option value="apprenant">Apprenant</option><option value="ecole">École</option>
+        <option value="entreprise">Entreprise</option><option value="autre">Autre</option>
+      </select></div>
+      <div class="form-row"><label>Notes</label><textarea id="cNotes" rows="3"></textarea></div>
+      <label class="contact-npc" style="margin-top:4px;"><input type="checkbox" id="cNePlus"> Ne plus contacter (exclu de toutes les campagnes)</label>
+      <div id="cInfo" style="font-size:11.5px;color:var(--text-light);margin-top:10px;"></div>
+      <div id="cErreur" class="form-error hidden"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalContact')">Annuler</button><button class="btn btn-primary" id="cBtnSubmit" onclick="saveContact()">Ajouter</button></div>
+  </div>
+</div>
+
+<!-- Contacts : import CSV avec aperçu -->
+<div id="modalImportContacts" class="modal-overlay">
+  <div class="modal-card modal-card-lg">
+    <div class="modal-header"><h3>Importer des contacts (CSV)</h3><button class="modal-close" onclick="closeModal('modalImportContacts')">×</button></div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">Colonnes attendues, avec une ligne d'en-tête : <code>nom;telephone;type</code> (séparateur <code>;</code> ou <code>,</code>). Types acceptés : client, apprenant, ecole, entreprise, autre (client si vide).</p>
+      <input type="file" id="importContactsFichier" accept=".csv,text/csv" onchange="lireCSVContacts(this)">
+      <div id="importContactsResume"></div>
+      <div id="importContactsApercu"></div>
+      <div id="importContactsErreur" class="form-error hidden"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalImportContacts')">Fermer</button><button class="btn btn-primary" id="importContactsBtn" onclick="importerContacts()" disabled>Importer</button></div>
+  </div>
+</div>
+
 <div id="modalImportCSV" class="modal-overlay">
   <div class="modal-card modal-card-lg">
     <div class="modal-header"><h3>Importer des articles (CSV)</h3><button class="modal-close" onclick="closeModal('modalImportCSV')">×</button></div>
@@ -1965,10 +2099,11 @@ function applyRoleVisibility() {
 const PAGE_LOADERS = {
   aujourdhui: loadAujourdhuiWrap, taches: loadTaches, caisse: loadCaisse, documents: loadDocuments,
   formations: loadFormations, tarifs: loadTarifsPublic, rapports: loadRapports, agents: loadAgents,
+  contacts: loadContacts,
   parametres: loadParametresPage,
 };
 function navigate(page) {
-  if ((page === 'parametres' || page === 'agents') && session.role !== 'gerant') page = 'aujourdhui';
+  if ((page === 'parametres' || page === 'agents' || page === 'contacts') && session.role !== 'gerant') page = 'aujourdhui';
   // Page inexistante (ex. ancienne page Orange Money « om ») : retour à Aujourd'hui.
   if (!document.getElementById('page-' + page)) page = 'aujourdhui';
   document.getElementById('sidebar').classList.remove('open');
@@ -5554,6 +5689,545 @@ async function utiliserTarifDansTache(id) {
   renderLignesTache();
   recalculerRecapTache();
   document.getElementById('tNomClient').focus();
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CONTACTS & CAMPAGNES (réservé au gérant)
+   Tables : yc_contacts, yc_campagnes, yc_campagnes_envois. Aucune
+   suppression : « désactiver » un contact = cocher « Ne plus contacter ».
+   ══════════════════════════════════════════════════════════════════════════ */
+const CONTACT_TYPES = { client: 'Client', apprenant: 'Apprenant', ecole: 'École', entreprise: 'Entreprise', autre: 'Autre' };
+const JOURS_SANS_COMMANDE = 90;
+let contactsCache = [];
+let contactsActivite = {};          // id contact → { dernier, derniereTache, nbTaches }
+let contactsActiviteBrute = null;   // activité chargée (tâches, documents, apprenants)
+let contactsFiltre = 'tous';
+let contactsNbAffiches = 200;
+let contactsSyncEnCours = false;
+let contactEnEdition = null;
+let _importContactsLignes = [];
+
+/* Normalisation UNIQUE des téléphones du module.
+   Retire espaces, points, tirets, « + », parenthèses et barres ; retire le
+   préfixe 00224 ou 224 ; un numéro valide = 9 chiffres commençant par 6,
+   renvoyé au format 224XXXXXXXXX. Sinon : invalide (norm = null). */
+function normaliserTelephoneContact(brut) {
+  const saisi = String(brut == null ? '' : brut).trim();
+  if (!saisi) return { norm: null, valide: false, vide: true };
+  let c = saisi.replace(/[\s.\-+()\/]/g, '');
+  if (/\D/.test(c)) return { norm: null, valide: false, vide: false };
+  if (c.indexOf('00224') === 0) c = c.slice(5);
+  else if (c.indexOf('224') === 0) c = c.slice(3);
+  if (/^6\d{8}$/.test(c)) return { norm: '224' + c, valide: true, vide: false };
+  return { norm: null, valide: false, vide: false };
+}
+
+function afficherTelephoneContact(norm) {
+  const n = String(norm || '').slice(3);
+  return n.length === 9 ? '+224 ' + n.slice(0, 3) + ' ' + n.slice(3, 5) + ' ' + n.slice(5, 7) + ' ' + n.slice(7) : String(norm || '');
+}
+
+/* Nom normalisé pour le rapprochement : minuscules, sans accents ni ponctuation. */
+function cleNomContact(nom) {
+  return normaliserRecherche(String(nom || '')).replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/* Lit toutes les lignes d'une table (au-delà de la limite de 1000 de l'API). */
+async function chargerToutesLignes(table, colonnes) {
+  const taille = 1000;
+  let toutes = [];
+  for (let debut = 0; ; debut += taille) {
+    const { data, error } = await sb.from(table).select(colonnes).range(debut, debut + taille - 1);
+    if (error) throw new Error(table + ' : ' + error.message);
+    toutes = toutes.concat(data || []);
+    if (!data || data.length < taille) break;
+  }
+  return toutes;
+}
+
+/* Activité utilisée pour créer les contacts et calculer le dernier passage. */
+async function chargerActiviteContacts() {
+  const resultats = await Promise.all([
+    chargerToutesLignes('yc_taches', 'client_nom,client_telephone,date_creation'),
+    chargerToutesLignes('yc_documents', 'client_nom,client_tel,created_at,date_doc'),
+    chargerToutesLignes('yc_apprenants', 'nom,telephone,created_at'),
+  ]);
+  const activite = [];
+  resultats[0].forEach(function(t) { activite.push({ nom: t.client_nom, tel: t.client_telephone, date: t.date_creation, origine: 'tache', type: 'client' }); });
+  resultats[1].forEach(function(d) { activite.push({ nom: d.client_nom, tel: d.client_tel, date: d.created_at || d.date_doc, origine: 'document', type: 'client' }); });
+  resultats[2].forEach(function(a) { activite.push({ nom: a.nom, tel: a.telephone, date: a.created_at, origine: 'apprenant', type: 'apprenant' }); });
+  activite.forEach(function(a) {
+    const d = a.date ? new Date(a.date) : null;
+    a.date = d && !isNaN(d.getTime()) ? d : null;
+  });
+  // Du plus ancien au plus récent : le premier passage crée le contact.
+  activite.sort(function(a, b) { return (a.date ? a.date.getTime() : 0) - (b.date ? b.date.getTime() : 0); });
+  return activite;
+}
+
+function indexerContacts(contacts) {
+  const parNorm = {}, parNom = {};
+  contacts.forEach(function(c) {
+    if (c.telephone_norm && !parNorm[c.telephone_norm]) parNorm[c.telephone_norm] = c;
+    const cle = cleNomContact(c.nom);
+    if (cle && !parNom[cle]) parNom[cle] = c;
+  });
+  return { parNorm: parNorm, parNom: parNom };
+}
+
+/* Règle de rapprochement :
+   - numéro valide : même telephone_norm ; à défaut, même nom MAIS seulement
+     si ce contact n'a pas de numéro (deux homonymes avec des numéros
+     différents restent deux contacts distincts) ;
+   - pas de numéro valide : même nom normalisé. */
+function trouverContactPour(index, tel, cle) {
+  if (tel.valide) {
+    if (index.parNorm[tel.norm]) return { contact: index.parNorm[tel.norm], parNom: false };
+    const c = cle ? index.parNom[cle] : null;
+    if (c && !c.telephone_norm) return { contact: c, parNom: true };
+    return null;
+  }
+  const c = cle ? index.parNom[cle] : null;
+  return c ? { contact: c, parNom: true } : null;
+}
+
+function calculerActiviteContacts(contacts, activite) {
+  const index = indexerContacts(contacts);
+  const res = {};
+  (activite || []).forEach(function(a) {
+    const cle = cleNomContact(a.nom);
+    if (!cle) return;
+    const trouve = trouverContactPour(index, normaliserTelephoneContact(a.tel), cle);
+    if (!trouve) return;
+    const id = trouve.contact.id;
+    const r = res[id] || (res[id] = { dernier: null, derniereTache: null, nbTaches: 0 });
+    if (a.date && (!r.dernier || a.date > r.dernier)) r.dernier = a.date;
+    if (a.origine === 'tache') {
+      r.nbTaches++;
+      if (a.date && (!r.derniereTache || a.date > r.derniereTache)) r.derniereTache = a.date;
+    }
+  });
+  return res;
+}
+
+async function loadContacts() {
+  if (!estGerant()) {
+    document.getElementById('contactsListe').innerHTML = '<div class="empty">Page réservée au gérant.</div>';
+    return;
+  }
+  setContactsTab('contacts');
+  if (contactsCache.length) renderContacts();
+  else document.getElementById('contactsListe').innerHTML = '<div class="empty"><i class="ti ti-loader-2"></i> Chargement des contacts…</div>';
+  await synchroniserContacts(false);
+}
+
+function setContactsTab(tab) {
+  document.querySelectorAll('[data-contacts-tab]').forEach(function(b) { b.classList.toggle('active', b.dataset.contactsTab === tab); });
+  ['contacts', 'meilleurs', 'campagnes'].forEach(function(t) {
+    document.getElementById('contactsPanel-' + t).classList.toggle('hidden', t !== tab);
+  });
+}
+
+function afficherStatutSyncContacts(texte, erreur) {
+  const el = document.getElementById('contactsSyncStatut');
+  el.className = 'contacts-sync' + (erreur ? ' erreur' : '');
+  el.innerHTML = texte;
+}
+
+/* Synchronisation depuis l'activité (tâches, documents, apprenants).
+   Crée les contacts manquants (source = auto), sans doublon. Ne modifie
+   jamais un contact saisi à la main ou importé, ni « Ne plus contacter ».
+   Seule exception : un contact AUTO sans numéro reçoit le numéro valide
+   trouvé dans l'activité. */
+async function synchroniserContacts(manuel) {
+  if (contactsSyncEnCours) return;
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
+  contactsSyncEnCours = true;
+  afficherStatutSyncContacts('<i class="ti ti-loader-2"></i> Mise à jour depuis l\'activité…');
+  try {
+    const refus = await verifierGerantActif();
+    if (refus) throw new Error(refus);
+    const activite = await chargerActiviteContacts();
+    const contacts = await chargerToutesLignes('yc_contacts', '*');
+    const index = indexerContacts(contacts);
+    const aCreer = [];
+    const aCompleter = [];
+    activite.forEach(function(a) {
+      const nom = String(a.nom || '').trim();
+      const cle = cleNomContact(nom);
+      if (!cle) return;
+      const tel = normaliserTelephoneContact(a.tel);
+      const trouve = trouverContactPour(index, tel, cle);
+      if (trouve) {
+        const c = trouve.contact;
+        // Compléter le numéro d'un contact AUTO qui n'en a pas encore.
+        if (tel.valide && !c.telephone_norm && c.source === 'auto' && !index.parNorm[tel.norm]) {
+          c.telephone = String(a.tel).trim();
+          c.telephone_norm = tel.norm;
+          index.parNorm[tel.norm] = c;
+          if (c.id && aCompleter.indexOf(c) === -1) aCompleter.push(c);
+        }
+        return;
+      }
+      const nouveau = {
+        nom: nom, telephone: a.tel ? String(a.tel).trim() : null, telephone_norm: tel.norm,
+        type: a.type, source: 'auto',
+      };
+      aCreer.push(nouveau);
+      if (tel.norm) index.parNorm[tel.norm] = nouveau;
+      if (!index.parNom[cle]) index.parNom[cle] = nouveau;
+    });
+
+    let crees = 0, echecs = 0;
+    for (let i = 0; i < aCreer.length; i += 200) {
+      const lot = aCreer.slice(i, i + 200);
+      const { error } = await sb.from('yc_contacts').insert(lot);
+      if (!error) { crees += lot.length; continue; }
+      // Lot refusé (ex. numéro créé entre-temps) : ligne par ligne.
+      for (const c of lot) {
+        const r = await sb.from('yc_contacts').insert(c);
+        if (r.error) echecs++; else crees++;
+      }
+    }
+    let completes = 0;
+    for (const c of aCompleter) {
+      const r = await sb.from('yc_contacts').update({ telephone: c.telephone, telephone_norm: c.telephone_norm, mis_a_jour: new Date().toISOString() })
+        .eq('id', c.id).eq('source', 'auto').is('telephone_norm', null).select('id');
+      if (!r.error && r.data && r.data.length) completes++;
+    }
+
+    contactsActiviteBrute = activite;
+    await rafraichirContacts();
+    const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const details = [crees + ' créé' + (crees > 1 ? 's' : '')];
+    if (completes) details.push(completes + ' numéro' + (completes > 1 ? 's' : '') + ' complété' + (completes > 1 ? 's' : ''));
+    if (echecs) details.push(echecs + ' échec' + (echecs > 1 ? 's' : ''));
+    afficherStatutSyncContacts('<i class="ti ti-circle-check"></i> Mis à jour à ' + heure + ' · ' + details.join(' · '), echecs > 0);
+    if (manuel) showToast('Contacts mis à jour : ' + details.join(', ') + '.', echecs ? 'error' : undefined);
+  } catch (e) {
+    afficherStatutSyncContacts('<i class="ti ti-alert-triangle"></i> Mise à jour impossible : ' + esc(e.message), true);
+    if (manuel) showToast('Mise à jour impossible : ' + e.message, 'error');
+    // La liste reste consultable même si la synchronisation a échoué.
+    try { await rafraichirContacts(); } catch (e2) { /* déjà signalé */ }
+  } finally {
+    contactsSyncEnCours = false;
+  }
+}
+
+/* Recharge les contacts et recalcule le dernier passage (sans resynchroniser). */
+async function rafraichirContacts() {
+  contactsCache = await chargerToutesLignes('yc_contacts', '*');
+  contactsCache.sort(function(a, b) { return String(a.nom || '').localeCompare(String(b.nom || ''), 'fr'); });
+  contactsActivite = contactsActiviteBrute ? calculerActiviteContacts(contactsCache, contactsActiviteBrute) : {};
+  renderContacts();
+}
+
+function contactSansCommande(c) {
+  const act = contactsActivite[c.id];
+  if (!act || !act.derniereTache) return false;
+  return (Date.now() - act.derniereTache.getTime()) > JOURS_SANS_COMMANDE * 86400000;
+}
+
+const FILTRES_CONTACTS = [
+  { id: 'tous', libelle: 'Tous', test: function() { return true; } },
+  { id: 'clients', libelle: 'Clients', test: function(c) { return c.type === 'client'; } },
+  { id: 'apprenants', libelle: 'Apprenants', test: function(c) { return c.type === 'apprenant'; } },
+  { id: 'ecoles', libelle: 'Écoles et entreprises', test: function(c) { return c.type === 'ecole' || c.type === 'entreprise'; } },
+  { id: 'inactifs', libelle: 'Sans commande depuis 3 mois', test: contactSansCommande },
+  { id: 'npc', libelle: 'Ne plus contacter', test: function(c) { return c.ne_plus_contacter === true; } },
+];
+
+function setContactsFiltre(id) {
+  contactsFiltre = id;
+  contactsNbAffiches = 200;
+  renderContacts();
+}
+
+function renderContacts() {
+  const liste = document.getElementById('contactsListe');
+  const nbJoignables = contactsCache.filter(function(c) { return c.telephone_norm && !c.ne_plus_contacter; }).length;
+  document.getElementById('contactsSousTitre').textContent = contactsCache.length + ' contact' + (contactsCache.length > 1 ? 's' : '')
+    + ' · ' + nbJoignables + ' joignable' + (nbJoignables > 1 ? 's' : '') + ' sur WhatsApp';
+
+  document.getElementById('contactsFiltres').innerHTML = FILTRES_CONTACTS.map(function(f) {
+    const n = contactsCache.filter(f.test).length;
+    return '<button class="tf-segment' + (contactsFiltre === f.id ? ' active' : '') + '" onclick="setContactsFiltre(\'' + f.id + '\')">'
+      + esc(f.libelle) + ' (' + n + ')</button>';
+  }).join('');
+
+  if (!contactsCache.length) {
+    liste.innerHTML = '<div class="empty"><i class="ti ti-address-book" style="font-size:24px;display:block;margin-bottom:6px;"></i>'
+      + 'Aucun contact pour le moment.<br>Cliquez « Mettre à jour depuis l\'activité », ajoutez un contact ou importez un fichier CSV.</div>';
+    return;
+  }
+  const filtre = FILTRES_CONTACTS.find(function(f) { return f.id === contactsFiltre; }) || FILTRES_CONTACTS[0];
+  const q = document.getElementById('contactsRecherche').value.trim();
+  const qNom = normaliserRecherche(q);
+  const qChiffres = q.replace(/\D/g, '');
+  const visibles = contactsCache.filter(function(c) {
+    if (!filtre.test(c)) return false;
+    if (!q) return true;
+    if (normaliserRecherche(c.nom).indexOf(qNom) !== -1) return true;
+    if (qChiffres.length >= 3) {
+      return String(c.telephone_norm || '').indexOf(qChiffres) !== -1 || String(c.telephone || '').replace(/\D/g, '').indexOf(qChiffres) !== -1;
+    }
+    return false;
+  });
+  if (!visibles.length) {
+    liste.innerHTML = '<div class="empty">Aucun contact ne correspond à cette recherche ou à ce filtre.</div>';
+    return;
+  }
+  const affiches = visibles.slice(0, contactsNbAffiches);
+  liste.innerHTML = '<div class="contacts-liste">' + affiches.map(renderContactRow).join('')
+    + (visibles.length > affiches.length
+      ? '<div class="contacts-plus"><button class="btn btn-ghost" onclick="contactsNbAffiches += 200; renderContacts()">Afficher plus (' + (visibles.length - affiches.length) + ' restants)</button></div>'
+      : '')
+    + '</div>';
+}
+
+function renderContactRow(c) {
+  const tel = normaliserTelephoneContact(c.telephone);
+  let telHtml;
+  if (c.telephone_norm) telHtml = '<div class="contact-tel"><i class="ti ti-brand-whatsapp"></i> ' + esc(afficherTelephoneContact(c.telephone_norm)) + '</div>';
+  else if (c.telephone && !tel.vide) telHtml = '<div class="contact-tel invalide" title="Numéro invalide : non utilisable pour WhatsApp"><i class="ti ti-alert-triangle"></i> ' + esc(c.telephone) + ' · à vérifier</div>';
+  else telHtml = '<div class="contact-tel"><i class="ti ti-phone-off"></i> Aucun numéro</div>';
+  const act = contactsActivite[c.id];
+  const passage = act && act.dernier ? act.dernier.toLocaleDateString('fr-FR') : '—';
+  const type = CONTACT_TYPES[c.type] ? c.type : 'autre';
+  const source = c.source === 'auto' ? 'auto' : (c.source === 'import' ? 'import' : '');
+  return '<div class="contact-row' + (c.ne_plus_contacter ? ' npc' : '') + '">'
+    + '<div class="contact-avatar ' + type + '">' + esc(initiales(c.nom)) + '</div>'
+    + '<div class="contact-id"><div class="contact-nom">' + esc(c.nom) + (source ? '<span class="contact-source">' + source + '</span>' : '') + '</div>' + telHtml + '</div>'
+    + '<div class="contact-type"><span class="agent-badge ' + (type === 'client' ? 'role-agent' : (type === 'apprenant' ? 'role-comptable' : 'role-gerant')) + '">' + esc(CONTACT_TYPES[type]) + '</span></div>'
+    + '<div class="contact-passage">Dernier passage<strong>' + passage + '</strong></div>'
+    + '<label class="contact-npc"><input type="checkbox"' + (c.ne_plus_contacter ? ' checked' : '') + ' onchange="basculerNePlusContacter(\'' + c.id + '\', this)"> Ne plus contacter</label>'
+    + '<button class="tache-menu-btn" title="Modifier" onclick="openModalContact(\'' + c.id + '\')"><i class="ti ti-pencil"></i></button>'
+    + '</div>';
+}
+
+async function basculerNePlusContacter(id, caseACocher) {
+  const valeur = caseACocher.checked;
+  const refus = await verifierGerantActif();
+  if (refus) { caseACocher.checked = !valeur; showToast(refus, 'error'); return; }
+  const res = await sb.from('yc_contacts').update({ ne_plus_contacter: valeur, mis_a_jour: new Date().toISOString() }).eq('id', id).select('id');
+  const echec = verifierLigneModifiee(res);
+  if (echec) { caseACocher.checked = !valeur; showToast('Modification non enregistrée : ' + echec, 'error'); return; }
+  const c = contactsCache.find(function(x) { return x.id === id; });
+  if (c) c.ne_plus_contacter = valeur;
+  showToast(valeur ? 'Contact exclu des campagnes.' : 'Contact de nouveau joignable.');
+  renderContacts();
+}
+
+function majAideTelephoneContact() {
+  const aide = document.getElementById('cTelAide');
+  const tel = normaliserTelephoneContact(document.getElementById('cTel').value);
+  if (tel.vide) { aide.className = 'contact-tel-aide'; aide.textContent = ''; return; }
+  if (tel.valide) { aide.className = 'contact-tel-aide ok'; aide.textContent = '✓ ' + afficherTelephoneContact(tel.norm) + ' (WhatsApp : ' + tel.norm + ')'; return; }
+  aide.className = 'contact-tel-aide invalide';
+  aide.textContent = '⚠ Numéro non reconnu (attendu : 9 chiffres commençant par 6). Il sera enregistré tel quel, mais inutilisable pour WhatsApp.';
+}
+
+function openModalContact(id) {
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
+  contactEnEdition = id ? (contactsCache.find(function(c) { return c.id === id; }) || null) : null;
+  const c = contactEnEdition;
+  document.getElementById('cTitre').textContent = c ? 'Modifier le contact' : 'Ajouter un contact';
+  document.getElementById('cBtnSubmit').textContent = c ? 'Enregistrer' : 'Ajouter';
+  document.getElementById('cNom').value = c ? c.nom : '';
+  document.getElementById('cTel').value = c ? (c.telephone || '') : '';
+  document.getElementById('cType').value = c && CONTACT_TYPES[c.type] ? c.type : 'client';
+  document.getElementById('cNotes').value = c ? (c.notes || '') : '';
+  document.getElementById('cNePlus').checked = !!(c && c.ne_plus_contacter);
+  document.getElementById('cInfo').textContent = c
+    ? 'Origine : ' + ({ auto: 'créé automatiquement depuis l\'activité', manuel: 'saisi à la main', import: 'import CSV' }[c.source] || c.source)
+      + (c.source === 'auto' ? ' — après modification, il sera considéré comme saisi à la main et ne sera plus modifié par la synchronisation.' : '')
+    : '';
+  document.getElementById('cErreur').classList.add('hidden');
+  majAideTelephoneContact();
+  openModal('modalContact');
+}
+
+async function saveContact() {
+  const errEl = document.getElementById('cErreur');
+  const afficherErreur = function(msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  const refus = await verifierGerantActif();
+  if (refus) { afficherErreur(refus); return; }
+  const nom = document.getElementById('cNom').value.trim();
+  const telSaisi = document.getElementById('cTel').value.trim();
+  if (!nom) { afficherErreur('Le nom est requis.'); return; }
+  const tel = normaliserTelephoneContact(telSaisi);
+  if (tel.valide) {
+    const doublon = contactsCache.find(function(c) { return c.telephone_norm === tel.norm && (!contactEnEdition || c.id !== contactEnEdition.id); });
+    if (doublon) { afficherErreur('Ce numéro appartient déjà au contact « ' + doublon.nom + ' ».'); return; }
+  }
+  const payload = {
+    nom: nom, telephone: telSaisi || null, telephone_norm: tel.norm,
+    type: document.getElementById('cType').value,
+    notes: document.getElementById('cNotes').value.trim() || null,
+    ne_plus_contacter: document.getElementById('cNePlus').checked,
+    source: contactEnEdition && contactEnEdition.source === 'import' ? 'import' : 'manuel',
+    mis_a_jour: new Date().toISOString(),
+  };
+  const btn = document.getElementById('cBtnSubmit');
+  btn.disabled = true;
+  try {
+    let res;
+    if (contactEnEdition) res = await sb.from('yc_contacts').update(payload).eq('id', contactEnEdition.id).select('id');
+    else res = await sb.from('yc_contacts').insert(payload).select('id');
+    if (res.error && res.error.code === '23505') { afficherErreur('Ce numéro appartient déjà à un autre contact.'); return; }
+    const echec = verifierLigneModifiee(res);
+    if (echec) { afficherErreur('Contact non enregistré : ' + echec); return; }
+    closeModal('modalContact');
+    showToast(contactEnEdition ? 'Contact modifié ✅' : 'Contact ajouté ✅');
+    if (!tel.vide && !tel.valide) showToast('Contact enregistré, mais son numéro est à vérifier (inutilisable pour WhatsApp).', 'error');
+    contactEnEdition = null;
+    await rafraichirContacts();
+  } catch (e) {
+    afficherErreur('Erreur : ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ── Import CSV de contacts (aperçu avant import) ── */
+function openModalImportContacts() {
+  if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
+  _importContactsLignes = [];
+  document.getElementById('importContactsFichier').value = '';
+  document.getElementById('importContactsResume').innerHTML = '';
+  document.getElementById('importContactsApercu').innerHTML = '';
+  document.getElementById('importContactsErreur').classList.add('hidden');
+  const btn = document.getElementById('importContactsBtn');
+  btn.disabled = true;
+  btn.textContent = 'Importer';
+  openModal('modalImportContacts');
+}
+
+/* Découpe une ligne CSV en tenant compte des guillemets ("Diallo, Fatou"). */
+function decouperLigneCSV(ligne, sep) {
+  const cols = [];
+  let cur = '', guillemets = false;
+  for (let i = 0; i < ligne.length; i++) {
+    const ch = ligne[i];
+    if (guillemets) {
+      if (ch === '"' && ligne[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') guillemets = false;
+      else cur += ch;
+    } else if (ch === '"') guillemets = true;
+    else if (ch === sep) { cols.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  cols.push(cur);
+  return cols.map(function(c) { return c.trim(); });
+}
+
+function typeContactDepuisTexte(t) {
+  const v = normaliserRecherche(String(t || '').trim());
+  if (!v || v === 'client' || v === 'clients') return 'client';
+  if (v === 'apprenant' || v === 'apprenants' || v === 'etudiant' || v === 'eleve') return 'apprenant';
+  if (v === 'ecole' || v === 'ecoles') return 'ecole';
+  if (v === 'entreprise' || v === 'entreprises' || v === 'societe') return 'entreprise';
+  return 'autre';
+}
+
+function lireCSVContacts(input) {
+  const errEl = document.getElementById('importContactsErreur');
+  errEl.classList.add('hidden');
+  const fichier = input.files && input.files[0];
+  if (!fichier) return;
+  const lecteur = new FileReader();
+  lecteur.onload = function(e) {
+    const texte = String(e.target.result || '').replace(/^﻿/, '');
+    const lignes = texte.split(/\r?\n/).filter(function(l) { return l.trim(); });
+    if (lignes.length < 2) { errEl.textContent = 'Fichier vide ou sans ligne de données.'; errEl.classList.remove('hidden'); return; }
+    const sep = (lignes[0].split(';').length >= lignes[0].split(',').length) ? ';' : ',';
+    const entetes = decouperLigneCSV(lignes[0], sep).map(function(h) { return cleNomContact(h); });
+    const idxNom = entetes.indexOf('nom');
+    let idxTel = entetes.findIndex(function(h) { return h === 'telephone' || h === 'tel' || h === 'numero' || h === 'contact'; });
+    const idxType = entetes.indexOf('type');
+    if (idxNom < 0) { errEl.textContent = 'Colonne « nom » introuvable dans la ligne d\'en-tête.'; errEl.classList.remove('hidden'); return; }
+
+    const index = indexerContacts(contactsCache);
+    const vusNorm = {}, vusNom = {};
+    _importContactsLignes = lignes.slice(1).map(function(l, i) {
+      const cols = decouperLigneCSV(l, sep);
+      const nom = (cols[idxNom] || '').trim();
+      const telBrut = idxTel >= 0 ? (cols[idxTel] || '').trim() : '';
+      const type = typeContactDepuisTexte(idxType >= 0 ? cols[idxType] : '');
+      const ligne = { numero: i + 2, nom: nom, telephone: telBrut, type: type, statut: 'a_creer', motif: '' };
+      if (!nom) { ligne.statut = 'invalide'; ligne.motif = 'nom manquant'; return ligne; }
+      const tel = normaliserTelephoneContact(telBrut);
+      ligne.telephone_norm = tel.norm;
+      if (!tel.vide && !tel.valide) { ligne.statut = 'invalide'; ligne.motif = 'numéro invalide'; return ligne; }
+      const cle = cleNomContact(nom);
+      if (tel.valide) {
+        if (index.parNorm[tel.norm]) { ligne.statut = 'doublon'; ligne.motif = 'déjà enregistré : ' + index.parNorm[tel.norm].nom; return ligne; }
+        if (vusNorm[tel.norm]) { ligne.statut = 'doublon'; ligne.motif = 'numéro en double dans le fichier'; return ligne; }
+        vusNorm[tel.norm] = true;
+      } else {
+        if (index.parNom[cle]) { ligne.statut = 'doublon'; ligne.motif = 'nom déjà enregistré'; return ligne; }
+        if (vusNom[cle]) { ligne.statut = 'doublon'; ligne.motif = 'nom en double dans le fichier'; return ligne; }
+      }
+      vusNom[cle] = true;
+      return ligne;
+    });
+
+    const n = { a_creer: 0, doublon: 0, invalide: 0 };
+    _importContactsLignes.forEach(function(l) { n[l.statut]++; });
+    document.getElementById('importContactsResume').innerHTML = '<div class="import-resume">'
+      + '<span class="creer">' + n.a_creer + ' à créer</span>'
+      + '<span class="doublon">' + n.doublon + ' doublon' + (n.doublon > 1 ? 's' : '') + ' (ignorés)</span>'
+      + '<span class="invalide">' + n.invalide + ' invalide' + (n.invalide > 1 ? 's' : '') + ' (ignorés)</span></div>';
+    const libelles = { a_creer: 'À créer', doublon: 'Doublon', invalide: 'Invalide' };
+    const apercu = _importContactsLignes.slice(0, 100);
+    document.getElementById('importContactsApercu').innerHTML = '<div class="import-apercu"><table><thead><tr><th>Ligne</th><th>Nom</th><th>Téléphone</th><th>Type</th><th>Statut</th></tr></thead><tbody>'
+      + apercu.map(function(l) {
+        return '<tr><td>' + l.numero + '</td><td>' + esc(l.nom || '—') + '</td><td>' + esc(l.telephone || '—') + '</td><td>' + esc(CONTACT_TYPES[l.type]) + '</td>'
+          + '<td><span class="import-statut ' + l.statut + '">' + libelles[l.statut] + '</span>' + (l.motif ? ' <small style="color:var(--text-muted);">' + esc(l.motif) + '</small>' : '') + '</td></tr>';
+      }).join('')
+      + '</tbody></table></div>'
+      + (_importContactsLignes.length > apercu.length ? '<p style="font-size:11.5px;color:var(--text-muted);">Aperçu des 100 premières lignes sur ' + _importContactsLignes.length + '.</p>' : '');
+    const btn = document.getElementById('importContactsBtn');
+    btn.disabled = n.a_creer === 0;
+    btn.textContent = n.a_creer ? 'Importer ' + n.a_creer + ' contact' + (n.a_creer > 1 ? 's' : '') : 'Rien à importer';
+  };
+  lecteur.readAsText(fichier, 'UTF-8');
+}
+
+async function importerContacts() {
+  const errEl = document.getElementById('importContactsErreur');
+  const refus = await verifierGerantActif();
+  if (refus) { errEl.textContent = refus; errEl.classList.remove('hidden'); return; }
+  const aCreer = _importContactsLignes.filter(function(l) { return l.statut === 'a_creer'; });
+  const nbDoublons = _importContactsLignes.filter(function(l) { return l.statut === 'doublon'; }).length;
+  const nbInvalides = _importContactsLignes.filter(function(l) { return l.statut === 'invalide'; }).length;
+  if (!aCreer.length) return;
+  const btn = document.getElementById('importContactsBtn');
+  btn.disabled = true;
+  btn.textContent = 'Import en cours…';
+  const lignesBase = aCreer.map(function(l) {
+    return { nom: l.nom, telephone: l.telephone || null, telephone_norm: l.telephone_norm || null, type: l.type, source: 'import' };
+  });
+  let crees = 0, doublonsBase = 0, echecs = 0;
+  for (let i = 0; i < lignesBase.length; i += 200) {
+    const lot = lignesBase.slice(i, i + 200);
+    const { error } = await sb.from('yc_contacts').insert(lot);
+    if (!error) { crees += lot.length; continue; }
+    for (const c of lot) {
+      const r = await sb.from('yc_contacts').insert(c);
+      if (!r.error) crees++;
+      else if (r.error.code === '23505') doublonsBase++;
+      else echecs++;
+    }
+  }
+  const rapport = crees + ' créé' + (crees > 1 ? 's' : '') + ', ' + (nbDoublons + doublonsBase) + ' ignoré' + ((nbDoublons + doublonsBase) > 1 ? 's' : '') + ' (doublons), '
+    + nbInvalides + ' invalide' + (nbInvalides > 1 ? 's' : '') + (echecs ? ', ' + echecs + ' en erreur' : '');
+  document.getElementById('importContactsResume').innerHTML = '<div class="import-resume"><span class="creer">Import terminé : ' + esc(rapport) + '</span></div>';
+  document.getElementById('importContactsApercu').innerHTML = '';
+  btn.textContent = 'Import terminé';
+  _importContactsLignes = [];
+  showToast('Import : ' + rapport + '.', echecs ? 'error' : undefined);
+  await rafraichirContacts();
 }
 
 /* ── PAGE 7 : AGENTS (réservée au gérant) ──
