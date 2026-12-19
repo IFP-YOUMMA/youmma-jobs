@@ -5041,39 +5041,86 @@ function texteFicheFormation(cle) {
   return (v != null && String(v).trim() !== '') ? String(v) : FICHE_FORMATION_DEFAUTS[cle];
 }
 
-/* Une page A4 : marges réduites, blocs jamais coupés. */
-const STYLE_FICHE_FORMATION = STYLE_FICHE_INFORMATION
-  + '@page{size:A4;margin:11mm 13mm;}'
-  + 'body{font-size:10.5px;}'
-  + '.ff-entete-droite{font-size:10px;color:#333;text-align:right;margin-top:6px;line-height:1.6;}'
-  + '.ff-titre{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;}'
-  + '.ff-titre h1{margin:0;font-size:19px;letter-spacing:.03em;}'
-  + '.ff-titre-droite{text-align:right;font-size:10.5px;line-height:1.6;}'
-  + '.ff-bienvenue{margin:8px 0 12px;padding:7px 12px;background:#FFF7ED;border-left:3px solid #E85D04;font-size:11px;font-style:italic;}'
-  + '.ff-bloc{break-inside:avoid;page-break-inside:avoid;margin-bottom:11px;}'
-  + '.ff-h2{font-size:11.5px;font-weight:700;letter-spacing:.03em;margin:0 0 5px;padding-bottom:3px;border-bottom:1px solid #E3E4EC;}'
-  + '.ff-grille{display:grid;grid-template-columns:repeat(2,1fr);gap:3px 18px;}'
-  + '.ff-grille div{line-height:1.5;}'
-  + '.ff-lib{color:#6B6B8A;}'
-  + '.ff-badge{display:inline-block;color:#fff;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:1px;font-family:Inter,system-ui,sans-serif;}'
+/* Une page A4 (marges 12 mm), blocs jamais coupés, fonds imprimés.
+   Feuille autonome : seuls les noms .feuille (mise à l'échelle sur téléphone)
+   et .fi-discret sont communs avec les autres documents. */
+const STYLE_FICHE_FORMATION = '@page{size:A4;margin:12mm;}'
+  + '*{box-sizing:border-box;}'
+  + 'html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
+  + 'body{font-family:\'Libre Baskerville\',Georgia,serif;color:#1F1F55;margin:0;font-size:10pt;line-height:1.32;background:#E9EAF0;}'
+  + '.feuille{width:210mm;min-height:297mm;margin:24px auto;padding:12mm;background:#fff;box-shadow:0 4px 24px rgba(31,31,85,.15);position:relative;}'
+  + '.fi-discret{color:#9A9AB5;font-style:italic;font-weight:400;}'
+  + '.ff-entete{display:flex;align-items:center;gap:12px;}'
+  + '.ff-logo{height:40px;min-width:40px;border-radius:8px;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;background:#E85D04;}'
+  + '.ff-logo img{height:100%;width:auto;object-fit:contain;}'
+  + '.ff-inst{flex:1;min-width:0;}'
+  + '.ff-inst-nom{font-size:21px;line-height:1.15;}'
+  + '.ff-inst-sous{font-size:9pt;font-style:italic;color:#6B6B8A;}'
+  + '.ff-entete-droite{text-align:right;font-size:8.5pt;color:#333;line-height:1.5;}'
+  + '.ff-filet{border-top:2px solid #E85D04;margin:6px 0 9px;}'
+  + '.ff-titre{display:flex;justify-content:space-between;align-items:center;gap:14px;}'
+  + '.ff-titre h1{margin:0;font-size:24px;color:#2D2D6B;font-weight:700;}'
+  + '.ff-dossier{background:#2D2D6B;color:#fff;border-radius:8px;padding:6px 14px;text-align:right;flex-shrink:0;}'
+  + '.ff-dossier small{display:block;font-size:7.5pt;letter-spacing:.08em;opacity:.85;}'
+  + '.ff-dossier b{font-size:15px;}'
+  + '.ff-bienvenue{margin:8px 0 9px;padding:6px 12px;background:#FFF4EC;border-left:4px solid #E85D04;font-style:italic;color:#2D2D6B;}'
+  + '.ff-bienvenue span{color:#6B6B8A;font-style:normal;}'
+  + '.ff-bloc{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px;}'
+  + '.ff-h2{font-size:9.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2D2D6B;margin:0 0 5px;display:flex;align-items:center;gap:7px;}'
+  + '.ff-h2:before{content:"";width:4px;height:13px;background:#E85D04;border-radius:1px;display:inline-block;}'
+  + '.ff-deux{display:grid;grid-template-columns:1fr 1fr;gap:10px;}'
+  + '.ff-carte{border:1px solid #DADBE6;border-radius:8px;padding:6px 11px;min-width:0;overflow-wrap:anywhere;}'
+  + '.ff-carte-grise{background:#F4F4F8;border-radius:8px;padding:6px 11px;margin-top:6px;}'
+  + '.ff-lib{font-size:7.5pt;letter-spacing:.08em;color:#6B6B8A;text-transform:uppercase;font-weight:700;margin-bottom:2px;}'
+  + '.ff-nom{font-size:15px;font-weight:700;}'
+  + '.ff-cols{display:grid;gap:14px;}'
+  + '.ff-badge{display:inline-block;color:#fff;font-size:8pt;font-weight:700;padding:2px 9px;border-radius:10px;margin:3px 0 2px;font-family:Inter,system-ui,sans-serif;}'
+  + '.ff-montants{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px;}'
+  + '.ff-montant{border:1px solid #DADBE6;border-radius:8px;padding:5px 11px;}'
+  + '.ff-montant b{display:block;font-size:15px;margin-top:1px;white-space:nowrap;}'
+  + '.ff-montant-reste{border:1.5px solid #E85D04;background:#FFF4EC;}'
+  + '.ff-vert{color:#1E7D32;}'
+  + '.ff-orange{color:#E85D04;}'
   + '.ff-table{width:100%;border-collapse:collapse;}'
-  + '.ff-table th{color:#fff;font-size:10px;font-weight:600;text-align:left;padding:6px 9px;}'
-  + '.ff-table td{padding:6px 9px;border-bottom:1px solid #E3E4EC;}'
-  + '.ff-table .ff-total td{font-weight:700;border-bottom:none;background:#F4F4F8;}'
+  + '.ff-table th{background:#2D2D6B;color:#fff;font-size:8.5pt;font-weight:700;text-align:left;padding:6px 10px;}'
+  + '.ff-table td{padding:7px 10px;border-bottom:1px solid #E3E4EC;}.ff-table .ff-nowrap{white-space:nowrap;}'
   + '.ff-ok{color:#1E7D32;font-weight:700;}'
-  + '.ff-partiel{color:#854F0B;font-weight:700;}'
-  + '.ff-due{color:#A32D2D;font-weight:700;}'
-  + '.ff-note{font-size:9.5px;color:#6B6B8A;margin-top:4px;}'
-  + '.ff-engagements{display:grid;grid-template-columns:1fr 1fr;gap:10px;}'
-  + '.ff-engagement{border:1px solid #E3E4EC;border-radius:8px;padding:7px 10px;line-height:1.5;}'
-  + '.ff-engagement b{display:block;margin-bottom:2px;}'
-  + '.ff-report{margin-top:6px;font-size:10px;color:#444;}'
-  + '.ff-aide{border:1px solid #E3E4EC;border-radius:8px;padding:7px 10px;line-height:1.6;}'
-  + '.ff-signatures{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:4px;}'
-  + '.ff-signature{border-top:1px solid #1F1F55;padding-top:4px;margin-top:46px;font-size:10px;}'
-  + '.ff-pied{margin-top:10px;border-top:1px solid #E3E4EC;padding-top:6px;text-align:center;font-size:8.5px;color:#6B6B8A;line-height:1.5;}'
-  + '@media screen and (max-width:600px){.ff-engagements,.ff-grille{grid-template-columns:1fr;}}'
-  + '@media print{.feuille{padding:0;}}';
+  + '.ff-partiel,.ff-due{color:#C2410C;font-weight:700;}'
+  + '.ff-note{font-size:8.5pt;color:#6B6B8A;margin-top:4px;}'
+  + '.ff-parcours{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}'
+  + '.ff-etape{border-top:3px solid #2D2D6B;padding-top:5px;line-height:1.35;}'
+  + '.ff-etape b{display:block;color:#E85D04;font-size:14px;line-height:1.2;}'
+  + '.ff-etape small{display:block;color:#6B6B8A;font-size:8.5pt;margin-top:1px;}'
+  + '.ff-aide{display:flex;justify-content:space-between;align-items:center;gap:14px;}'
+  + '.ff-aide-droite{text-align:right;flex-shrink:0;}'
+  + '.ff-aide-droite b{display:block;font-size:15px;color:#2D2D6B;white-space:nowrap;}'
+  + '.ff-signature{height:78px;display:flex;flex-direction:column;}'
+  + '.ff-signature small{color:#6B6B8A;font-size:8.5pt;}'
+  + '.ff-signature-droite{text-align:right;}'
+  + '.ff-pied{margin-top:8px;border-top:1px solid #E3E4EC;padding-top:6px;text-align:center;font-size:9.5px;color:#6B6B8A;line-height:1.5;}'
+  + '@media screen and (max-width:600px){.ff-deux,.ff-montants,.ff-parcours{grid-template-columns:1fr;}.ff-cols{grid-template-columns:1fr!important;}.ff-aide{flex-direction:column;align-items:flex-start;}.ff-aide-droite{text-align:left;}}'
+  + '@media print{body{background:#fff;}.feuille{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;}'
+  // Plus précis que la règle commune « .feuille{zoom:1!important} » de BARRE_IMPRESSION_STYLE.
+  + 'body .feuille{zoom:var(--ff-zoom-impression,1)!important;}}';
+
+/* Affichage seulement : la valeur stockée n'est jamais modifiée. */
+function telephoneAffichageFiche(v) {
+  if (v == null || String(v).trim() === '') return v;
+  const brut = String(v);
+  let c = brut.replace(/[\s.\-+]/g, '');
+  if (c.indexOf('00224') === 0) c = c.slice(5);
+  else if (c.indexOf('224') === 0) c = c.slice(3);
+  if (/^\d{9}$/.test(c)) return '+224 ' + c.slice(0, 3) + ' ' + c.slice(3, 5) + ' ' + c.slice(5, 7) + ' ' + c.slice(7);
+  return brut;
+}
+/* Sécurité : si le contenu dépasse une page A4 (nom très long…), il est
+   réduit à l'impression. Le rapport hauteur/largeur ne dépend pas du zoom
+   d'écran ; mesure ignorée quand les cartes sont empilées (petit écran). */
+const SCRIPT_AJUSTEMENT_FICHE_FORMATION = '<scr' + 'ipt>(function(){function ajuster(){var c=document.querySelector(".ff-contenu"),d=document.querySelector(".ff-deux");'
+  + 'if(!c||!d||getComputedStyle(d).gridTemplateColumns.split(" ").length<2)return;var w=c.offsetWidth,h=c.offsetHeight;if(!w||!h)return;'
+  + 'var max=273/186,r=h/w,z=r>max?Math.max(0.6,max/r*0.98):1;document.documentElement.style.setProperty("--ff-zoom-impression",z.toFixed(3));}'
+  + 'window.addEventListener("load",ajuster);window.addEventListener("beforeprint",ajuster);})();<\/script>';
+function heureAffichageFiche(h) { return formaterHeure(h).replace(':', 'h'); }
 
 function dateLongueFicheFormation(d) {
   if (!d) return null;
@@ -5111,7 +5158,7 @@ function paiementFicheFormation(a, f) {
 function horairesFicheFormation(source) {
   if (!source) return null;
   const jours = (source.jours_formation || '').split(',').map(function(j) { return j.trim(); }).filter(Boolean).join(', ');
-  const heures = (source.heure_debut && source.heure_fin) ? formaterHeure(source.heure_debut) + '–' + formaterHeure(source.heure_fin) : '';
+  const heures = (source.heure_debut && source.heure_fin) ? heureAffichageFiche(source.heure_debut) + '–' + heureAffichageFiche(source.heure_fin) : '';
   if (jours && heures) return jours + ' · ' + heures;
   return jours || heures || null;
 }
@@ -5124,48 +5171,71 @@ function construireHtmlFicheFormation(a, f, agentNom) {
   const val = function(v) { return (v != null && String(v).trim() !== '') ? esc(String(v)) : aConfirmer; };
   const gnf = function(n) { return fmtMontant(n) + ' GNF'; };
   const logoHtml = P.logo_url
-    ? '<div class="cat-logo"><img src="' + esc(P.logo_url) + '"></div>'
-    : '<div class="cat-logo" style="background:' + COULEUR_ORANGE + ';">YC</div>';
+    ? '<div class="ff-logo"><img src="' + esc(P.logo_url) + '"></div>'
+    : '<div class="ff-logo">YC</div>';
   const rccm = P.rccm || 'GN.TCC.2025.B.00304';
   const nif = P.nif || '836306043';
   const individuel = a.formule === 'individuel';
   const pay = paiementFicheFormation(a, f);
-  const h2 = function(t) { return '<div class="ff-h2" style="color:' + COULEUR_INDIGO + ';">' + t + '</div>'; };
-  const ligne = function(lib, v) { return '<div><span class="ff-lib">' + lib + ' :</span> ' + v + '</div>'; };
+  const h2 = function(t) { return '<div class="ff-h2">' + t + '</div>'; };
+  const lib = function(t) { return '<div class="ff-lib">' + t + '</div>'; };
+  const colonnes = function(cellules) {
+    return '<div class="ff-carte-grise ff-cols" style="grid-template-columns:repeat(' + cellules.length + ',1fr);">'
+      + cellules.map(function(c) { return '<div>' + lib(c[0]) + c[1] + '</div>'; }).join('') + '</div>';
+  };
 
-  // 2. Formation choisie.
+  // Apprenant et formation.
   const badge = '<span class="ff-badge" style="background:' + (individuel ? COULEUR_ORANGE : COULEUR_INDIGO) + ';">'
     + (individuel ? 'Accompagnement personnalisé' : 'En groupe') + '</span>';
   const horaires = horairesFicheFormation(a) || horairesFicheFormation(f);
   const duree = Number(a.duree_mois || f.duree_mois || 0);
-  let grilleFormation;
-  if (individuel) {
-    grilleFormation = ligne('Volume', f.heures_individuel ? esc(String(f.heures_individuel)) + ' heures' : aConfirmer)
-      + ligne('Rythme', horaires ? esc(horaires) : 'À convenir')
-      + ligne('Début', f.date_debut ? esc(dateLongueFicheFormation(f.date_debut)) : 'À convenir')
-      + ligne('Lieu', esc(FICHE_FORMATION_LIEU));
-  } else {
-    grilleFormation = ligne('Début', f.date_debut ? esc(dateLongueFicheFormation(f.date_debut)) : aConfirmer)
-      + ligne('Durée', duree > 0 ? esc(String(duree).replace('.', ',')) + ' mois' : aConfirmer)
-      + ligne('Horaires', val(horaires))
-      + ligne('Lieu', esc(FICHE_FORMATION_LIEU));
-  }
+  const dateDebut = f.date_debut ? esc(dateLongueFicheFormation(f.date_debut)) : null;
+  const dureeTxt = duree > 0 ? esc(String(duree).replace('.', ',')) + ' mois' : aConfirmer;
+  const ligneDebut = individuel
+    ? 'Début ' + (dateDebut || 'À convenir') + (duree > 0 ? ' · ' + dureeTxt : '')
+    : 'Début ' + (dateDebut || aConfirmer) + ' · ' + dureeTxt;
+  const carteDetails = individuel
+    ? colonnes([
+        ['Volume', f.heures_individuel ? esc(String(f.heures_individuel)) + ' heures' : aConfirmer],
+        ['Rythme', horaires ? esc(horaires) : 'À convenir'],
+        ['Lieu', esc(FICHE_FORMATION_LIEU)],
+      ])
+    : colonnes([
+        ['Horaires', val(horaires)],
+        ['Lieu', esc(FICHE_FORMATION_LIEU)],
+      ]);
 
-  // 3. Paiement.
+  // Paiement.
   const montantOuAConfirmer = function(n) { return pay.prix > 0 ? gnf(n) : aConfirmer; };
+  const solde = pay.prix > 0 && pay.reste === 0;
+  const cartesMontants = '<div class="ff-montants">'
+    + '<div class="ff-montant">' + lib('Total') + '<b>' + montantOuAConfirmer(pay.prix) + '</b></div>'
+    + '<div class="ff-montant">' + lib('Déjà versé') + '<b class="ff-vert">' + gnf(pay.paye) + '</b></div>'
+    + (solde
+      ? '<div class="ff-montant">' + lib('Reste à payer') + '<b class="ff-vert">SOLDÉ</b></div>'
+      : '<div class="ff-montant ff-montant-reste">' + lib('Reste à payer') + '<b class="ff-orange">' + gnf(pay.reste) + '</b></div>')
+    + '</div>';
   const tarif = Number(individuel ? f.tarif_individuel : f.prix_total) || 0;
   const notes = [];
   if (tarif > 0 && pay.prix > 0 && tarif !== pay.prix) notes.push('Prix convenu à l\'inscription : ' + gnf(pay.prix) + ' (tarif affiché : ' + gnf(tarif) + ').');
-  notes.push('Versé à ce jour : ' + gnf(pay.paye) + '. Chaque versement fait l\'objet d\'un reçu numéroté, remis séparément.');
-  const tablePaiement = '<table class="ff-table"><thead><tr style="background:' + COULEUR_INDIGO + ';"><th>Échéance</th><th>Montant</th><th>Date</th><th>Statut</th></tr></thead><tbody>'
-    + '<tr><td>Avance à l\'inscription (50 %)</td><td style="white-space:nowrap;">' + montantOuAConfirmer(pay.avance) + '</td><td>' + val(pay.dateAvance) + '</td>'
-    + '<td class="' + pay.etatAvance.cls + '">' + esc(pay.etatAvance.txt) + '</td></tr>'
-    + '<tr><td>Solde, à partir de la mi-parcours</td><td style="white-space:nowrap;">' + montantOuAConfirmer(pay.solde) + '</td><td>' + val(pay.dateSolde) + '</td>'
-    + '<td class="' + pay.etatSolde.cls + '">' + esc(pay.etatSolde.txt) + '</td></tr>'
-    + '<tr class="ff-total"><td>Total de la formation</td><td style="white-space:nowrap;">' + montantOuAConfirmer(pay.prix) + '</td>'
-    + '<td colspan="2" class="' + (pay.reste > 0 ? 'ff-due' : 'ff-ok') + '">Reste à payer : ' + gnf(pay.reste) + '</td></tr>'
+  notes.push('Versé à ce jour : ' + gnf(pay.paye) + '.');
+  notes.push('Chaque versement fait l\'objet d\'un reçu numéroté, remis séparément.');
+  const tablePaiement = '<table class="ff-table"><thead><tr><th>Échéance</th><th>Montant</th><th>Date</th><th>Statut</th></tr></thead><tbody>'
+    + '<tr><td>Avance à l\'inscription (50 %)</td><td class="ff-nowrap">' + montantOuAConfirmer(pay.avance) + '</td><td class="ff-nowrap">' + val(pay.dateAvance) + '</td>'
+    + '<td class="ff-nowrap ' + pay.etatAvance.cls + '">' + esc(pay.etatAvance.txt) + '</td></tr>'
+    + '<tr><td>Solde, à partir de la mi-parcours</td><td class="ff-nowrap">' + montantOuAConfirmer(pay.solde) + '</td><td class="ff-nowrap">' + val(pay.dateSolde) + '</td>'
+    + '<td class="ff-nowrap ' + pay.etatSolde.cls + '">' + esc(pay.etatSolde.txt) + '</td></tr>'
     + '</tbody></table>'
-    + notes.map(function(n) { return '<div class="ff-note">' + esc(n) + '</div>'; }).join('');
+    + '<div class="ff-note">' + notes.map(esc).join(' ') + '</div>';
+
+  // Parcours.
+  const soldeRegle = pay.etatSolde.cls === 'ff-ok';
+  const etapes = [
+    ['Début de la formation', dateDebut || aConfirmer],
+    ['Paiement du solde', soldeRegle ? '<span class="ff-vert" style="font-weight:700;">Réglé</span>' : (pay.dateSolde ? 'avant le ' + esc(pay.dateSolde) : aConfirmer)],
+    ['Évaluation finale', 'en fin de formation'],
+    ['Attestation IFP YOUMMA', 'après l\'évaluation'],
+  ];
 
   return '<!doctype html><html lang="fr"><head><meta charset="utf-8">' + META_APERCU_MOBILE
     + '<title>Fiche de formation ' + esc(a.numero_dossier || '') + ' — ' + esc(a.nom || '') + ' — IFP YOUMMA</title>'
@@ -5174,45 +5244,51 @@ function construireHtmlFicheFormation(a, f, agentNom) {
     + '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'
     + '<style>' + STYLE_FICHE_FORMATION + BARRE_IMPRESSION_STYLE + '</style></head><body>'
     + BARRE_IMPRESSION_HTML
-    + '<div class="feuille">'
-    // 0. En-tête (copie de celui de la Fiche d'information).
-    + '<div class="cat-entete">' + logoHtml
-    + '<div style="flex:1;"><div class="cat-titre-inst"><span style="color:' + COULEUR_INDIGO + ';">IFP</span> <strong style="color:' + COULEUR_ORANGE + ';">YOUMMA</strong></div>'
-    + '<div class="cat-soustitre">Institut de Formation Professionnelle</div>'
-    + '<div class="cat-agence">Agence de YOUMMA SARLU · Dubréka, Guinée</div></div>'
-    + '<div class="ff-entete-droite"><div><strong>YOUMMA SARLU · Dubréka</strong></div><div>RCCM ' + esc(rccm) + ' · NIF ' + esc(nif) + '</div></div>'
+    + '<div class="feuille"><div class="ff-contenu">'
+    // 1. En-tête.
+    + '<div class="ff-entete">' + logoHtml
+    + '<div class="ff-inst"><div class="ff-inst-nom"><span style="color:' + COULEUR_INDIGO + ';">IFP</span> <strong style="color:' + COULEUR_ORANGE + ';">YOUMMA</strong></div>'
+    + '<div class="ff-inst-sous">Institut de Formation Professionnelle</div></div>'
+    + '<div class="ff-entete-droite"><div><strong>YOUMMA SARLU · Dubréka</strong></div><div>RCCM ' + esc(rccm) + '</div><div>NIF ' + esc(nif) + '</div></div>'
+    + '</div><div class="ff-filet"></div>'
+    // 2. Titre et dossier.
+    + '<div class="ff-titre"><h1>Fiche de formation</h1>'
+    + '<div class="ff-dossier"><small>DOSSIER N°</small><b>' + esc(a.numero_dossier || '—') + '</b></div></div>'
+    // 3. Bienvenue.
+    + '<div class="ff-bienvenue">' + esc(texteFicheFormation('fiche_formation_bienvenue'))
+    + ' <span>· Inscrit le ' + (dateLongueFicheFormation(a.created_at) ? esc(dateLongueFicheFormation(a.created_at)) : aConfirmer) + '</span></div>'
+    // 5. Apprenant et formation.
+    + '<div class="ff-bloc">' + h2('Apprenant et formation')
+    + '<div class="ff-deux">'
+    + '<div class="ff-carte">' + lib('Apprenant') + '<div class="ff-nom">' + val(a.nom) + '</div><div>' + val(telephoneAffichageFiche(a.telephone)) + '</div></div>'
+    + '<div class="ff-carte">' + lib('Formation') + '<div style="font-weight:700;">' + val(f.intitule) + '</div>' + badge + '<div>' + ligneDebut + '</div></div>'
+    + '</div>' + carteDetails + '</div>'
+    // 6. Paiement.
+    + '<div class="ff-bloc">' + h2('Paiement') + cartesMontants + tablePaiement + '</div>'
+    // 7. Parcours.
+    + '<div class="ff-bloc">' + h2('Votre parcours')
+    + '<div class="ff-parcours">' + etapes.map(function(e, i) {
+        return '<div class="ff-etape"><b>' + (i + 1) + '</b>' + e[0] + '<small>' + e[1] + '</small></div>';
+      }).join('') + '</div></div>'
+    // 8. Engagements.
+    + '<div class="ff-bloc">' + h2('Vos engagements et les nôtres')
+    + '<div class="ff-deux">'
+    + '<div class="ff-carte"><div style="font-weight:700;color:' + COULEUR_INDIGO + ';margin-bottom:2px;">Ce que nous vous garantissons</div>' + esc(texteFicheFormation('fiche_formation_garanties')) + '</div>'
+    + '<div class="ff-carte"><div style="font-weight:700;color:' + COULEUR_ORANGE + ';margin-bottom:2px;">Ce que nous vous demandons</div>' + esc(texteFicheFormation('fiche_formation_demandes')) + '</div>'
+    + '</div><div class="ff-carte-grise"><strong>Report et remboursement :</strong> ' + esc(texteFicheFormation('fiche_formation_report')) + '</div></div>'
+    // 9. Aide.
+    + '<div class="ff-bloc ff-carte ff-aide">'
+    + '<div><strong>Une question, une absence à signaler ?</strong><div>' + esc(FICHE_FORMATION_LIEU) + ' · lundi au samedi, 8h00–18h30</div></div>'
+    + '<div class="ff-aide-droite">' + lib('WhatsApp') + '<b>+224 620 83 60 81</b></div>'
     + '</div>'
-    + '<div class="cat-filet" style="border-color:' + COULEUR_ORANGE + ';margin:10px 0 12px;"></div>'
-    // 1. Titre, dossier, bienvenue.
-    + '<div class="ff-titre"><h1 style="color:' + COULEUR_INDIGO + ';">FICHE DE FORMATION</h1>'
-    + '<div class="ff-titre-droite"><div><strong>Dossier N° ' + val(a.numero_dossier) + '</strong></div><div>Inscrit le ' + val(dateLongueFicheFormation(a.created_at)) + '</div></div></div>'
-    + '<div class="ff-bienvenue" style="color:' + COULEUR_INDIGO + ';">' + esc(texteFicheFormation('fiche_formation_bienvenue')) + '</div>'
-    // 2. Apprenant.
-    + '<div class="ff-bloc">' + h2('1. APPRENANT')
-    + '<div class="ff-grille">' + ligne('Nom et prénom', '<strong>' + val(a.nom) + '</strong>') + ligne('Téléphone', val(a.telephone)) + '</div></div>'
-    // 3. Formation choisie.
-    + '<div class="ff-bloc">' + h2('2. FORMATION CHOISIE')
-    + '<div style="margin-bottom:4px;"><strong style="font-size:12px;">' + val(f.intitule) + '</strong>' + badge + '</div>'
-    + '<div class="ff-grille">' + grilleFormation + '</div></div>'
-    // 4. Paiement.
-    + '<div class="ff-bloc">' + h2('3. PAIEMENT') + tablePaiement + '</div>'
-    // 5. Engagements.
-    + '<div class="ff-bloc">' + h2('4. VOS ENGAGEMENTS ET LES NÔTRES')
-    + '<div class="ff-engagements">'
-    + '<div class="ff-engagement"><b style="color:' + COULEUR_INDIGO + ';">Ce que nous vous garantissons</b>' + esc(texteFicheFormation('fiche_formation_garanties')) + '</div>'
-    + '<div class="ff-engagement"><b style="color:' + COULEUR_ORANGE + ';">Ce que nous vous demandons</b>' + esc(texteFicheFormation('fiche_formation_demandes')) + '</div>'
-    + '</div><div class="ff-report">' + esc(texteFicheFormation('fiche_formation_report')) + '</div></div>'
-    // 6. Besoin d'aide.
-    + '<div class="ff-bloc">' + h2('5. BESOIN D\'AIDE')
-    + '<div class="ff-aide">Une question, une absence à signaler ? WhatsApp <strong>+224 620 83 60 81</strong> · ' + esc(FICHE_FORMATION_LIEU) + ' · lundi au samedi, 8h00–18h30</div></div>'
-    // 7. Signatures.
-    + '<div class="ff-bloc ff-signatures">'
-    + '<div class="ff-signature">L\'apprenant (nom, date et signature)</div>'
-    + '<div class="ff-signature">Pour IFP YOUMMA · établi par ' + val(agentNom) + '</div>'
+    // 10. Signatures.
+    + '<div class="ff-bloc ff-deux">'
+    + '<div class="ff-carte ff-signature"><strong>L\'apprenant</strong><small>nom, date et signature</small></div>'
+    + '<div class="ff-carte ff-signature ff-signature-droite"><strong>Pour IFP YOUMMA · cachet et signature</strong><small>Établi par ' + val(agentNom) + '</small></div>'
     + '</div>'
-    // 8. Pied de page.
+    // 11. Pied de page.
     + '<div class="ff-pied">' + esc(FICHE_FORMATION_PIED) + '</div>'
-    + '</div></body></html>';
+    + '</div></div>' + SCRIPT_AJUSTEMENT_FICHE_FORMATION + '</body></html>';
 }
 
 /* Bouton « Fiche de formation » de la ligne apprenant : données relues en base
