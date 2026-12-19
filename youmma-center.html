@@ -982,6 +982,13 @@ button.suivi-pastille{cursor:pointer;}
 .apercu-pret > i{font-size:40px;color:var(--green);display:block;margin-bottom:6px;}
 .apercu-pret p{font-size:13.5px;color:var(--text-muted);margin:0 0 16px;}
 .apercu-pret-btn{width:100%;justify-content:center;padding:14px 16px;font-size:15px;}
+.recu-liste{display:flex;flex-direction:column;gap:8px;}
+.recu-liste-item{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font:inherit;font-size:13.5px;color:var(--text);text-align:left;cursor:pointer;}
+button.recu-liste-item:hover{border-color:var(--orange);}
+.recu-liste-sans{cursor:default;background:var(--bg-page);color:var(--text-muted);}
+.recu-liste-date{min-width:86px;}
+.recu-liste-montant{font-weight:700;}
+.recu-liste-numero{margin-left:auto;font-weight:600;color:var(--indigo,#1A1A4E);}
 /* Libellés Quantité / Prix : masqués sur ordinateur, affichés sous 480 px. */
 .libelle-champ-mobile{display:none;}
 
@@ -2314,6 +2321,18 @@ button.suivi-pastille{cursor:pointer;}
 </div>
 
 <!-- Après enregistrement : bouton qui ouvre l'aperçu (clic direct de l'utilisateur) -->
+<div id="modalRecusApprenant" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header"><h3>Reçus de l'apprenant</h3><button class="modal-close" onclick="closeModal('modalRecusApprenant')">×</button></div>
+    <div class="modal-body">
+      <p id="recusApprenantNom" style="margin:0 0 4px;font-weight:600;"></p>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">Choisissez le versement : son reçu est réimprimé avec son numéro, sa date et son montant d'origine.</p>
+      <div id="recusApprenantListe" class="recu-liste"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalRecusApprenant')">Fermer</button></div>
+  </div>
+</div>
+
 <div id="modalApercuPret" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header"><h3 id="apTitre">Enregistré</h3><button class="modal-close" onclick="closeModal('modalApercuPret')">×</button></div>
@@ -4691,6 +4710,11 @@ const STYLE_IMPRESSION_RECU = '@page{size:A5;margin:15mm;}'
   + '.rec-signature-titre{font-style:italic;color:#444;margin-top:2px;}'
   + '.rec-signature-etabli{font-size:8px;color:#888;margin-top:6px;}'
   + '.rec-pied{position:absolute;bottom:10mm;left:15mm;right:15mm;text-align:center;font-size:9px;color:#9A9AB5;border-top:1px solid #E3E4EC;padding-top:8px;}'
+  // Case de signature de l'apprenant : dans l'espace libre à gauche du bloc
+  // des montants, sans ajouter de hauteur au reçu (A5 déjà plein).
+  + '.rec-zone-versement{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px;}'
+  + '.rec-zone-versement .rec-versement{margin-bottom:0;flex-shrink:0;}'
+  + '.rec-signature-apprenant{flex:1;min-width:0;height:20mm;border:1px solid #C9CAD6;border-radius:6px;padding:4px 8px;font-size:9px;color:#6B6B8A;box-sizing:border-box;}'
   + '@media print{body{background:#fff;}.feuille{width:auto;min-height:auto;margin:0;padding:0;box-shadow:none;}.rec-pied{position:fixed;bottom:0;left:0;right:0;}}';
 
 function construireBarreImpressionRecu() {
@@ -4698,16 +4722,14 @@ function construireBarreImpressionRecu() {
     + '<span>Astuce : décochez « En-têtes et pieds de page » dans les options d\'impression.</span></div>' + SCRIPT_APERCU_MOBILE;
 }
 
-function calculerProchainNumeroRec() {
-  const annee = new Date().getFullYear();
-  const dernier = Number(PARAMS['dernier_rec_numero_' + annee] || 0);
-  return 'REC-' + annee + '-' + String(dernier + 1).padStart(4, '0');
-}
+/* Le numéro de reçu (REC-ANNÉE-NNNN) est attribué UNE SEULE FOIS par la base,
+   à l'insertion du versement dans yc_caisse (trigger yc_caisse_numero_recu,
+   migration 20261223). Le navigateur ne fait que le relire. */
 
 /* auteur = { nom, role } de l'agent qui encaisse (impression juste après le
    versement) ; null pour une réimpression : l'auteur n'étant pas
    enregistré, on garde la signature des Paramètres. */
-function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePaiement, numero, estInscription, auteur) {
+function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePaiement, numero, estInscription, auteur, dateVersement) {
   const P = PARAMS;
   const sigRecu = auteur
     ? signatureDocument(P, auteur.nom, auteur.role, new Date())
@@ -4720,7 +4742,9 @@ function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePai
   const rccm = P.rccm || '';
   const nif = P.nif || '';
   const piedLegal = P.pied_legal || '';
-  const dateAffichee = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  // Date DU VERSEMENT (identique à chaque réimpression).
+  const dateRecu = dateVersement ? new Date(String(dateVersement).length === 10 ? dateVersement + 'T00:00:00' : dateVersement) : new Date();
+  const dateAffichee = (isNaN(dateRecu.getTime()) ? new Date() : dateRecu).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const total = Number(apprenant.montant_total || 0);
   const paye = Number(apprenant.montant_paye || 0);
   const reste = Math.max(0, total - paye);
@@ -4773,6 +4797,7 @@ function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePai
     + '<div class="rec-filet" style="border-color:' + COULEUR_ORANGE + ';"></div>'
     + '<div class="rec-titre-doc"><div class="rec-h1" style="color:' + COULEUR_INDIGO + ';">REÇU DE VERSEMENT</div>'
     + '<div>N° ' + esc(numero) + '</div>'
+    + (apprenant.numero_dossier ? '<div>Dossier N° ' + esc(apprenant.numero_dossier) + '</div>' : '')
     + '<div>Date : ' + dateAffichee + '</div></div>'
     + '<div class="rec-bloc-apprenant">'
     + '<div><div class="rec-bloc-titre" style="color:' + COULEUR_ORANGE + ';">APPRENANT</div><div><strong>' + esc(apprenant.nom) + '</strong></div>' + (apprenant.telephone ? '<div>' + esc(apprenant.telephone) + '</div>' : '') + '</div>'
@@ -4783,13 +4808,14 @@ function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePai
     + (ligneHoraireFormation ? '<div>' + esc(ligneHoraireFormation) + '</div>' : '')
     + '</div>'
     + '</div>'
+    + '<div class="rec-zone-versement"><div class="rec-signature-apprenant">Signature de l\'apprenant</div>'
     + '<div class="rec-versement">'
     + '<div class="rec-versement-row"><span>Montant versé ce jour</span><span class="rec-versement-montant" style="background:#FAECE7;color:' + COULEUR_ORANGE + ';">' + fmtMontant(montantVerse) + ' GNF</span></div>'
     + '<div class="rec-versement-row"><span>Mode de paiement</span><span>' + modeLabel + '</span></div>'
     + '<div class="rec-versement-row"><span>Total payé à ce jour</span><span>' + fmtMontant(paye) + ' GNF</span></div>'
     + '<div class="rec-versement-row"><span>Reste à payer</span><span style="color:' + (reste > 0 ? '#A32D2D' : '#1E7D32') + ';font-weight:700;">' + fmtMontant(reste) + ' GNF</span></div>'
     + ligneT2Due
-    + '</div>'
+    + '</div></div>'
     + mentionSolde
     + '<div class="rec-lettres">Reçu la somme de : <strong>' + nombreEnLettres(montantVerse) + '</strong>.</div>'
     + conditionsHtml
@@ -4801,20 +4827,22 @@ function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePai
     + '</body></html>';
 }
 
-async function imprimerRecuVersement(apprenant, formation, montantVerse, modePaiement, estInscription, auteur) {
-  const numero = calculerProchainNumeroRec();
+/* versement = ligne yc_caisse relue : { numero_recu, date, montant, mode_paiement }.
+   apprenant.montant_paye = total payé À LA DATE de ce versement. Aucun
+   numéro n'est créé ici : sans numero_recu, rien n'est imprimé. */
+function imprimerRecuVersement(apprenant, formation, versement, estInscription, auteur) {
+  if (!versement || !versement.numero_recu) { showToast('Reçu sans numéro : impression impossible. Prévenez le gérant.', 'error'); return; }
   const win = window.open('', '_blank');
   if (!win) { showToast('Le navigateur a bloqué l\'ouverture du reçu.', 'error'); return; }
-  const html = construireHtmlRecuVersement(apprenant, formation, montantVerse, modePaiement, numero, !!estInscription, auteur || null);
+  const html = construireHtmlRecuVersement(apprenant, formation, Number(versement.montant || 0), versement.mode_paiement || null,
+    versement.numero_recu, !!estInscription, auteur || null, versement.date);
   win.document.open();
   win.document.write(html);
   win.document.close();
-  const annee = new Date().getFullYear();
-  const cle = 'dernier_rec_numero_' + annee;
-  const nouveau = Number(PARAMS[cle] || 0) + 1;
-  PARAMS[cle] = String(nouveau);
-  await sb.from('yc_parametres').upsert([{ cle: cle, valeur: String(nouveau) }], { onConflict: 'cle' });
 }
+
+const MSG_RECU_SANS_NUMERO = 'Paiement enregistré, mais le numéro de reçu n\'a pas pu être attribué. Prévenez le gérant.';
+const COLONNES_VERSEMENT_RECU = 'id,numero_recu,date,montant,mode_paiement,libelle,created_at';
 
 /* ── CATALOGUE GÉNÉRAL DES FORMATIONS IFP YOUMMA (indépendant du module Devis/Facture) ── */
 const STYLE_IMPRESSION_CATALOGUE = '@page{size:A4;margin:18mm;}'
@@ -5094,12 +5122,15 @@ const STYLE_FICHE_FORMATION = '@page{size:A4;margin:12mm;}'
   + '.ff-aide{display:flex;justify-content:space-between;align-items:center;gap:14px;}'
   + '.ff-aide-droite{text-align:right;flex-shrink:0;}'
   + '.ff-aide-droite b{display:block;font-size:15px;color:#2D2D6B;white-space:nowrap;}'
-  + '.ff-signature{height:78px;display:flex;flex-direction:column;}'
+  + '.ff-signature-bloc{display:grid;grid-template-columns:1fr 1fr;gap:10px;}'
+  + '.ff-signature-col{grid-column:2;}'
+  + '.ff-signature{height:90px;display:flex;flex-direction:column;}'
+  + '.ff-etabli{text-align:right;color:#6B6B8A;font-size:8.5pt;margin-top:3px;}'
   + '.ff-signature small{color:#6B6B8A;font-size:8.5pt;}'
   + '.ff-signature-droite{text-align:right;}'
   + '.ff-pied{margin-top:8px;border-top:1px solid #E3E4EC;padding-top:6px;text-align:center;font-size:9.5px;color:#6B6B8A;line-height:1.5;}'
-  + '@media screen and (max-width:600px){.ff-deux,.ff-montants,.ff-parcours{grid-template-columns:1fr;}.ff-cols{grid-template-columns:1fr!important;}.ff-aide{flex-direction:column;align-items:flex-start;}.ff-aide-droite{text-align:left;}}'
-  + '@media print{body{background:#fff;}.feuille{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;}'
+  + '@media screen and (max-width:600px){.ff-deux,.ff-montants,.ff-parcours,.ff-signature-bloc{grid-template-columns:1fr;}.ff-signature-col{grid-column:auto;}.ff-cols{grid-template-columns:1fr!important;}.ff-aide{flex-direction:column;align-items:flex-start;}.ff-aide-droite{text-align:left;}}'
+  + '@media print{body{background:#fff;}.feuille{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;}.ff-signature{height:25mm;}'
   // Plus précis que la règle commune « .feuille{zoom:1!important} » de BARRE_IMPRESSION_STYLE.
   + 'body .feuille{zoom:var(--ff-zoom-impression,1)!important;}}';
 
@@ -5282,10 +5313,10 @@ function construireHtmlFicheFormation(a, f, agentNom) {
     + '<div class="ff-aide-droite">' + lib('WhatsApp') + '<b>+224 620 83 60 81</b></div>'
     + '</div>'
     // 10. Signatures.
-    + '<div class="ff-bloc ff-deux">'
-    + '<div class="ff-carte ff-signature"><strong>L\'apprenant</strong><small>nom, date et signature</small></div>'
-    + '<div class="ff-carte ff-signature ff-signature-droite"><strong>Pour IFP YOUMMA · cachet et signature</strong><small>Établi par ' + val(agentNom) + '</small></div>'
-    + '</div>'
+    + '<div class="ff-bloc ff-signature-bloc"><div class="ff-signature-col">'
+    + '<div class="ff-carte ff-signature ff-signature-droite"><strong>Pour IFP YOUMMA · cachet et signature</strong></div>'
+    + '<div class="ff-etabli">Établi par ' + val(agentNom) + '</div>'
+    + '</div></div>'
     // 11. Pied de page.
     + '<div class="ff-pied">' + esc(FICHE_FORMATION_PIED) + '</div>'
     + '</div></div>' + SCRIPT_AJUSTEMENT_FICHE_FORMATION + '</body></html>';
@@ -6332,7 +6363,8 @@ async function inscrireApprenant() {
   };
   const { data, error } = await sb.from('yc_apprenants').insert(payload).select().single();
   if (error) { errEl.textContent = 'Erreur: ' + error.message; errEl.classList.remove('hidden'); return; }
-  const { error: errCaisseInscr } = await sb.from('yc_caisse').insert({ date: today(), libelle: 'Inscription ' + nom + ' — ' + formationCourante.intitule + ' · T1', type: 'entree', montant: calc.t1, categorie: 'formation', agent_nom: session.nom, mode_paiement: modePaiementT1 });
+  // apprenant_id : la base attribue le numéro de reçu (trigger) ; on relit la ligne.
+  const { data: versementInscr, error: errCaisseInscr } = await sb.from('yc_caisse').insert({ date: today(), libelle: 'Inscription ' + nom + ' — ' + formationCourante.intitule + ' · T1', type: 'entree', montant: calc.t1, categorie: 'formation', agent_nom: session.nom, mode_paiement: modePaiementT1, apprenant_id: data.id }).select(COLONNES_VERSEMENT_RECU).single();
   closeModal('modalInscrire');
   if (errCaisseInscr) {
     showToast('Apprenant inscrit, mais versement NON enregistré en caisse.', 'error');
@@ -6343,9 +6375,11 @@ async function inscrireApprenant() {
   rafraichirVuesArgent();
   chargerApprenants();
   loadFormations();
+  if (errCaisseInscr) return;
+  if (!versementInscr || !versementInscr.numero_recu) { alert(MSG_RECU_SANS_NUMERO); return; }
   const formationRecu = formationCourante, auteurRecu = { nom: session.nom, role: session.role };
-  proposerApercu('Apprenant inscrit', 'L\'inscription et le versement sont enregistrés. Ouvrez le reçu pour l\'imprimer ou l\'enregistrer en PDF.',
-    'Voir / Imprimer le reçu', function() { imprimerRecuVersement(data, formationRecu, calc.t1, modePaiementT1, true, auteurRecu); });
+  proposerApercu('Apprenant inscrit', 'L\'inscription et le versement sont enregistrés (reçu ' + versementInscr.numero_recu + '). Ouvrez le reçu pour l\'imprimer ou l\'enregistrer en PDF.',
+    'Voir / Imprimer le reçu', function() { imprimerRecuVersement(data, formationRecu, versementInscr, true, auteurRecu); });
 }
 
 function openModalPaiement(id) {
@@ -6377,7 +6411,7 @@ async function enregistrerPaiementApprenant() {
   const formationDuPaiement = formationCourante;
   let libelle = 'Versement ' + a.nom + ' — ' + (formationDuPaiement ? formationDuPaiement.intitule : '');
   if (note) libelle += ' (' + note + ')';
-  const { error: errCaissePaie } = await sb.from('yc_caisse').insert({ date: today(), libelle: libelle, type: 'entree', montant: montant, categorie: 'formation', agent_nom: session.nom, mode_paiement: modePaiement });
+  const { data: versementPaie, error: errCaissePaie } = await sb.from('yc_caisse').insert({ date: today(), libelle: libelle, type: 'entree', montant: montant, categorie: 'formation', agent_nom: session.nom, mode_paiement: modePaiement, apprenant_id: a.id }).select(COLONNES_VERSEMENT_RECU).single();
   closeModal('modalPaiement');
   if (errCaissePaie) {
     showToast('Paiement noté sur l\'apprenant, mais NON enregistré en caisse.', 'error');
@@ -6388,19 +6422,51 @@ async function enregistrerPaiementApprenant() {
   rafraichirVuesArgent();
   chargerApprenants();
   loadFormations();
+  if (errCaissePaie) return;
+  if (!versementPaie || !versementPaie.numero_recu) { alert(MSG_RECU_SANS_NUMERO); return; }
   const apprenantMisAJour = Object.assign({}, a, payload);
   const auteurRecu = { nom: session.nom, role: session.role };
-  proposerApercu('Versement enregistré', 'Le versement est enregistré. Ouvrez le reçu pour l\'imprimer ou l\'enregistrer en PDF.',
-    'Voir / Imprimer le reçu', function() { imprimerRecuVersement(apprenantMisAJour, formationDuPaiement, montant, modePaiement, false, auteurRecu); });
+  proposerApercu('Versement enregistré', 'Le versement est enregistré (reçu ' + versementPaie.numero_recu + '). Ouvrez le reçu pour l\'imprimer ou l\'enregistrer en PDF.',
+    'Voir / Imprimer le reçu', function() { imprimerRecuVersement(apprenantMisAJour, formationDuPaiement, versementPaie, false, auteurRecu); });
 }
 
+/* Bouton « Reçu » : liste les versements de l'apprenant (lignes yc_caisse
+   liées par apprenant_id) ; le clic sur l'un d'eux le réimprime avec SON
+   numéro, sa date et son montant. Aucun numéro n'est jamais créé ici. */
+let _recusApprenant = null;
 async function reimprimerRecu(id) {
-  // Données déjà chargées : ouverture immédiate, dans le clic (pas de blocage sur téléphone).
-  const enCache = apprenantsCourants.find(function(x) { return x.id === id; });
-  if (enCache) { imprimerRecuVersement(enCache, formationCourante, enCache.montant_paye, null, false); return; }
-  const { data: a } = await sb.from('yc_apprenants').select('*').eq('id', id).single();
-  if (!a) return;
-  imprimerRecuVersement(a, formationCourante, a.montant_paye, null, false);
+  fermerMenusTaches();
+  const [ra, rv] = await Promise.all([
+    sb.from('yc_apprenants').select('*').eq('id', id).single(),
+    sb.from('yc_caisse').select(COLONNES_VERSEMENT_RECU).eq('apprenant_id', id).eq('type', 'entree').order('created_at', { ascending: true }),
+  ]);
+  if (ra.error || !ra.data) { showToast('Apprenant introuvable : ' + (ra.error ? ra.error.message : ''), 'error'); return; }
+  if (rv.error) { showToast('Versements illisibles : ' + rv.error.message, 'error'); return; }
+  const versements = rv.data || [];
+  if (!versements.length) { showToast('Reçu antérieur, sans numéro.', 'error'); alert('Reçu antérieur, sans numéro.\n\nLes versements de cet apprenant ont été enregistrés avant la numérotation des reçus en base : aucun reçu ne peut être réimprimé.'); return; }
+  _recusApprenant = { apprenant: ra.data, formation: formationCourante, versements: versements };
+  document.getElementById('recusApprenantNom').textContent = ra.data.nom + (ra.data.numero_dossier ? ' · Dossier N° ' + ra.data.numero_dossier : '');
+  document.getElementById('recusApprenantListe').innerHTML = versements.map(function(v, i) {
+    const date = v.date ? new Date(v.date + 'T00:00:00').toLocaleDateString('fr-FR') : '—';
+    const ligne = '<span class="recu-liste-date">' + date + '</span><span class="recu-liste-montant">' + fmtMontant(v.montant) + ' GNF</span>';
+    return v.numero_recu
+      ? '<button class="recu-liste-item" onclick="reimprimerRecuChoisi(' + i + ')">' + ligne + '<span class="recu-liste-numero">' + esc(v.numero_recu) + ' <i class="ti ti-printer"></i></span></button>'
+      : '<div class="recu-liste-item recu-liste-sans">' + ligne + '<span class="recu-liste-numero">Sans numéro · prévenez le gérant</span></div>';
+  }).join('');
+  openModal('modalRecusApprenant');
+}
+
+/* Clic sur un versement : ouverture immédiate, dans le clic. Le total payé
+   affiché est celui À LA DATE du versement : total actuel moins les
+   versements liés enregistrés après lui. */
+function reimprimerRecuChoisi(i) {
+  const ctx = _recusApprenant;
+  if (!ctx || !ctx.versements[i]) return;
+  const v = ctx.versements[i];
+  const apres = ctx.versements.slice(i + 1).reduce(function(t, x) { return t + Number(x.montant || 0); }, 0);
+  const apprenantALaDate = Object.assign({}, ctx.apprenant, { montant_paye: Math.max(0, Number(ctx.apprenant.montant_paye || 0) - apres) });
+  const estInscription = /· T1$/.test(v.libelle || '');
+  imprimerRecuVersement(apprenantALaDate, ctx.formation, v, estInscription, null);
 }
 
 /* ── PAGE 6 : RAPPORTS ── */
