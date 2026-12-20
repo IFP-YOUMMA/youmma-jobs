@@ -529,6 +529,60 @@ button.suivi-pastille{cursor:pointer;}
 .suivi-pastille-amber{background:var(--amber-bg);color:var(--amber);}
 .suivi-pastille-vert{background:var(--green-bg);color:var(--green);}
 .apprenant-actions{display:flex;gap:6px;flex-wrap:wrap;}
+/* Cartes apprenant (détail d'une formation) : pas d'overflow, la liste défile avec la page. */
+.appr-liste{display:flex;flex-direction:column;gap:10px;}
+.appr-vide{background:#fff;border:1px solid var(--border);border-radius:12px;}
+.appr-carte{min-width:0;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px 12px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:'ident inscr montants montants' 'actions actions actions menu';column-gap:16px;row-gap:12px;align-items:start;}
+.appr-ident{grid-area:ident;min-width:0;}
+.appr-nom{font-weight:700;font-size:15px;color:var(--text);overflow-wrap:anywhere;}
+.appr-tel{font-size:12.5px;color:var(--text-muted);margin-top:2px;}
+.appr-inscr{grid-area:inscr;display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
+.appr-date{font-size:12px;color:var(--text-light);}
+.appr-montants{grid-area:montants;display:flex;flex-direction:column;gap:4px;}
+.appr-case small{display:block;font-size:10.5px;color:var(--text-light);text-transform:uppercase;letter-spacing:.04em;}
+.appr-case b{font-size:14px;white-space:nowrap;}
+.appr-vert{color:var(--green);}
+.appr-orange{color:var(--orange);}
+.appr-lib-mobile{display:none;}
+.appr-actions{grid-area:actions;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #F0F1F5;padding-top:12px;}
+.appr-menu{grid-area:menu;border-top:1px solid #F0F1F5;padding-top:12px;display:flex;justify-content:flex-end;}
+.appr-actions .btn{padding:8px 14px;font-size:13px;}
+.appr-btn-principal{background:var(--indigo);color:#fff;border:1.5px solid var(--indigo);}
+.appr-btn-principal:hover{background:var(--indigo-dark);border-color:var(--indigo-dark);color:#fff;}
+.appr-btn{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.appr-btn:hover{border-color:var(--orange);color:var(--orange);}
+.appr-menu .tache-menu-btn{width:36px;height:36px;}
+.tache-menu-dropdown.menu-flottant{position:fixed;right:auto;z-index:1000;}
+/* Présences : sélecteur de mois, grille de saisie. */
+.pres-barre{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;}
+.pres-mois{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:2px;}
+.pres-mois span{min-width:130px;text-align:center;font-weight:700;font-size:13.5px;color:var(--text);}
+.pres-mois-btn{background:none;border:none;width:36px;height:36px;border-radius:8px;cursor:pointer;color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;}
+.pres-mois-btn:hover{background:var(--bg-page);color:var(--orange);}
+.modal-card.modal-card-presences{max-width:min(1100px,96vw);}
+.pres-defile{overflow-x:auto;border:1px solid var(--border);border-radius:10px;}
+.pres-table{border-collapse:separate;border-spacing:0;min-width:100%;}
+.pres-table th,.pres-table td{border-bottom:1px solid #EEF0F4;padding:4px;text-align:center;background:#fff;}
+.pres-table thead th{font-size:11px;vertical-align:top;background:#F7F8FB;}
+.pres-col-nom{position:sticky;left:0;z-index:2;text-align:left!important;min-width:150px;max-width:190px;box-shadow:1px 0 0 var(--border);}
+thead .pres-col-nom{z-index:3;}
+.pres-nom{font-weight:600;font-size:13px;white-space:normal;}
+.pres-col-nom small{display:block;font-size:10.5px;color:var(--orange);font-weight:400;}
+.pres-col{min-width:96px;}
+.pres-col-date{font-weight:700;font-size:12px;color:var(--text);margin-bottom:4px;white-space:nowrap;}
+.pres-col-btn{display:block;width:100%;margin-top:3px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:4px 4px;font-size:10.5px;cursor:pointer;color:var(--text-muted);line-height:1.2;}
+.pres-col-btn.actif{background:var(--indigo);border-color:var(--indigo);color:#fff;}
+.pres-col-etat{display:block;margin-top:3px;font-size:10.5px;color:var(--text-light);}
+.pres-case{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--border);background:#fff;font-size:18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--text-light);}
+.pres-case.pres-ok{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+.pres-case.pres-abs{background:var(--red-bg);border-color:var(--red);color:var(--red);}
+.pres-case.pres-off{cursor:default;background:repeating-linear-gradient(45deg,#E6E7EE 0 2px,#F7F8FB 2px 7px);border-color:#E6E7EE;}
+.pres-annulee,.pres-table th.pres-annulee{background:#F0F1F5!important;}
+.pres-col-taux{font-weight:700;font-size:13px;min-width:64px;}
+.pres-taux-ok{color:var(--green);}
+.pres-taux-moyen{color:var(--orange);}
+.pres-taux-bas{color:var(--red);}
+.pres-legende{font-size:11.5px;color:var(--text-muted);margin:10px 2px 0;}
 .apprenant-souscol{font-size:10px;color:var(--text-light);margin-top:2px;}
 .formation-statut-badge.inscrit{background:var(--amber-bg);color:var(--amber);}
 .formation-statut-badge.en_cours{background:var(--blue-bg);color:var(--blue);}
@@ -1071,6 +1125,31 @@ button.recu-liste-item:hover{border-color:var(--orange);}
 @media (max-width:600px){
   .apprenant-actions .btn{min-height:44px;}
 }
+/* Présences sur téléphone. */
+@media (max-width:600px){
+  .pres-barre .btn{flex:1;justify-content:center;min-height:44px;}
+  .pres-mois{width:100%;justify-content:space-between;}
+  .pres-mois-btn{width:44px;height:44px;}
+  .modal-card.modal-card-presences{max-width:none;}
+  .pres-case{width:44px;height:44px;}
+  .pres-col-nom{min-width:118px;max-width:130px;}
+  .pres-col-btn{min-height:32px;}
+}
+/* Carte apprenant sur téléphone. */
+@media (max-width:600px){
+  .appr-carte{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'ident menu' 'inscr inscr' 'montants montants' 'actions actions';padding:12px 12px 12px 14px;row-gap:10px;}
+  .appr-menu{border-top:none;padding-top:0;}
+  .appr-menu .tache-menu-btn{width:44px;height:44px;}
+  .appr-inscr{flex-direction:row;justify-content:space-between;align-items:center;}
+  .appr-montants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .appr-case{background:var(--bg-page);border-radius:8px;padding:7px 10px;}
+  .appr-lib-ordi{display:none;}
+  .appr-lib-mobile{display:inline;}
+  .appr-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:10px;}
+  .appr-actions .btn{min-height:44px;min-width:0;justify-content:center;padding:8px 6px;}
+  .appr-btn-principal{grid-column:1 / -1;}
+  .tache-menu-dropdown.menu-flottant .tache-menu-item{min-height:44px;}
+}
 </style>
 </head>
 <body>
@@ -1365,12 +1444,12 @@ button.recu-liste-item:hover{border-color:var(--orange);}
             <span id="detFormFiltre" class="hidden"></span>
             <button class="btn btn-primary" style="margin-left:auto;" onclick="openModalInscrire()"><i class="ti ti-plus"></i> Inscrire un nouvel étudiant</button>
           </div>
-          <div class="formation-apprenants-wrap">
-            <table class="formation-apprenants-table">
-              <thead><tr><th>Étudiant</th><th>Date d'inscription</th><th>Statut</th><th>Montant payé</th><th>Actions</th></tr></thead>
-              <tbody id="detFormApprenants"></tbody>
-            </table>
+          <div class="pres-barre">
+            <div class="pres-mois"><button class="pres-mois-btn" onclick="changerMoisPresence(-1)" aria-label="Mois précédent"><i class="ti ti-chevron-left"></i></button><span id="presMoisLibelle">—</span><button class="pres-mois-btn" onclick="changerMoisPresence(1)" aria-label="Mois suivant"><i class="ti ti-chevron-right"></i></button></div>
+            <button class="btn btn-ghost" onclick="genererFeuillePresence()"><i class="ti ti-printer"></i> Feuille de présence</button>
+            <button class="btn btn-ghost" onclick="ouvrirSaisiePresences()"><i class="ti ti-list-check"></i> Saisir les présences</button>
           </div>
+          <div class="appr-liste" id="detFormApprenants"></div>
         </div>
       </section>
 
@@ -2321,6 +2400,20 @@ button.recu-liste-item:hover{border-color:var(--orange);}
 </div>
 
 <!-- Après enregistrement : bouton qui ouvre l'aperçu (clic direct de l'utilisateur) -->
+<div id="modalPresences" class="modal-overlay">
+  <div class="modal-card modal-card-presences">
+    <div class="modal-header"><h3 id="presSaisieTitre">Présences</h3><button class="modal-close" onclick="closeModal('modalPresences')">×</button></div>
+    <div class="modal-body">
+      <div class="pres-barre pres-barre-saisie">
+        <div class="pres-mois"><button class="pres-mois-btn" onclick="changerMoisPresence(-1)" aria-label="Mois précédent"><i class="ti ti-chevron-left"></i></button><span id="presSaisieMois">—</span><button class="pres-mois-btn" onclick="changerMoisPresence(1)" aria-label="Mois suivant"><i class="ti ti-chevron-right"></i></button></div>
+        <button class="btn btn-ghost" onclick="genererFeuillePresence()"><i class="ti ti-printer"></i> Imprimer la feuille</button>
+      </div>
+      <div id="presGrille"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalPresences')">Fermer</button></div>
+  </div>
+</div>
+
 <div id="modalRecusApprenant" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header"><h3>Reçus de l'apprenant</h3><button class="modal-close" onclick="closeModal('modalRecusApprenant')">×</button></div>
@@ -6177,8 +6270,9 @@ async function chargerApprenants() {
     filtreEl.innerHTML = '';
     filtreEl.classList.add('hidden');
   }
+  majLibelleMoisPresence();
   const cont = document.getElementById('detFormApprenants');
-  cont.innerHTML = liste.length ? liste.map(renderApprenantRow).join('') : '<tr><td colspan="5" class="empty">Aucun apprenant inscrit' + (filtreStatutApprenant ? ' pour ce statut' : '') + '.</td></tr>';
+  cont.innerHTML = liste.length ? liste.map(renderApprenantRow).join('') : '<div class="empty appr-vide">Aucun apprenant inscrit' + (filtreStatutApprenant ? ' pour ce statut' : '') + '.</div>';
 }
 
 function renderApprenantRow(a) {
@@ -6187,18 +6281,476 @@ function renderApprenantRow(a) {
   const menuItems = '<button class="tache-menu-item" onclick="openModalModifierApprenant(\'' + a.id + '\')"><i class="ti ti-pencil"></i> Modifier</button>'
     + '<button class="tache-menu-item danger" onclick="supprimerApprenant(\'' + a.id + '\')"><i class="ti ti-trash"></i> Supprimer</button>'
     + (session.role === 'gerant' && a.statut_apprenant === 'evaluation' ? '<button class="tache-menu-item" onclick="marquerAtteste(\'' + a.id + '\')"><i class="ti ti-certificate"></i> Marquer attesté</button>' : '');
-  return '<tr>'
-    + '<td><div class="apprenant-nom">' + esc(a.nom) + '</div><div class="apprenant-souscol">' + esc(a.telephone || '—') + '</div></td>'
-    + '<td>' + dateInscription + '</td>'
-    + '<td><span class="formation-statut-badge ' + badge.cls + '">' + badge.label + '</span></td>'
-    + '<td style="color:var(--green);font-weight:600;">' + fmtMontant(a.montant_paye) + ' GNF</td>'
-    + '<td><div class="apprenant-actions"><button class="btn btn-sm" onclick="openModalPaiement(\'' + a.id + '\')"><i class="ti ti-cash"></i> Versement</button>'
-    + '<button class="btn btn-sm btn-ghost" onclick="marquerPresence(\'' + a.id + '\')"><i class="ti ti-check"></i> Présence</button>'
-    + '<button class="btn btn-sm btn-ghost" onclick="reimprimerRecu(\'' + a.id + '\')"><i class="ti ti-receipt"></i> Reçu</button>'
-    + '<button class="btn btn-sm btn-ghost" onclick="genererFicheFormation(\'' + a.id + '\')"><i class="ti ti-file-text"></i> Fiche de formation</button>'
-    + '<div class="tache-menu"><button class="tache-menu-btn" onclick="toggleTacheMenu(event,\'' + a.id + '\')"><i class="ti ti-dots-vertical"></i></button><div class="tache-menu-dropdown" id="tacheMenu-' + a.id + '">' + menuItems + '</div></div>'
-    + '</div></td>'
-    + '</tr>';
+  // Affichage seulement : versé = montant_paye, reste = total − versé (jamais négatif).
+  const paye = Number(a.montant_paye || 0);
+  const reste = Math.max(0, Number(a.montant_total || 0) - paye);
+  const tel = a.telephone ? telephoneAffichageFiche(a.telephone) : '—';
+  return '<div class="appr-carte">'
+    + '<div class="appr-ident"><div class="appr-nom">' + esc(a.nom) + '</div><div class="appr-tel">' + esc(tel) + '</div></div>'
+    + '<div class="appr-inscr"><span class="appr-date">Inscrit le ' + dateInscription + '</span><span class="formation-statut-badge ' + badge.cls + '">' + badge.label + '</span></div>'
+    + '<div class="appr-montants">'
+    + '<div class="appr-case"><small>Versé</small><b class="appr-vert">' + fmtMontant(paye) + ' GNF</b></div>'
+    + '<div class="appr-case"><small><span class="appr-lib-ordi">Reste à payer</span><span class="appr-lib-mobile">Reste</span></small>'
+    + (reste === 0 ? '<b class="appr-vert">Soldé</b>' : '<b class="appr-orange">' + fmtMontant(reste) + ' GNF</b>') + '</div>'
+    + '</div>'
+    + '<div class="appr-actions">'
+    + '<button class="btn appr-btn-principal" onclick="openModalPaiement(\'' + a.id + '\')"><i class="ti ti-cash"></i> Versement</button>'
+    + '<button class="btn appr-btn" onclick="reimprimerRecu(\'' + a.id + '\')"><i class="ti ti-receipt"></i> Reçu</button>'
+    + '<button class="btn appr-btn" onclick="genererFicheFormation(\'' + a.id + '\')"><i class="ti ti-file-text"></i> <span class="appr-lib-ordi">Fiche de formation</span><span class="appr-lib-mobile">Fiche</span></button>'
+    + '<button class="btn appr-btn" onclick="marquerPresence(\'' + a.id + '\')"><i class="ti ti-check"></i> Présence</button>'
+    + '</div>'
+    + '<div class="tache-menu appr-menu"><button class="tache-menu-btn" aria-label="Plus d\'actions" onclick="toggleMenuApprenant(event,\'' + a.id + '\')"><i class="ti ti-dots-vertical"></i></button><div class="tache-menu-dropdown menu-flottant" id="tacheMenu-' + a.id + '">' + menuItems + '</div></div>'
+    + '</div>';
+}
+
+/* Menu ⋮ de la carte apprenant : même menu (toggleTacheMenu), mais placé en
+   position fixe, sous le bouton (ou au-dessus s'il manque de place en bas) :
+   il n'est jamais coupé par un conteneur. */
+function toggleMenuApprenant(event, id) {
+  toggleTacheMenu(event, id);
+  const menu = document.getElementById('tacheMenu-' + id);
+  if (!menu || !menu.classList.contains('open')) return;
+  const r = event.currentTarget.getBoundingClientRect();
+  const h = menu.offsetHeight, w = menu.offsetWidth, marge = 8;
+  let top = r.bottom + 4;
+  if (top + h > window.innerHeight - marge && r.top - h - 4 >= marge) top = r.top - h - 4;
+  const left = Math.max(marge, Math.min(r.right - w, window.innerWidth - w - marge));
+  menu.style.top = Math.max(marge, top) + 'px';
+  menu.style.left = left + 'px';
+}
+function fermerMenusFlottants() {
+  document.querySelectorAll('.tache-menu-dropdown.menu-flottant.open').forEach(function(el) { el.classList.remove('open'); });
+}
+// Échap ferme les menus ; défilement et redimensionnement ferment les menus
+// flottants (ils ne suivraient plus leur bouton).
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fermerMenusTaches(); });
+window.addEventListener('scroll', fermerMenusFlottants, true);
+window.addEventListener('resize', fermerMenusFlottants);
+
+/* ══════════ PRÉSENCES DES FORMATIONS (feuille papier signée + saisie) ══════════
+   Système indépendant de l'ancien bouton « Présence » (nb_presences), qui
+   reste inchangé. Tables : yc_presences, yc_seances, yc_feuilles_presence
+   (migration 20261224). Référence PRES-ANNÉE-MM-NNN attribuée en base, une
+   seule fois par formation et par mois (yc_obtenir_feuille_presence). */
+let presPeriode = null;          // 'YYYY-MM' choisi dans le détail d'une formation
+let presSaisie = null;           // état de la grille de saisie ouverte
+const PRES_SEUIL_ATTESTATION = 95;
+const PRES_SEANCES_PAR_PAGE = 12;
+const PRES_LIGNES_PAR_PAGE = 11;
+const PRES_JOURS_COURTS = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'];
+const PRES_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+function presPad(n) { return String(n).padStart(2, '0'); }
+/* Date locale AAAA-MM-JJ (sans décalage UTC). */
+function presDateISO(d) { return d.getFullYear() + '-' + presPad(d.getMonth() + 1) + '-' + presPad(d.getDate()); }
+function presDateDepuisISO(s) { return new Date(String(s).slice(0, 10) + 'T00:00:00'); }
+function presPeriodeCourante() { const d = new Date(); return d.getFullYear() + '-' + presPad(d.getMonth() + 1); }
+function presDecalerPeriode(p, n) {
+  const d = new Date(Number(p.slice(0, 4)), Number(p.slice(5, 7)) - 1 + n, 1);
+  return d.getFullYear() + '-' + presPad(d.getMonth() + 1);
+}
+function presLibellePeriode(p) {
+  const m = PRES_MOIS[Number(p.slice(5, 7)) - 1];
+  return m.charAt(0).toUpperCase() + m.slice(1) + ' ' + p.slice(0, 4);
+}
+function presJJMM(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+/* Date d'inscription d'un apprenant (date locale de created_at). */
+function presDateInscription(a) { return a.created_at ? presDateISO(new Date(a.created_at)) : '0000-00-00'; }
+
+/* Jours de cours : texte libre (« Lundi, Mercredi », « lun., mer. »…) →
+   numéros de jour (0 = dimanche). Jours de la formation, sinon ceux des
+   apprenants. */
+function presJoursDepuisTexte(texte) {
+  const codes = { lun: 1, mar: 2, mer: 3, jeu: 4, ven: 5, sam: 6, dim: 0 };
+  const jours = [];
+  String(texte || '').split(/[,;\/]+|\s+et\s+/i).forEach(function(brut) {
+    const t = brut.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '').slice(0, 3);
+    if (t in codes && jours.indexOf(codes[t]) === -1) jours.push(codes[t]);
+  });
+  return jours;
+}
+function presJoursFormation(f, apprenants) {
+  let jours = presJoursDepuisTexte(f.jours_formation);
+  if (!jours.length) (apprenants || []).forEach(function(a) {
+    presJoursDepuisTexte(a.jours_formation).forEach(function(j) { if (jours.indexOf(j) === -1) jours.push(j); });
+  });
+  return jours.sort();
+}
+
+/* Dates des séances d'un mois : jours de la formation, à partir de sa date
+   de début, jusqu'à nb_seances séances (ou la fin de duree_mois). Sans date
+   de début : toutes les dates du mois tombant un jour de cours. */
+function presSeancesDuMois(f, periode, apprenants) {
+  const jours = presJoursFormation(f, apprenants);
+  if (!jours.length) return [];
+  const debutMois = presDateDepuisISO(periode + '-01');
+  const finMois = new Date(debutMois.getFullYear(), debutMois.getMonth() + 1, 0);
+  const dates = [];
+  if (!f.date_debut) {
+    for (let d = new Date(debutMois); d <= finMois; d.setDate(d.getDate() + 1)) {
+      if (jours.indexOf(d.getDay()) !== -1) dates.push(presDateISO(d));
+    }
+    return dates;
+  }
+  const debut = presDateDepuisISO(f.date_debut);
+  const max = Number(f.nb_seances) > 0 ? Number(f.nb_seances) : Infinity;
+  let fin = new Date(debut.getFullYear() + 3, debut.getMonth(), debut.getDate());   // garde-fou
+  if (!(max < Infinity) && Number(f.duree_mois) > 0) fin = new Date(debut.getFullYear(), debut.getMonth() + Number(f.duree_mois), debut.getDate() - 1);
+  let compte = 0;
+  for (let d = new Date(debut); d <= fin && d <= finMois && compte < max; d.setDate(d.getDate() + 1)) {
+    if (jours.indexOf(d.getDay()) === -1) continue;
+    compte++;
+    if (d >= debutMois) dates.push(presDateISO(d));
+  }
+  return dates;
+}
+
+function presApprenantsEnSession(apprenants) {
+  return (apprenants || []).filter(function(a) { return STATUTS_APPRENANT_EN_SESSION.indexOf(a.statut_apprenant) !== -1; })
+    .sort(function(x, y) { return String(x.created_at || '').localeCompare(String(y.created_at || '')); });
+}
+
+async function presChargerParFormation(table, colonnes, formationId) {
+  let toutes = [];
+  for (let debut = 0; ; debut += 1000) {
+    const { data, error } = await sb.from(table).select(colonnes).eq('formation_id', formationId).range(debut, debut + 999);
+    if (error) throw new Error(table + ' : ' + error.message);
+    toutes = toutes.concat(data || []);
+    if (!data || data.length < 1000) break;
+  }
+  return toutes;
+}
+
+/* ── Sélecteur de mois (détail d'une formation et écran de saisie) ── */
+function majLibelleMoisPresence() {
+  if (!presPeriode) presPeriode = presPeriodeCourante();
+  const lib = presLibellePeriode(presPeriode);
+  ['presMoisLibelle', 'presSaisieMois'].forEach(function(id) { const el = document.getElementById(id); if (el) el.textContent = lib; });
+}
+function changerMoisPresence(n) {
+  if (!presPeriode) presPeriode = presPeriodeCourante();
+  presPeriode = presDecalerPeriode(presPeriode, n);
+  majLibelleMoisPresence();
+  if (presSaisie && document.getElementById('modalPresences').classList.contains('open')) chargerSaisiePresences();
+}
+
+/* ── ÉTAPE 2 : FEUILLE DE PRÉSENCE (A4 paysage) ── */
+const STYLE_FEUILLE_PRESENCE = '@page{size:A4 landscape;margin:8mm 10mm;}'
+  + '*{box-sizing:border-box;}'
+  + 'html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
+  + 'body{font-family:\'Libre Baskerville\',Georgia,serif;color:#1F1F55;margin:0;font-size:9pt;background:#E9EAF0;}'
+  + '.feuille{width:297mm;height:210mm;margin:20px auto;padding:8mm 10mm;background:#fff;box-shadow:0 4px 24px rgba(31,31,85,.15);display:flex;flex-direction:column;overflow:hidden;}'
+  + '.fp-entete{display:flex;align-items:center;gap:10px;}'
+  + '.fp-logo{height:34px;min-width:34px;border-radius:7px;background:#E85D04;color:#fff;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;overflow:hidden;}'
+  + '.fp-logo img{height:100%;width:auto;}'
+  + '.fp-inst{flex:1;}'
+  + '.fp-inst b{font-size:17px;font-weight:400;}'
+  + '.fp-inst small{display:block;font-size:8pt;font-style:italic;color:#6B6B8A;}'
+  + '.fp-titre{text-align:right;}'
+  + '.fp-titre h1{margin:0;font-size:16px;color:#2D2D6B;letter-spacing:.04em;}'
+  + '.fp-titre div{font-size:8.5pt;}'
+  + '.fp-filet{border-top:2px solid #E85D04;margin:5px 0 6px;}'
+  + '.fp-bandeau{display:grid;grid-template-columns:2.2fr 2fr 1.1fr 1.3fr;gap:10px;background:#F4F4F8;border-radius:6px;padding:5px 10px;}'
+  + '.fp-lib{display:block;font-size:6.5pt;letter-spacing:.08em;color:#6B6B8A;font-weight:700;text-transform:uppercase;}'
+  + '.fp-bandeau b{font-size:9pt;}'
+  + '.fp-ligne2{display:flex;gap:30px;margin:4px 2px 5px;font-size:8.5pt;}'
+  + '.fp-table{width:100%;border-collapse:collapse;table-layout:fixed;}'
+  + '.fp-table th{background:#2D2D6B;color:#fff;font-size:7.5pt;font-weight:700;padding:2px 2px;text-align:center;border:1px solid #2D2D6B;line-height:1.2;}'
+  + '.fp-table th.fp-nom{text-align:left;padding-left:6px;}'
+  + '.fp-table td{border:1px solid #B9BBCC;height:10mm;padding:0 4px;vertical-align:middle;}'
+  + '.fp-table td.fp-n{text-align:center;color:#6B6B8A;font-size:8pt;}'
+  + '.fp-table td.fp-nom{font-size:8.5pt;line-height:1.15;overflow:hidden;}'
+  + '.fp-table td.fp-nom small{display:block;font-size:6.5pt;color:#E85D04;font-style:italic;}'
+  + '.fp-hachure{background:repeating-linear-gradient(45deg,#CFD1DD 0 1px,#fff 1px 2.4mm);}'
+  + '.fp-annulee{background:#E4E5EC;}'
+  + '.fp-table th small{display:block;font-weight:400;font-size:6.5pt;font-style:italic;}'
+  + '.fp-visa td{background:#FAFAFC;}'
+  + '.fp-visa td.fp-nom{font-weight:700;color:#2D2D6B;}'
+  + '.fp-bas{display:flex;gap:10px;margin-top:6px;}'
+  + '.fp-cadre{border:1px solid #B9BBCC;border-radius:6px;height:20mm;padding:3px 7px;font-size:7.5pt;color:#6B6B8A;font-weight:700;letter-spacing:.03em;}'
+  + '.fp-regles{font-size:7pt;color:#444;margin-top:4px;line-height:1.35;}'
+  + '.fp-pied{margin-top:auto;border-top:1px solid #E3E4EC;padding-top:3px;text-align:center;font-size:7pt;color:#6B6B8A;}'
+  + '@media print{body{background:#fff;}.feuille{width:auto;height:194mm;margin:0;padding:0;box-shadow:none;break-after:page;page-break-after:always;}.feuille:last-of-type{break-after:auto;page-break-after:auto;}}';
+
+function construireHtmlFeuillePresence(f, periode, dates, seancesParDate, apprenants, numero, agent) {
+  const P = PARAMS;
+  const logo = P.logo_url ? '<div class="fp-logo"><img src="' + esc(P.logo_url) + '"></div>' : '<div class="fp-logo">YC</div>';
+  const jours = String(f.jours_formation || '').split(',').map(function(j) { return j.trim(); }).filter(Boolean).join(', ');
+  const heures = (f.heure_debut && f.heure_fin) ? heureAffichageFiche(f.heure_debut) + '–' + heureAffichageFiche(f.heure_fin) : '';
+  const joursHoraires = [jours, heures].filter(Boolean).join(' · ') || 'À confirmer';
+  // Lignes : apprenants puis lignes libres (au moins 6 lignes, et 2 libres
+  // au-delà des inscrits). Les lignes libres complètent la dernière page sans
+  // jamais créer une page à elles seules.
+  const lignes = apprenants.map(function(a) { return a; });
+  let total = Math.max(6, apprenants.length + 2);
+  if (apprenants.length && apprenants.length % PRES_LIGNES_PAR_PAGE !== 0) {
+    total = Math.min(total, Math.ceil(apprenants.length / PRES_LIGNES_PAR_PAGE) * PRES_LIGNES_PAR_PAGE);
+  } else if (apprenants.length) {
+    total = apprenants.length;
+  }
+  while (lignes.length < total) lignes.push(null);
+  const groupesSeances = [];
+  for (let i = 0; i < dates.length; i += PRES_SEANCES_PAR_PAGE) groupesSeances.push(dates.slice(i, i + PRES_SEANCES_PAR_PAGE));
+  const groupesLignes = [];
+  for (let i = 0; i < lignes.length; i += PRES_LIGNES_PAR_PAGE) groupesLignes.push({ debut: i, lignes: lignes.slice(i, i + PRES_LIGNES_PAR_PAGE) });
+  const nbPages = groupesSeances.length * groupesLignes.length;
+  const editeLe = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  let pages = '', numPage = 0;
+
+  groupesSeances.forEach(function(seances) {
+    const largeurNom = 277 - 8 - 17 * seances.length;
+    const cols = '<colgroup><col style="width:8mm"><col style="width:' + largeurNom + 'mm">' + seances.map(function() { return '<col style="width:17mm">'; }).join('') + '</colgroup>';
+    const entete = '<tr><th>N°</th><th class="fp-nom">Nom et prénom</th>' + seances.map(function(d) {
+      const s = seancesParDate[d];
+      return '<th>' + PRES_JOURS_COURTS[presDateDepuisISO(d).getDay()] + '<br>' + presJJMM(d) + (s && s.annulee ? '<small>annulée</small>' : '') + '</th>';
+    }).join('') + '</tr>';
+    groupesLignes.forEach(function(g) {
+      numPage++;
+      const corps = g.lignes.map(function(a, k) {
+        const inscr = a ? presDateInscription(a) : null;
+        const avantInscription = a ? seances.some(function(d) { return d < inscr; }) : false;
+        return '<tr><td class="fp-n">' + (g.debut + k + 1) + '</td>'
+          + '<td class="fp-nom">' + (a ? esc(a.nom) + (avantInscription ? '<small>inscrit le ' + presJJMM(inscr) + '</small>' : '') : '') + '</td>'
+          + seances.map(function(d) {
+            const s = seancesParDate[d];
+            const cls = (s && s.annulee) ? 'fp-annulee' : ((a && d < inscr) ? 'fp-hachure' : '');
+            return '<td' + (cls ? ' class="' + cls + '"' : '') + '></td>';
+          }).join('') + '</tr>';
+      }).join('');
+      const visa = '<tr class="fp-visa"><td></td><td class="fp-nom">Visa formateur</td>' + seances.map(function(d) {
+        const s = seancesParDate[d];
+        return '<td' + (s && s.annulee ? ' class="fp-annulee"' : '') + '></td>';
+      }).join('') + '</tr>';
+      pages += '<div class="feuille">'
+        + '<div class="fp-entete">' + logo
+        + '<div class="fp-inst"><b><span style="color:#2D2D6B;">IFP</span> <strong style="color:#E85D04;">YOUMMA</strong></b><small>Institut de Formation Professionnelle · YOUMMA SARLU · Dubréka</small></div>'
+        + '<div class="fp-titre"><h1>FEUILLE DE PRÉSENCE</h1><div>Réf. <strong>' + esc(numero) + '</strong>' + (nbPages > 1 ? ' · Page ' + numPage + '/' + nbPages : '') + '</div></div>'
+        + '</div><div class="fp-filet"></div>'
+        + '<div class="fp-bandeau">'
+        + '<div><span class="fp-lib">Formation</span><b>' + esc(f.intitule || '') + '</b></div>'
+        + '<div><span class="fp-lib">Jours et horaires</span><b>' + esc(joursHoraires) + '</b></div>'
+        + '<div><span class="fp-lib">Période</span><b style="color:#E85D04;">' + esc(presLibellePeriode(periode)) + '</b></div>'
+        + '<div><span class="fp-lib">Séances prévues · inscrits</span><b>' + dates.length + ' séance' + (dates.length > 1 ? 's' : '') + ' · ' + apprenants.length + ' inscrit' + (apprenants.length > 1 ? 's' : '') + '</b></div>'
+        + '</div>'
+        + '<div class="fp-ligne2"><span>Formateur : ________________________________</span><span>Lieu : Centre YOUMMA, Djoumayah, Dubréka</span></div>'
+        + '<table class="fp-table">' + cols + '<thead>' + entete + '</thead><tbody>' + corps + visa + '</tbody></table>'
+        + '<div class="fp-bas"><div class="fp-cadre" style="flex:2.2;">Observations du formateur</div><div class="fp-cadre" style="flex:1;">Cachet et visa IFP YOUMMA</div></div>'
+        + '<div class="fp-regles">Chaque apprenant signe lui-même dans la case de la date du jour, sans signer pour un autre. Case vide = absence. Les cases hachurées correspondent aux séances avant l\'inscription. Présence minimale exigée pour l\'attestation : ' + PRES_SEUIL_ATTESTATION + ' %.</div>'
+        + '<div class="fp-pied">YOUMMA SARLU · Siège social : Quartier Lambanyi, Commune de Ratoma, Conakry · RCCM GN.TCC.2025.B.00304 · NIF 836306043 · Édité le ' + esc(editeLe) + ' par ' + esc(agent || '') + '</div>'
+        + '</div>';
+    });
+  });
+
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8">' + META_APERCU_MOBILE
+    + '<title>Feuille de présence ' + esc(numero) + ' — ' + esc(f.intitule || '') + '</title>'
+    + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">'
+    + '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    + '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'
+    + '<style>' + STYLE_FEUILLE_PRESENCE + BARRE_IMPRESSION_STYLE + '</style></head><body>'
+    + BARRE_IMPRESSION_HTML + pages + '</body></html>';
+}
+
+/* Prépare la feuille (données et référence), puis le clic sur « Voir /
+   Imprimer » ouvre l'aperçu. La référence est attribuée en base à la
+   première préparation de cette feuille, puis toujours réutilisée. */
+async function genererFeuillePresence() {
+  const f = formationCourante;
+  if (!f) return;
+  if (!presPeriode) presPeriode = presPeriodeCourante();
+  const periode = presPeriode;
+  showToast('Préparation de la feuille de présence…');
+  let html;
+  try {
+    const ra = await sb.from('yc_apprenants').select('*').eq('formation_id', f.id);
+    if (ra.error) throw new Error(ra.error.message);
+    const tous = ra.data || [];
+    const apprenants = presApprenantsEnSession(tous);
+    const dates = presSeancesDuMois(f, periode, tous);
+    if (!dates.length) {
+      showToast(presJoursFormation(f, tous).length ? 'Aucune séance prévue en ' + presLibellePeriode(periode).toLowerCase() + ' pour cette formation.' : 'Les jours de la formation ne sont pas renseignés (Modifier la formation → Jours).', 'error');
+      return;
+    }
+    const rs = await sb.from('yc_seances').select('date_seance,annulee').eq('formation_id', f.id).gte('date_seance', dates[0]).lte('date_seance', dates[dates.length - 1]);
+    if (rs.error) throw new Error(rs.error.message);
+    const seancesParDate = {};
+    (rs.data || []).forEach(function(s) { seancesParDate[s.date_seance] = s; });
+    const rn = await sb.rpc('yc_obtenir_feuille_presence', { p_formation_id: f.id, p_periode: periode, p_edite_par: session.nom || null });
+    if (rn.error || !rn.data) throw new Error(rn.error ? rn.error.message : 'référence non attribuée');
+    html = construireHtmlFeuillePresence(f, periode, dates, seancesParDate, apprenants, rn.data, session.nom);
+  } catch (e) {
+    showToast('Feuille impossible à préparer : ' + e.message, 'error');
+    return;
+  }
+  proposerApercu('Feuille de présence prête', 'Feuille de ' + presLibellePeriode(periode) + ' (A4 paysage). Ouvrez l\'aperçu pour l\'imprimer ou l\'enregistrer en PDF.', 'Voir / Imprimer', function() {
+    const win = window.open('', '_blank');
+    if (!win) { showToast('Le navigateur a bloqué l\'ouverture de la feuille.', 'error'); return; }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  });
+}
+
+/* ── ÉTAPE 3 : SAISIE DES PRÉSENCES ET TAUX ── */
+function ouvrirSaisiePresences() {
+  if (!formationCourante) return;
+  if (!presPeriode) presPeriode = presPeriodeCourante();
+  document.getElementById('presSaisieTitre').textContent = 'Présences · ' + (formationCourante.intitule || '');
+  majLibelleMoisPresence();
+  document.getElementById('presGrille').innerHTML = '<div class="empty">Chargement…</div>';
+  presSaisie = { formation: formationCourante };
+  openModal('modalPresences');
+  chargerSaisiePresences();
+}
+
+async function chargerSaisiePresences() {
+  const f = presSaisie && presSaisie.formation;
+  if (!f) return;
+  const periode = presPeriode;
+  const cont = document.getElementById('presGrille');
+  try {
+    const [ra, presences, seances] = await Promise.all([
+      sb.from('yc_apprenants').select('*').eq('formation_id', f.id),
+      presChargerParFormation('yc_presences', 'apprenant_id,date_seance,statut', f.id),
+      presChargerParFormation('yc_seances', 'date_seance,annulee,motif,cloturee,cloturee_par', f.id),
+    ]);
+    if (ra.error) throw new Error(ra.error.message);
+    if (periode !== presPeriode) return;      // mois changé pendant le chargement
+    const tous = ra.data || [];
+    const statuts = {};
+    presences.forEach(function(p) { statuts[p.apprenant_id + '|' + p.date_seance] = p.statut; });
+    const seancesParDate = {};
+    seances.forEach(function(s) { seancesParDate[s.date_seance] = s; });
+    presSaisie = { formation: f, periode: periode, apprenants: presApprenantsEnSession(tous), dates: presSeancesDuMois(f, periode, tous),
+      statuts: statuts, seances: seancesParDate, joursConnus: presJoursFormation(f, tous).length > 0 };
+    renderGrillePresences();
+  } catch (e) {
+    cont.innerHTML = '<div class="empty">Chargement impossible : ' + esc(e.message) + '</div>';
+  }
+}
+
+/* Taux = séances où l'apprenant était présent ÷ séances clôturées, non
+   annulées, depuis son inscription (tous les mois). */
+function presTauxApprenant(a) {
+  const ps = presSaisie, inscr = presDateInscription(a);
+  let comptees = 0, presents = 0;
+  Object.keys(ps.seances).forEach(function(d) {
+    const s = ps.seances[d];
+    if (!s.cloturee || s.annulee || d < inscr) return;
+    comptees++;
+    if (ps.statuts[a.id + '|' + d] === 'present') presents++;
+  });
+  return comptees ? Math.round(presents * 100 / comptees) : null;
+}
+
+function renderGrillePresences() {
+  const ps = presSaisie, cont = document.getElementById('presGrille');
+  if (!ps.dates.length) {
+    cont.innerHTML = '<div class="empty">' + (ps.joursConnus ? 'Aucune séance prévue ce mois-ci pour cette formation.' : 'Les jours de la formation ne sont pas renseignés (Modifier la formation → Jours).') + '</div>';
+    return;
+  }
+  if (!ps.apprenants.length) { cont.innerHTML = '<div class="empty">Aucun apprenant en cours de formation.</div>'; return; }
+  const aujourdhui = presDateISO(new Date());
+  const entete = '<tr><th class="pres-col-nom">Apprenant</th>' + ps.dates.map(function(d, j) {
+    const s = ps.seances[d] || {};
+    const future = d > aujourdhui;
+    let actions = '<button class="pres-col-btn' + (s.annulee ? ' actif' : '') + '" onclick="basculerSeanceAnnulee(' + j + ')" title="' + esc(s.motif || '') + '">' + (s.annulee ? 'Annulée ✓' : 'Séance annulée') + '</button>';
+    if (s.cloturee) {
+      actions += estGerant() ? '<button class="pres-col-btn actif" onclick="cloturerSeance(' + j + ')">Terminée · rouvrir</button>' : '<span class="pres-col-etat">Terminée ✓</span>';
+    } else if (!s.annulee) {
+      actions += future ? '<span class="pres-col-etat">À venir</span>' : '<button class="pres-col-btn" onclick="cloturerSeance(' + j + ')">Saisie terminée</button>';
+    }
+    return '<th class="pres-col' + (s.annulee ? ' pres-annulee' : '') + '"><div class="pres-col-date">' + PRES_JOURS_COURTS[presDateDepuisISO(d).getDay()] + ' ' + presJJMM(d) + '</div>' + actions + '</th>';
+  }).join('') + '<th class="pres-col-taux">Taux</th></tr>';
+  const corps = ps.apprenants.map(function(a, i) {
+    const inscr = presDateInscription(a);
+    const cellules = ps.dates.map(function(d, j) {
+      const s = ps.seances[d] || {};
+      if (s.annulee) return '<td class="pres-annulee"><span class="pres-case pres-off">—</span></td>';
+      if (d < inscr) return '<td><span class="pres-case pres-off" title="Avant l\'inscription"></span></td>';
+      const st = ps.statuts[a.id + '|' + d];
+      const cls = st === 'present' ? ' pres-ok' : (st === 'absent' ? ' pres-abs' : '');
+      return '<td><button class="pres-case' + cls + '" onclick="basculerPresence(' + i + ',' + j + ')" aria-label="' + esc(a.nom) + ' ' + presJJMM(d) + '">' + (st === 'present' ? '✓' : (st === 'absent' ? '✕' : '')) + '</button></td>';
+    }).join('');
+    const taux = presTauxApprenant(a);
+    const clsTaux = taux === null ? '' : (taux >= PRES_SEUIL_ATTESTATION ? 'pres-taux-ok' : (taux >= 85 ? 'pres-taux-moyen' : 'pres-taux-bas'));
+    return '<tr><th class="pres-col-nom"><div class="pres-nom">' + esc(a.nom) + '</div>' + (inscr > ps.dates[0] ? '<small>inscrit le ' + presJJMM(inscr) + '</small>' : '') + '</th>'
+      + cellules + '<td class="pres-col-taux ' + clsTaux + '">' + (taux === null ? '—' : taux + ' %') + '</td></tr>';
+  }).join('');
+  cont.innerHTML = '<div class="pres-defile"><table class="pres-table"><thead>' + entete + '</thead><tbody>' + corps + '</tbody></table></div>'
+    + '<p class="pres-legende">Clic sur une case : vide → ✓ présent → ✕ absent → vide. « Saisie terminée » : les cases vides de la séance deviennent absentes. Taux = présences ÷ séances terminées (non annulées) depuis l\'inscription ; ' + PRES_SEUIL_ATTESTATION + ' % exigés pour l\'attestation.</p>';
+}
+
+/* Un clic = un enregistrement (upsert ; suppression si retour à vide). Sur
+   une séance terminée, la case alterne seulement présent / absent. */
+async function basculerPresence(i, j) {
+  const ps = presSaisie, a = ps.apprenants[i], d = ps.dates[j];
+  if (!a || !d) return;
+  const s = ps.seances[d] || {};
+  if (s.annulee || d < presDateInscription(a)) return;
+  const cle = a.id + '|' + d, avant = ps.statuts[cle];
+  let apres = !avant ? 'present' : (avant === 'present' ? 'absent' : null);
+  if (s.cloturee && !apres) apres = 'present';
+  if (apres) ps.statuts[cle] = apres; else delete ps.statuts[cle];
+  renderGrillePresences();
+  const res = apres
+    ? await sb.from('yc_presences').upsert({ apprenant_id: a.id, formation_id: ps.formation.id, date_seance: d, statut: apres, saisi_par: session.nom || null, saisi_le: new Date().toISOString() }, { onConflict: 'apprenant_id,date_seance' })
+    : await sb.from('yc_presences').delete().eq('apprenant_id', a.id).eq('date_seance', d);
+  if (res.error) {
+    if (avant) ps.statuts[cle] = avant; else delete ps.statuts[cle];
+    renderGrillePresences();
+    showToast('Présence non enregistrée : ' + res.error.message, 'error');
+  }
+}
+
+async function basculerSeanceAnnulee(j) {
+  const ps = presSaisie, d = ps.dates[j];
+  if (!d) return;
+  const s = ps.seances[d] || {};
+  const annulee = !s.annulee;
+  let motif = s.motif || null;
+  if (annulee) {
+    const saisie = prompt('Séance du ' + presJJMM(d) + ' annulée. Motif (facultatif) :', motif || '');
+    if (saisie === null) return;
+    motif = saisie.trim() || null;
+  } else if (!confirm('Rétablir la séance du ' + presJJMM(d) + ' ?')) return;
+  const { data, error } = await sb.from('yc_seances').upsert({ formation_id: ps.formation.id, date_seance: d, annulee: annulee, motif: motif }, { onConflict: 'formation_id,date_seance' }).select('date_seance,annulee,motif,cloturee,cloturee_par').single();
+  if (error) { showToast('Séance non enregistrée : ' + error.message, 'error'); return; }
+  ps.seances[d] = data;
+  renderGrillePresences();
+  showToast(annulee ? 'Séance annulée : exclue du calcul.' : 'Séance rétablie.');
+}
+
+/* Clôture : les cases vides deviennent « absent », puis la séance est
+   marquée terminée. Interdit pour une séance future. Réouverture : gérant
+   seulement (les absences déjà enregistrées restent, modifiables). */
+async function cloturerSeance(j) {
+  const ps = presSaisie, d = ps.dates[j];
+  if (!d) return;
+  const s = ps.seances[d] || {};
+  if (s.cloturee) {
+    if (!estGerant()) { showToast(MSG_RESERVE_GERANT, 'error'); return; }
+    if (!confirm('Rouvrir la saisie de la séance du ' + presJJMM(d) + ' ? Elle ne comptera plus dans le taux tant qu\'elle n\'est pas terminée.')) return;
+    const r = await sb.from('yc_seances').update({ cloturee: false, cloturee_par: null, cloturee_le: null }).eq('formation_id', ps.formation.id).eq('date_seance', d).select('date_seance,annulee,motif,cloturee,cloturee_par').single();
+    if (r.error) { showToast('Réouverture impossible : ' + r.error.message, 'error'); return; }
+    ps.seances[d] = r.data;
+    renderGrillePresences();
+    showToast('Séance rouverte.');
+    return;
+  }
+  if (s.annulee) return;
+  if (d > presDateISO(new Date())) { showToast('Une séance future ne peut pas être clôturée.', 'error'); return; }
+  const vides = ps.apprenants.filter(function(a) { return d >= presDateInscription(a) && !ps.statuts[a.id + '|' + d]; });
+  if (!confirm('Terminer la saisie du ' + presJJMM(d) + ' ?' + (vides.length ? '\n' + vides.length + ' case(s) vide(s) seront enregistrées « absent ».' : ''))) return;
+  if (vides.length) {
+    const lignes = vides.map(function(a) { return { apprenant_id: a.id, formation_id: ps.formation.id, date_seance: d, statut: 'absent', saisi_par: session.nom || null, saisi_le: new Date().toISOString() }; });
+    // ignoreDuplicates : une présence saisie entre-temps n'est jamais écrasée.
+    const ri = await sb.from('yc_presences').upsert(lignes, { onConflict: 'apprenant_id,date_seance', ignoreDuplicates: true });
+    if (ri.error) { showToast('Clôture impossible : ' + ri.error.message, 'error'); return; }
+  }
+  const rc = await sb.from('yc_seances').upsert({ formation_id: ps.formation.id, date_seance: d, cloturee: true, cloturee_par: session.nom || null, cloturee_le: new Date().toISOString() }, { onConflict: 'formation_id,date_seance' });
+  if (rc.error) { showToast('Clôture impossible : ' + rc.error.message, 'error'); return; }
+  showToast('Saisie du ' + presJJMM(d) + ' terminée ✅');
+  chargerSaisiePresences();
 }
 
 async function marquerPresence(id) {
