@@ -2041,9 +2041,10 @@ button.recu-liste-item:hover{border-color:var(--orange);}
           <div class="form-row"><label>Nombre de séances *</label><input type="number" id="fNbSeances" min="1"></div>
         </div>
         <div class="form-row-2">
+          <div class="form-row"><label>Durée (en semaines) <small style="color:var(--text-light);font-weight:400;">prime sur les mois</small></label><input type="number" id="fDureeSemaines" min="1" step="1" inputmode="numeric" placeholder="Ex. 6"></div>
           <div class="form-row"><label>Durée (mois)</label><input type="number" id="fDureeMois" min="1" step="1"></div>
-          <div class="form-row"><label>Date de début de session</label><input type="date" id="fDateDebut"></div>
         </div>
+        <div class="form-row"><label>Date de début de session</label><input type="date" id="fDateDebut"></div>
         <div class="form-row"><label>Jours</label><input type="text" id="fJours" placeholder="Ex. Lundi, Mercredi, Vendredi"></div>
         <div class="form-row-2">
           <div class="form-row"><label>Heure de début</label><input type="time" id="fHeureDebut"></div>
@@ -4819,6 +4820,21 @@ function construireBarreImpressionRecu() {
    à l'insertion du versement dans yc_caisse (trigger yc_caisse_numero_recu,
    migration 20261223). Le navigateur ne fait que le relire. */
 
+/* Durée d'une formation en texte : duree_semaines s'il est renseigné
+   (4 semaines = 1 mois : 2 → « 2 semaines », 6 → « 1 mois et 2 semaines »,
+   8 → « 2 mois »), sinon duree_mois (« N mois »), sinon null : l'appelant
+   garde alors son calcul habituel. */
+function libelleDuree(f) {
+  const sem = Math.round(Number(f && f.duree_semaines) || 0);
+  if (sem > 0) {
+    if (sem < 4) return sem + (sem > 1 ? ' semaines' : ' semaine');
+    const mois = Math.floor(sem / 4), reste = sem % 4;
+    return mois + ' mois' + (reste ? ' et ' + reste + (reste > 1 ? ' semaines' : ' semaine') : '');
+  }
+  const m = Number(f && f.duree_mois) || 0;
+  return m > 0 ? String(m).replace('.', ',') + ' mois' : null;
+}
+
 /* auteur = { nom, role } de l'agent qui encaisse (impression juste après le
    versement) ; null pour une réimpression : l'auteur n'étant pas
    enregistré, on garde la signature des Paramètres. */
@@ -4897,7 +4913,7 @@ function construireHtmlRecuVersement(apprenant, formation, montantVerse, modePai
     + '<div><div class="rec-bloc-titre" style="color:' + COULEUR_ORANGE + ';">FORMATION</div><div><strong>' + esc(formation ? formation.intitule : '') + '</strong></div>'
     + '<div>' + (apprenant.nb_seances_total || 0) + ' séances</div>'
     + '<div>' + (apprenant.heures_seance || 0) + 'h/séance · ' + (apprenant.frequence_semaine || 0) + '×/semaine</div>'
-    + '<div>Durée : ' + (apprenant.duree_mois || 0) + ' mois</div>'
+    + '<div>Durée : ' + (formation && Number(formation.duree_semaines) > 0 ? libelleDuree(formation) : (apprenant.duree_mois || 0) + ' mois') + '</div>'
     + (ligneHoraireFormation ? '<div>' + esc(ligneHoraireFormation) + '</div>' : '')
     + '</div>'
     + '</div>'
@@ -5003,7 +5019,7 @@ function construireHtmlFicheInformation(formations) {
   const individuel = formations.filter(function(f) { return f.individuel_actif; });
 
   const lignesGroupe = groupe.length ? groupe.map(function(f, i) {
-    const duree = f.dureeAffichee ? f.dureeAffichee + ' mois' : aConfirmer;
+    const duree = f.dureeAffichee ? esc(f.dureeAffichee) : aConfirmer;
     const horaires = (f.jours_formation && f.heure_debut && f.heure_fin)
       ? esc(f.jours_formation.split(',').map(function(j) { return j.trim(); }).join(', ')) + ' · ' + formaterHeure(f.heure_debut) + '–' + formaterHeure(f.heure_fin)
       : (f.heure_debut && f.heure_fin ? formaterHeure(f.heure_debut) + '–' + formaterHeure(f.heure_fin) : aConfirmer);
@@ -5094,7 +5110,7 @@ async function genererFicheInformation() {
       const siens = apprenants.filter(function(a) { return a.formation_id === f.id; });
       const avecDuree = siens.find(function(a) { return a.duree_mois; });
       return Object.assign({}, f, {
-        dureeAffichee: f.duree_mois || (avecDuree ? avecDuree.duree_mois : null),
+        dureeAffichee: Number(f.duree_semaines) > 0 ? libelleDuree(f) : ((f.duree_mois || (avecDuree ? avecDuree.duree_mois : null)) ? (f.duree_mois || avecDuree.duree_mois) + ' mois' : null),
         etat: etatInscriptionsFormation(f, compterInscritsSession(siens)),
       });
     });
@@ -5268,11 +5284,13 @@ function paiementFicheFormation(a, f) {
   else if (paye > avance) etatSolde = { cls: 'ff-partiel', txt: 'Partiel' };
   else etatSolde = { cls: 'ff-due', txt: 'À payer' };
   // Échéance du solde : début + la moitié de la durée, seulement si les deux sont connus.
+  // Durée en semaines : moitié en jours (semaines × 7 ÷ 2, arrondi au jour supérieur).
+  const semaines = Number(f && f.duree_semaines) || 0;
   const duree = Number(a.duree_mois || (f && f.duree_mois) || 0);
   let dateSolde = null;
-  if (f && f.date_debut && duree > 0) {
+  if (f && f.date_debut && (semaines > 0 || duree > 0)) {
     const d = new Date(f.date_debut + 'T00:00:00');
-    d.setDate(d.getDate() + Math.round(duree * 30 / 2));
+    d.setDate(d.getDate() + (semaines > 0 ? Math.ceil(semaines * 7 / 2) : Math.round(duree * 30 / 2)));
     dateSolde = dateLongueFicheFormation(d);
   }
   return { prix: prix, paye: paye, avance: avance, solde: solde, reste: Math.max(0, prix - paye),
@@ -5312,9 +5330,10 @@ function construireHtmlFicheFormation(a, f, agentNom) {
   const badge = '<span class="ff-badge" style="background:' + (individuel ? COULEUR_ORANGE : COULEUR_INDIGO) + ';">'
     + (individuel ? 'Accompagnement personnalisé' : 'En groupe') + '</span>';
   const horaires = horairesFicheFormation(a) || horairesFicheFormation(f);
-  const duree = Number(a.duree_mois || f.duree_mois || 0);
+  const enSemaines = Number(f.duree_semaines) > 0;
+  const duree = enSemaines ? 1 : Number(a.duree_mois || f.duree_mois || 0);
   const dateDebut = f.date_debut ? esc(dateLongueFicheFormation(f.date_debut)) : null;
-  const dureeTxt = duree > 0 ? esc(String(duree).replace('.', ',')) + ' mois' : aConfirmer;
+  const dureeTxt = enSemaines ? esc(libelleDuree(f)) : (duree > 0 ? esc(String(duree).replace('.', ',')) + ' mois' : aConfirmer);
   const ligneDebut = individuel
     ? 'Début ' + (dateDebut || 'À convenir') + (duree > 0 ? ' · ' + dureeTxt : '')
     : 'Début ' + (dateDebut || aConfirmer) + ' · ' + dureeTxt;
@@ -6082,6 +6101,7 @@ function renderFormationCard(f) {
     + '<div class="formation-stats-row">'
     + '<span><i class="ti ti-users"></i> ' + f.nbApprenants + ' apprenant' + (f.nbApprenants > 1 ? 's' : '') + '</span>'
     + '<span><i class="ti ti-clock"></i> ' + (f.nb_seances || 0) + ' séances</span>'
+    + (libelleDuree(f) ? '<span><i class="ti ti-calendar"></i> ' + esc(libelleDuree(f)) + '</span>' : '')
     + '<span><i class="ti ti-coin"></i> ' + fmtMontant(f.ca) + ' GNF</span>'
     + '</div>'
     + '<div class="formation-tarifs">' + (Number(f.prix_total) > 0 ? 'Groupe : ' + fmtMontant(f.prix_total) + ' GNF' : 'Pas de session en groupe')
@@ -6106,6 +6126,7 @@ function remplirFormulaireFormation(f) {
   document.getElementById('fNbSeances').value = f ? (f.nb_seances || '') : '';
   document.getElementById('fPrixTotal').value = f && Number(f.prix_total) > 0 ? f.prix_total : '';
   document.getElementById('fDureeMois').value = f && f.duree_mois ? f.duree_mois : '';
+  document.getElementById('fDureeSemaines').value = f && f.duree_semaines ? f.duree_semaines : '';
   document.getElementById('fDateDebut').value = f ? (f.date_debut || '') : '';
   document.getElementById('fJours').value = f ? (f.jours_formation || '').split(',').map(function(j) { return j.trim(); }).filter(Boolean).join(', ') : '';
   document.getElementById('fHeureDebut').value = f && f.heure_debut ? formaterHeure(f.heure_debut) : '';
@@ -6163,6 +6184,7 @@ async function creerFormation() {
     date_debut: document.getElementById('fDateDebut').value || null,
     nb_places_max: entierOuNull('fNbPlacesMax'),
     duree_mois: entierOuNull('fDureeMois'),
+    duree_semaines: (entierOuNull('fDureeSemaines') || 0) > 0 ? entierOuNull('fDureeSemaines') : null,
     jours_formation: jours || null,
     heure_debut: heureDebut || null,
     heure_fin: heureFin || null,
@@ -6791,8 +6813,11 @@ function majCalculsInscription() {
   const freq = Number(document.getElementById('iFrequenceSemaine').value || 0);
   const heures = Number(document.getElementById('iHeuresSeance').value || 0);
   const montantTotal = Number(document.getElementById('iMontantTotal').value || 0);
-  const nbSeances = Math.round(duree * 4.33 * freq);
-  document.getElementById('iNbSeancesEstime').textContent = 'Nombre total de séances estimé : ' + nbSeances;
+  // Nouvelle inscription : nombre de séances de la formation s'il est renseigné,
+  // sinon l'estimation durée × 4,33 × fréquence (modification : inchangé).
+  const seancesFormation = (!apprenantEnEdition && formationCourante && Number(formationCourante.nb_seances) > 0) ? Number(formationCourante.nb_seances) : 0;
+  const nbSeances = seancesFormation || Math.round(duree * 4.33 * freq);
+  document.getElementById('iNbSeancesEstime').textContent = seancesFormation ? 'Nombre total de séances (formation) : ' + nbSeances : 'Nombre total de séances estimé : ' + nbSeances;
   const t1 = Math.round(montantTotal * 0.5);
   const t2 = montantTotal - t1;
   document.getElementById('iTranche1Montant').textContent = fmtMontant(t1) + ' GNF';
