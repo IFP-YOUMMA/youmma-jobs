@@ -1243,7 +1243,7 @@ button.recu-liste-item:hover{border-color:var(--orange);}
       <button class="nav-item" data-nav="tarifs" onclick="navigate('tarifs')"><i class="ti ti-tags"></i> Tarifs</button>
       <button class="nav-item agent-only" data-nav="prospection" onclick="navigate('prospection')"><i class="ti ti-map-pin"></i> Prospection</button>
       <button class="nav-item restricted" data-nav="rapports" onclick="navigate('rapports')"><i class="ti ti-chart-bar"></i> Rapports</button>
-      <button class="nav-item gerant-only" data-nav="agents" onclick="navigate('agents')"><i class="ti ti-users"></i> Agents</button>
+      <button class="nav-item gerant-only" data-nav="agents" onclick="navigate('agents')"><i class="ti ti-users"></i> Responsables</button>
       <button class="nav-item gerant-only" data-nav="contacts" onclick="navigate('contacts')"><i class="ti ti-address-book"></i> Contacts &amp; Campagnes</button>
       <button class="nav-item gerant-only" data-nav="parametres" onclick="navigate('parametres')"><i class="ti ti-settings"></i> Paramètres</button>
     </nav>
@@ -1501,7 +1501,7 @@ button.recu-liste-item:hover{border-color:var(--orange);}
             <div class="perf-header-left">
               <i class="ti ti-trophy" style="color:var(--orange);font-size:20px;"></i>
               <div>
-                <h3 style="margin:0;">Performance des agents</h3>
+                <h3 style="margin:0;">Performance des responsables</h3>
                 <div class="perf-sous-titre" id="perfSousTitre">Classement du mois — …</div>
               </div>
             </div>
@@ -1609,7 +1609,7 @@ button.recu-liste-item:hover{border-color:var(--orange);}
           <div class="tf-bar" id="gpFiltres"></div>
           <div id="gpListe"></div>
           <div class="camp-carte" style="margin-top:14px;">
-            <h3><i class="ti ti-users"></i> Prospects et conversion par agent</h3>
+            <h3><i class="ti ti-users"></i> Prospects et conversion par responsable</h3>
             <div id="gpParAgent"></div>
           </div>
         </div>
@@ -1716,12 +1716,12 @@ button.recu-liste-item:hover{border-color:var(--orange);}
           <div class="taches-header-left">
             <div class="taches-header-icon"><i class="ti ti-users"></i></div>
             <div>
-              <h2>Agents</h2>
+              <h2>Responsables</h2>
               <div class="taches-header-sub" id="agentsSousTitre">—</div>
             </div>
           </div>
           <div class="taches-header-right">
-            <button class="btn btn-primary" onclick="openModalAgent()"><i class="ti ti-user-plus"></i> Ajouter un agent</button>
+            <button class="btn btn-primary" onclick="openModalAgent()"><i class="ti ti-user-plus"></i> Ajouter un responsable</button>
           </div>
         </div>
         <div class="agents-stats" id="agentsStats"></div>
@@ -2172,12 +2172,12 @@ button.recu-liste-item:hover{border-color:var(--orange);}
 
 <div id="modalAgent" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-header"><h3 id="agTitre">Ajouter un agent</h3><button class="modal-close" onclick="closeModal('modalAgent')">×</button></div>
+    <div class="modal-header"><h3 id="agTitre">Ajouter un responsable</h3><button class="modal-close" onclick="closeModal('modalAgent')">×</button></div>
     <div class="modal-body">
       <div class="form-row"><label>Nom *</label><input type="text" id="agNom"></div>
       <div class="form-row"><label>Téléphone * <small style="color:var(--text-light);font-weight:400;">(sert à la connexion)</small></label><input type="tel" id="agTel" placeholder="6XX XX XX XX"></div>
       <div class="form-row"><label>Rôle *</label>
-        <select id="agRole"><option value="agent">Agent</option><option value="comptable">Comptable</option><option value="gerant">Gérant</option></select>
+        <select id="agRole"><option value="agent">Responsable</option><option value="comptable">Comptable</option><option value="gerant">Gérant</option></select>
         <small id="agRoleAide" class="hidden" style="display:block;color:var(--text-muted);font-size:11.5px;margin-top:4px;">Vous ne pouvez pas modifier votre propre rôle de gérant.</small>
       </div>
       <div class="form-row" id="agPinRow"><label>PIN initial (4 chiffres) *</label><input type="password" id="agPin" maxlength="4" inputmode="numeric"></div>
@@ -2481,7 +2481,7 @@ let agentsCache = [];
 let agentEnEdition = null;
 let agentPourResetPin = null;
 
-const ROLE_LABELS = { gerant: 'Gérant', agent: 'Agent', comptable: 'Comptable' };
+const ROLE_LABELS = { gerant: 'Gérant', agent: 'Responsable', comptable: 'Comptable' };
 const TACHE_BADGES = {
   attente: { label: '<i class="ti ti-clock"></i> En attente', color: '#D97706', bg: '#FEF3C7' },
   en_cours: { label: '<i class="ti ti-player-play"></i> En cours', color: '#2563EB', bg: '#EFF6FF' },
@@ -2642,7 +2642,7 @@ async function loginVerifierTel() {
   _loginAgent = data;
   const roleLabel = data.role === 'gerant' ? 'Gérant · tous les droits'
     : data.role === 'comptable' ? 'Comptable'
-    : 'Agent';
+    : 'Responsable';
   document.getElementById('loginAgentNom').textContent = data.nom;
   document.getElementById('loginAgentRole').textContent = roleLabel;
   document.getElementById('loginTel').style.display = 'none';
@@ -4503,7 +4503,7 @@ const STYLE_IMPRESSION = '@page{size:A4;margin:18mm 18mm 22mm;}'
      des Paramètres, sans ligne « Établi par » ;
    - gérant : signature des Paramètres + « Établi par … » ;
    - agent / comptable : son nom et son rôle + « Établi par … ». */
-const TITRES_SIGNATURE = { agent: 'Agent', comptable: 'Comptable' };
+const TITRES_SIGNATURE = { agent: 'Responsable', comptable: 'Comptable' };
 function signatureDocument(P, nom, role, dateEtablissement) {
   const signatureParametres = { nom: P.signataire_nom || '', titre: P.signataire_titre || '', etabli: '' };
   const nomAuteur = String(nom || '').trim();
@@ -7188,7 +7188,7 @@ function renderPodiumPerf(top3) {
 
 function renderTableauPerf(liste) {
   const medailles = { 1: '<i class="ti ti-medal" style="color:var(--gold);"></i>', 2: '<i class="ti ti-medal" style="color:#B4B2A9;"></i>', 3: '<i class="ti ti-medal" style="color:#CD7F32;"></i>' };
-  return '<table class="perf-table"><thead><tr><th>Rang</th><th>Agent</th><th class="perf-col-taches">Tâches</th><th style="text-align:right;">Montant</th><th class="perf-col-part">Part du CA</th></tr></thead><tbody>'
+  return '<table class="perf-table"><thead><tr><th>Rang</th><th>Responsable</th><th class="perf-col-taches">Tâches</th><th style="text-align:right;">Montant</th><th class="perf-col-part">Part du CA</th></tr></thead><tbody>'
     + liste.map(function(a, i) {
       const rang = i + 1;
       return '<tr>'
@@ -7415,7 +7415,7 @@ function estRelanceDuJour(p) {
 
 /* Revérifie en base que le compte connecté est toujours actif avec un rôle autorisé. */
 async function verifierCompteProspection() {
-  if (!peutUtiliserProspection()) return 'Page réservée aux agents.';
+  if (!peutUtiliserProspection()) return 'Page réservée aux responsables.';
   const { data, error } = await sb.from('yc_agents').select('id,role,actif').eq('id', session.id).maybeSingle();
   if (error) return 'Vérification de votre compte impossible : ' + error.message;
   if (!data || data.actif === false || (data.role !== 'agent' && data.role !== 'gerant')) return 'Votre compte n\'a plus accès à la prospection. Reconnectez-vous.';
@@ -7438,7 +7438,7 @@ async function chargerProspects() {
 
 async function loadProspection() {
   const liste = document.getElementById('prospectsListe');
-  if (!peutUtiliserProspection()) { liste.innerHTML = '<div class="empty">Page réservée aux agents.</div>'; return; }
+  if (!peutUtiliserProspection()) { liste.innerHTML = '<div class="empty">Page réservée aux responsables.</div>'; return; }
   if (!prospectsCache.length) liste.innerHTML = '<div class="empty"><i class="ti ti-loader-2"></i> Chargement des prospects…</div>';
   try {
     prospectsCache = await chargerProspects();
@@ -7510,7 +7510,7 @@ function renderProspects(nom) {
 
   if (!prospectsCache.length) {
     liste.innerHTML = '<div class="empty"><i class="ti ti-map-pin" style="font-size:24px;display:block;margin-bottom:6px;"></i>Aucun prospect pour le moment.'
-      + (nom === 'page' ? '<br>Touchez « Nouveau prospect » pour enregistrer le premier.' : '<br>Les agents les saisissent depuis leur page « Prospection ».') + '</div>';
+      + (nom === 'page' ? '<br>Touchez « Nouveau prospect » pour enregistrer le premier.' : '<br>Les responsables les saisissent depuis leur page « Prospection ».') + '</div>';
     return;
   }
   const q = document.getElementById(v.recherche).value.trim();
@@ -7575,7 +7575,7 @@ function renderStatsProspects() {
   const lignes = Object.keys(parAgent).map(function(k) { return parAgent[k]; })
     .sort(function(a, b) { return (b.total - a.total) || a.nom.localeCompare(b.nom, 'fr'); });
   document.getElementById('gpParAgent').innerHTML = lignes.length
-    ? '<div class="gp-agent-row gp-entete"><div>Agent</div><div>Prospects</div><div>Convertis</div><div>Taux</div><div>Relances dues</div></div>'
+    ? '<div class="gp-agent-row gp-entete"><div>Responsable</div><div>Prospects</div><div>Convertis</div><div>Taux</div><div>Relances dues</div></div>'
       + lignes.map(function(a) {
         return '<div class="gp-agent-row"><div class="gp-agent-nom">' + esc(a.nom) + '</div><div>' + a.total + '</div><div>' + a.convertis + '</div>'
           + '<div><strong>' + tauxConversion(a.convertis, a.total) + '</strong></div><div' + (a.relances ? ' style="color:var(--red);font-weight:600;"' : '') + '>' + a.relances + '</div></div>';
@@ -7671,7 +7671,7 @@ function remplirFicheProspect(p, modifiable, identiteModifiable) {
 }
 
 function ouvrirNouveauProspect() {
-  if (!peutUtiliserProspection()) { showToast('Page réservée aux agents.', 'error'); return; }
+  if (!peutUtiliserProspection()) { showToast('Page réservée aux responsables.', 'error'); return; }
   prospectEnEdition = null;
   document.getElementById('prsTitre').textContent = 'Nouveau prospect';
   document.getElementById('prsAuteur').classList.add('hidden');
@@ -7689,7 +7689,7 @@ function ouvrirFicheProspect(id) {
   const auteur = document.getElementById('prsAuteur');
   auteur.textContent = 'Créé par ' + (p.prospecte_par || '—') + (p.prospecte_le ? ' le ' + new Date(p.prospecte_le).toLocaleDateString('fr-FR') : '')
     + (p.type !== 'prospect' ? ' · devenu ' + (LIBELLES_TYPE_CONTACT[p.type] || p.type).toLowerCase() : '')
-    + (modifiable ? '' : ' — seul cet agent (ou le gérant) peut modifier cette fiche.');
+    + (modifiable ? '' : ' — seul ce responsable (ou le gérant) peut modifier cette fiche.');
   auteur.classList.remove('hidden');
   // Nom et téléphone : modifiables par le gérant seulement (anti-doublon).
   remplirFicheProspect(p, modifiable, modifiable && session.role === 'gerant');
@@ -7739,7 +7739,7 @@ async function saveProspect() {
   const refus = await verifierCompteProspection();
   if (refus) { afficherErreur(refus); return; }
   const p = prospectEnEdition;
-  if (p && !peutModifierProspect(p)) { afficherErreur('Seul l\'agent qui a créé ce prospect, ou le gérant, peut le modifier.'); return; }
+  if (p && !peutModifierProspect(p)) { afficherErreur('Seul le responsable qui a créé ce prospect, ou le gérant, peut le modifier.'); return; }
   const relance = document.getElementById('prsRelance').value || null;
   const champsSuivi = {
     prospect_categorie: valeurPuce('prsCategorie', 'personne'),
@@ -9053,7 +9053,7 @@ async function loadAgents() {
   }
   const { data, error } = await sb.from('yc_agents').select('*').order('nom');
   if (error) {
-    liste.innerHTML = '<div class="empty">Impossible de charger les agents : ' + esc(error.message) + '</div>';
+    liste.innerHTML = '<div class="empty">Impossible de charger les responsables : ' + esc(error.message) + '</div>';
     return;
   }
   agentsCache = (data || []).slice().sort(function(a, b) {
@@ -9070,13 +9070,13 @@ async function loadAgents() {
   const carteStat = function(icone, couleur, libelle, valeur) {
     return '<div class="kpi-card"><div class="kpi-icon ' + couleur + '"><i class="ti ' + icone + '"></i></div><div><div class="kpi-label">' + libelle + '</div><div class="kpi-value">' + valeur + '</div></div></div>';
   };
-  stats.innerHTML = carteStat('ti-user-check', 'green', 'Agents actifs', actifs.length)
+  stats.innerHTML = carteStat('ti-user-check', 'green', 'Responsables actifs', actifs.length)
     + carteStat('ti-crown', 'orange', 'Gérants', compter('gerant'))
     + carteStat('ti-calculator', 'blue', 'Comptables', compter('comptable'))
     + carteStat('ti-user-off', 'red', 'Désactivés', nbDesactives);
   liste.innerHTML = agentsCache.length
     ? '<div class="agents-grid">' + agentsCache.map(renderAgentCard).join('') + '</div>'
-    : '<div class="empty">Aucun agent.</div>';
+    : '<div class="empty">Aucun responsable.</div>';
 }
 
 function renderAgentCard(a) {
@@ -9101,7 +9101,7 @@ function renderAgentCard(a) {
     + '<div class="tache-menu-dropdown" id="tacheMenu-' + idMenu + '">' + menu + '</div></div>'
     + '</div>'
     + '<div class="agent-card-badges">'
-    + '<span class="agent-badge role-' + role + '">' + esc(ROLE_LABELS[a.role] || a.role || 'Agent') + '</span>'
+    + '<span class="agent-badge role-' + role + '">' + esc(ROLE_LABELS[a.role] || a.role || 'Responsable') + '</span>'
     + (actif ? '<span class="agent-badge actif"><i class="ti ti-circle-check"></i> Actif</span>' : '<span class="agent-badge desactive"><i class="ti ti-circle-off"></i> Désactivé</span>')
     + '</div>'
     + derniereConnexion
@@ -9116,7 +9116,7 @@ function openModalAgent() {
   document.getElementById('agRole').disabled = false;
   document.getElementById('agRoleAide').classList.add('hidden');
   document.getElementById('agPinRow').style.display = '';
-  document.getElementById('agTitre').textContent = 'Ajouter un agent';
+  document.getElementById('agTitre').textContent = 'Ajouter un responsable';
   document.getElementById('agBtnSubmit').textContent = 'Ajouter';
   document.getElementById('agErreur').classList.add('hidden');
   openModal('modalAgent');
@@ -9135,7 +9135,7 @@ function openModalAgentEdit(id) {
   document.getElementById('agRoleAide').classList.toggle('hidden', !estMoi);
   document.getElementById('agPin').value = '';
   document.getElementById('agPinRow').style.display = 'none';
-  document.getElementById('agTitre').textContent = estMoi ? 'Modifier mon compte' : 'Modifier l\'agent';
+  document.getElementById('agTitre').textContent = estMoi ? 'Modifier mon compte' : 'Modifier le responsable';
   document.getElementById('agBtnSubmit').textContent = 'Enregistrer';
   document.getElementById('agErreur').classList.add('hidden');
   openModal('modalAgent');
@@ -9181,7 +9181,7 @@ async function creerAgent() {
       closeModal('modalAgent');
       showToast(agentEnEdition.role !== role && !estMoi
         ? nom + ' : rôle changé en ' + (ROLE_LABELS[role] || role) + ' ✅'
-        : 'Agent modifié ✅');
+        : 'Responsable modifié ✅');
       agentEnEdition = null;
       loadAgents();
       return;
@@ -9191,9 +9191,9 @@ async function creerAgent() {
     if (!/^\d{4}$/.test(pin)) { afficherErreur('PIN initial à 4 chiffres requis.'); return; }
     const pinHash = await hashPin(pin);
     const { error } = await sb.from('yc_agents').insert({ nom: nom, telephone: tel, role: role, pin_hash: pinHash, actif: true });
-    if (error) { afficherErreur('Agent non créé : ' + error.message); return; }
+    if (error) { afficherErreur('Responsable non créé : ' + error.message); return; }
     closeModal('modalAgent');
-    showToast('Agent ajouté ✅');
+    showToast('Responsable ajouté ✅');
     loadAgents();
   } finally {
     btn.disabled = false;
