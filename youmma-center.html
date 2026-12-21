@@ -2036,6 +2036,7 @@ button.recu-liste-item:hover{border-color:var(--orange);}
       <div class="form-bloc">
         <div class="form-bloc-titre"><i class="ti ti-users"></i> En groupe</div>
         <div class="form-row"><label>Intitulé *</label><input type="text" id="fIntitule"></div>
+        <div class="form-row"><label>Ordre d'affichage (1 = en premier)</label><input type="number" id="fOrdreAffichage" min="1" step="1" inputmode="numeric" placeholder="Facultatif"></div>
         <div class="form-row-2">
           <div class="form-row"><label>Tarif groupe (GNF)</label><input type="number" id="fPrixTotal" min="0" placeholder="Laisser vide si individuel seulement"></div>
           <div class="form-row"><label>Nombre de séances *</label><input type="number" id="fNbSeances" min="1"></div>
@@ -4820,6 +4821,16 @@ function construireBarreImpressionRecu() {
    à l'insertion du versement dans yc_caisse (trigger yc_caisse_numero_recu,
    migration 20261223). Le navigateur ne fait que le relire. */
 
+/* Ordre des formations choisi par le gérant : ordre_affichage croissant
+   (vides à la fin), puis ordre alphabétique de l'intitulé. Rend une copie. */
+function trierFormations(liste) {
+  const rang = function(f) { return f.ordre_affichage == null ? Infinity : Number(f.ordre_affichage); };
+  return (liste || []).slice().sort(function(a, b) {
+    const ra = rang(a), rb = rang(b);
+    return ra !== rb ? (ra < rb ? -1 : 1) : String(a.intitule || '').localeCompare(String(b.intitule || ''), 'fr');
+  });
+}
+
 /* Durée d'une formation en texte : duree_semaines s'il est renseigné
    (4 semaines = 1 mois : 2 → « 2 semaines », 6 → « 1 mois et 2 semaines »,
    8 → « 2 mois »), sinon duree_mois (« N mois »), sinon null : l'appelant
@@ -5143,7 +5154,7 @@ async function genererFicheInformation() {
   try {
     const { data, error } = await sb.from('yc_formations').select('*').eq('statut', 'actif').order('intitule');
     if (error) throw new Error(error.message);
-    const liste = data || [];
+    const liste = trierFormations(data);
     const ids = liste.map(function(f) { return f.id; });
     let apprenants = [];
     for (let debut = 0; ids.length; debut += 1000) {
@@ -6035,7 +6046,7 @@ let suiviEtudiantsCache = [];
 
 async function loadFormations() {
   const { data } = await sb.from('yc_formations').select('*').eq('statut', 'actif').order('date_debut', { ascending: false });
-  const base = data || [];
+  const base = trierFormations(data);
   const withStats = await Promise.all(base.map(async function(f) {
     const { data: apps } = await sb.from('yc_apprenants').select('montant_paye,statut_apprenant').eq('formation_id', f.id);
     const rows = apps || [];
@@ -6169,6 +6180,7 @@ function majBlocIndividuel() {
 
 function remplirFormulaireFormation(f) {
   document.getElementById('fIntitule').value = f ? (f.intitule || '') : '';
+  document.getElementById('fOrdreAffichage').value = f && f.ordre_affichage != null ? f.ordre_affichage : '';
   document.getElementById('fNbSeances').value = f ? (f.nb_seances || '') : '';
   document.getElementById('fPrixTotal').value = f && Number(f.prix_total) > 0 ? f.prix_total : '';
   document.getElementById('fDureeMois').value = f && f.duree_mois ? f.duree_mois : '';
@@ -6214,6 +6226,7 @@ async function creerFormation() {
   const prixTotal = Number(document.getElementById('fPrixTotal').value || 0);
   const indivActif = document.getElementById('fIndivActif').checked;
   const tarifIndiv = entierOuNull('fTarifIndiv');
+  const ordreAffichage = entierOuNull('fOrdreAffichage');
   const heureDebut = document.getElementById('fHeureDebut').value;
   const heureFin = document.getElementById('fHeureFin').value;
   const jours = document.getElementById('fJours').value.split(',').map(function(j) { return j.trim(); }).filter(Boolean).join(',');
@@ -6221,6 +6234,7 @@ async function creerFormation() {
   if (!nbSeances || nbSeances < 1) { afficherErreur('Le nombre de séances est requis.'); return; }
   if (!(prixTotal > 0) && !indivActif) { afficherErreur('Indiquez un tarif groupe, ou proposez la formation en accompagnement personnalisé.'); return; }
   if (indivActif && !(tarifIndiv > 0)) { afficherErreur('Indiquez le tarif individuel (GNF).'); return; }
+  if (ordreAffichage !== null && !(ordreAffichage >= 1)) { afficherErreur('L\'ordre d\'affichage doit être un nombre entier à partir de 1 (ou vide).'); return; }
   if ((heureDebut && !heureFin) || (!heureDebut && heureFin)) { afficherErreur('Indiquez l\'heure de début et l\'heure de fin, ou aucune des deux.'); return; }
   errEl.classList.add('hidden');
 
@@ -6229,6 +6243,7 @@ async function creerFormation() {
     prix_total: prixTotal > 0 ? prixTotal : 0,            // 0 = pas de tarif groupe (individuel seulement)
     date_debut: document.getElementById('fDateDebut').value || null,
     nb_places_max: entierOuNull('fNbPlacesMax'),
+    ordre_affichage: ordreAffichage,
     duree_mois: entierOuNull('fDureeMois'),
     duree_semaines: (entierOuNull('fDureeSemaines') || 0) > 0 ? entierOuNull('fDureeSemaines') : null,
     jours_formation: jours || null,
