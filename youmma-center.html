@@ -4999,7 +4999,43 @@ const STYLE_FICHE_INFORMATION = STYLE_IMPRESSION_CATALOGUE
   + '.fi-contact{border:1px solid #E3E4EC;border-radius:8px;padding:10px 14px;font-size:11px;line-height:1.7;}'
   + '.fi-pied{margin-top:18px;border-top:1px solid #E3E4EC;padding-top:8px;text-align:center;font-size:8.5px;color:#6B6B8A;line-height:1.5;}'
   + '.cat-table thead{display:table-header-group;}'
-  + '.cat-table tr{break-inside:avoid;page-break-inside:avoid;}';
+  + '.cat-table tr{break-inside:avoid;page-break-inside:avoid;}'
+  // Deux feuilles A4 : --e resserre les espacements (voir SCRIPT_AJUSTEMENT_FICHE_INFO) ;
+  // aucun texte sous 9,5 pt.
+  + '@page{size:A4;margin:14mm;}'
+  + '.feuille{--e:1;padding:14mm;font-size:10pt;}'
+  + '.feuille + .feuille{break-before:page;page-break-before:always;}'
+  + '.fi-page{display:flow-root;}'
+  + '.cat-soustitre,.cat-agence,.cat-coord,.cat-sous-titre-doc{font-size:9.5pt;}'
+  + '.cat-coord{margin-top:0;}'
+  + '.cat-filet{margin:calc(12px*var(--e)) 0 calc(16px*var(--e));}'
+  + '.cat-sous-titre-doc{margin-bottom:calc(16px*var(--e));}'
+  + '.cat-table{margin-bottom:calc(18px*var(--e));break-inside:avoid;page-break-inside:avoid;}'
+  + '.cat-table th{font-size:9.5pt;padding:calc(9px*var(--e)) 9px;}'
+  + '.cat-table td{font-size:inherit;padding:calc(9px*var(--e)) 9px;line-height:1.35;}'
+  + '.fi-nowrap,.cat-table .fi-discret{white-space:nowrap;}'
+  + '.fi-bandeau{font-size:inherit;padding:calc(9px*var(--e)) 12px;margin-bottom:calc(18px*var(--e));}'
+  + '.fi-section-titre{font-size:11pt;margin:0 0 calc(8px*var(--e));}'
+  + '.fi-commentaire{font-size:inherit;line-height:1.5;padding:calc(10px*var(--e)) 14px;margin:0 0 calc(18px*var(--e));}'
+  + '.fi-bloc{margin-bottom:calc(16px*var(--e));}'
+  + '.fi-commentaire.fi-bloc{margin-bottom:calc(18px*var(--e));}'
+  + '.fi-etape{font-size:9.5pt;padding:calc(8px*var(--e)) 10px;}'
+  + '.cat-conditions-titre{font-size:10pt;margin-bottom:calc(6px*var(--e));}'
+  + '.cat-conditions li{font-size:inherit;margin-bottom:calc(4px*var(--e));}'
+  + '.fi-contact{font-size:inherit;line-height:1.6;padding:calc(10px*var(--e)) 14px;}'
+  + '.fi-pied{font-size:9.5pt;line-height:1.4;margin-top:calc(16px*var(--e));padding-top:calc(8px*var(--e));}'
+  + '.fi-alerte{display:none;background:#FCEBEB;color:#A32D2D;padding:10px 18px;font-family:Inter,system-ui,sans-serif;font-size:13px;text-align:center;}'
+  + '@media print{.feuille{padding:0;}.fi-alerte{display:none!important;}}';
+
+/* Chaque feuille doit tenir sur une page A4 : si son contenu déborde, on
+   resserre les espacements (--e), puis le texte passe de 10 à 9,5 pt, jamais
+   moins. Le rapport hauteur / largeur ne dépend pas du zoom d'écran. Si cela
+   ne suffit pas, un avertissement s'affiche à l'écran (jamais imprimé). */
+const SCRIPT_AJUSTEMENT_FICHE_INFO = '<scr' + 'ipt>(function(){var pas=[[1,10],[.85,10],[.7,10],[.7,9.5],[.55,9.5],[.4,9.5],[.25,9.5]],max=(297-28)/(210-28)*.985;'
+  + 'function ajuster(){var trop=false;document.querySelectorAll(".feuille").forEach(function(f){var c=f.querySelector(".fi-page"),ok=false;'
+  + 'for(var i=0;i<pas.length&&!ok;i++){f.style.setProperty("--e",pas[i][0]);f.style.fontSize=pas[i][1]+"pt";ok=c.offsetHeight/c.offsetWidth<=max;}'
+  + 'if(!ok)trop=true;});document.querySelector(".fi-alerte").style.display=trop?"block":"none";}'
+  + 'window.addEventListener("load",ajuster);window.addEventListener("beforeprint",ajuster);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ajuster);})();<\/script>';
 
 function construireHtmlFicheInformation(formations) {
   const P = PARAMS;
@@ -5018,25 +5054,30 @@ function construireHtmlFicheInformation(formations) {
   const groupe = formations.filter(function(f) { return Number(f.prix_total) > 0; });
   const individuel = formations.filter(function(f) { return f.individuel_actif; });
 
+  // Colonnes masquées quand aucune formation ne les renseigne.
+  const avecHoraires = groupe.some(function(f) { return f.heure_debut && f.heure_fin; });
+  const avecVolume = individuel.some(function(f) { return Number(f.heures_individuel) > 0; });
+
   const lignesGroupe = groupe.length ? groupe.map(function(f, i) {
-    const duree = f.dureeAffichee ? esc(f.dureeAffichee) : aConfirmer;
+    // Nombre et unité inséparables : « 1 mois et 2 semaines » tient sur 2 lignes au plus.
+    const duree = f.dureeAffichee ? esc(f.dureeAffichee).replace(/(\d) /g, '$1&nbsp;') : aConfirmer;
     const horaires = (f.jours_formation && f.heure_debut && f.heure_fin)
       ? esc(f.jours_formation.split(',').map(function(j) { return j.trim(); }).join(', ')) + ' · ' + formaterHeure(f.heure_debut) + '–' + formaterHeure(f.heure_fin)
       : (f.heure_debut && f.heure_fin ? formaterHeure(f.heure_debut) + '–' + formaterHeure(f.heure_fin) : aConfirmer);
     const debut = f.date_debut ? new Date(f.date_debut + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : aConfirmer;
     const etat = f.etat || { code: 'ouvertes', libelle: 'Ouvertes' };
     return '<tr style="background:' + (i % 2 === 1 ? '#FAFAFC' : '#fff') + ';">'
-      + '<td><strong>' + esc(f.intitule) + '</strong></td><td>' + duree + '</td><td>' + horaires + '</td><td>' + debut + '</td>'
+      + '<td><strong>' + esc(f.intitule) + '</strong></td><td>' + duree + '</td>' + (avecHoraires ? '<td>' + horaires + '</td>' : '') + '<td class="fi-nowrap">' + debut + '</td>'
       + '<td style="white-space:nowrap;">' + fmtMontant(f.prix_total) + ' GNF</td>'
       + '<td class="fi-etat-' + etat.code + '">' + esc(etat.libelle) + '</td></tr>';
-  }).join('') : '<tr><td colspan="6" style="text-align:center;color:#9A9AB5;padding:20px;">Aucune formation en groupe pour le moment.</td></tr>';
+  }).join('') : '<tr><td colspan="5" style="text-align:center;color:#9A9AB5;padding:20px;">Aucune formation en groupe pour le moment.</td></tr>';
 
   const lignesIndividuel = individuel.map(function(f, i) {
     const tarif = f.tarif_individuel ? (f.a_partir_de ? 'À partir de ' : '') + fmtMontant(f.tarif_individuel) + ' GNF' : aConfirmer;
     return '<tr style="background:' + (i % 2 === 1 ? '#FAFAFC' : '#fff') + ';">'
       + '<td><strong>' + esc(f.intitule) + '</strong></td>'
-      + '<td>' + (f.heures_individuel ? f.heures_individuel + ' heures' : aConfirmer) + '</td>'
-      + '<td>À convenir</td>'
+      + (avecVolume ? '<td class="fi-nowrap">' + (Number(f.heures_individuel) > 0 ? f.heures_individuel + ' heures' : aConfirmer) + '</td>' : '')
+      + '<td class="fi-nowrap">À convenir</td>'
       + '<td style="white-space:nowrap;"><strong>' + tarif + '</strong></td></tr>';
   }).join('');
 
@@ -5049,7 +5090,9 @@ function construireHtmlFicheInformation(formations) {
     + '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'
     + '<style>' + STYLE_FICHE_INFORMATION + BARRE_IMPRESSION_STYLE + '</style></head><body>'
     + BARRE_IMPRESSION_HTML
-    + '<div class="feuille">'
+    + '<div class="fi-alerte">Trop de contenu pour 2 pages A4 : raccourcissez les textes (Paramètres → Fiche d\'information) ou désactivez une formation.</div>'
+    // ── Page 1 : en-tête, titre, bandeau, formations en groupe ──
+    + '<div class="feuille"><div class="fi-page">'
     // En-tête : identique à l'ancien catalogue.
     + '<div class="cat-entete">' + logoHtml
     + '<div style="flex:1;"><div class="cat-titre-inst"><span style="color:' + COULEUR_INDIGO + ';">IFP</span> <strong style="color:' + COULEUR_ORANGE + ';">YOUMMA</strong></div>'
@@ -5067,12 +5110,15 @@ function construireHtmlFicheInformation(formations) {
     + (P.fiche_bandeau ? '<div class="fi-bandeau" style="color:' + COULEUR_INDIGO + ';">' + esc(P.fiche_bandeau) + '</div>' : '')
     // 3. Formations en groupe.
     + titreSection('FORMATIONS EN GROUPE')
-    + '<table class="cat-table"><thead><tr style="background:' + COULEUR_INDIGO + ';"><th>Formation</th><th>Durée</th><th>Horaires</th><th>Début</th><th>Prix</th><th>Inscriptions</th></tr></thead><tbody>' + lignesGroupe + '</tbody></table>'
+    + '<table class="cat-table"><thead><tr style="background:' + COULEUR_INDIGO + ';"><th>Formation</th><th>Durée</th>' + (avecHoraires ? '<th>Horaires</th>' : '') + '<th>Début</th><th>Prix</th><th>Inscriptions</th></tr></thead><tbody>' + lignesGroupe + '</tbody></table>'
+    + '</div></div>'
+    // ── Page 2 (toujours sur une nouvelle page) ──
+    + '<div class="feuille"><div class="fi-page">'
     // 4 et 5. Commentaire puis accompagnement personnalisé (seulement s'il existe).
     + (individuel.length
       ? (P.fiche_commentaire ? '<div class="fi-commentaire fi-bloc">' + esc(P.fiche_commentaire) + '</div>' : '')
         + titreSection('ACCOMPAGNEMENT PERSONNALISÉ · TARIFS INDIVIDUELS')
-        + '<table class="cat-table"><thead><tr style="background:' + COULEUR_ORANGE + ';"><th>Formation</th><th>Volume</th><th>Rythme</th><th>Tarif individuel</th></tr></thead><tbody>' + lignesIndividuel + '</tbody></table>'
+        + '<table class="cat-table"><thead><tr style="background:' + COULEUR_ORANGE + ';"><th>Formation</th>' + (avecVolume ? '<th>Volume</th>' : '') + '<th>Rythme</th><th>Tarif individuel</th></tr></thead><tbody>' + lignesIndividuel + '</tbody></table>'
       : '')
     // 6. Comment s'inscrire.
     + '<div class="fi-bloc">' + titreSection('COMMENT S\'INSCRIRE')
@@ -5087,7 +5133,7 @@ function construireHtmlFicheInformation(formations) {
     + '</div>'
     // 9. Pied de page.
     + '<div class="fi-pied">' + esc(FICHE_PIED_LEGAL) + '</div>'
-    + '</div></body></html>';
+    + '</div></div>' + SCRIPT_AJUSTEMENT_FICHE_INFO + '</body></html>';
 }
 
 /* Prépare la fiche, puis c'est le clic sur « Voir / Imprimer » qui ouvre l'aperçu. */
